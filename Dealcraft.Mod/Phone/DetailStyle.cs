@@ -1,6 +1,6 @@
 using Il2CppScheduleOne.DevUtilities;
+using Il2CppTMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Dealcraft.Phone;
 
@@ -20,10 +20,10 @@ namespace Dealcraft.Phone;
 internal sealed class DetailStyle
 {
     /// <summary>The type a section header is set in.</summary>
-    public Text Heading;
+    public TextMeshProUGUI Heading;
 
     /// <summary>The type a label and a value are set in.</summary>
-    public Text Body;
+    public TextMeshProUGUI Body;
 
     /// <summary>What a figure is written in.</summary>
     public Color Accent = Color.white;
@@ -35,7 +35,7 @@ internal sealed class DetailStyle
     /// The heading, the body label and the colours one panel writes them in,
     /// read off that panel.
     /// </summary>
-    public static DetailStyle Of(Text heading, Text body, ColorFont palette) => new()
+    public static DetailStyle Of(TextMeshProUGUI heading, TextMeshProUGUI body, ColorFont palette) => new()
     {
         Heading = heading,
         Body = body,

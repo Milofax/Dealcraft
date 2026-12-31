@@ -7,7 +7,6 @@ using Il2CppScheduleOne.Product;
 using Il2CppScheduleOne.UI;
 using Il2CppScheduleOne.UI.Phone;
 using Il2CppScheduleOne.UI.Phone.Messages;
-using UnityEngine.UI;
 
 namespace Dealcraft;
 
@@ -20,8 +19,7 @@ internal readonly struct OpenCounteroffer
         ProductDefinition product,
         int quantity,
         float price,
-        CounterofferLimits limits,
-        string fairPrice)
+        CounterofferLimits limits)
     {
         Screen = screen;
         Customer = customer;
@@ -29,7 +27,6 @@ internal readonly struct OpenCounteroffer
         Quantity = quantity;
         Price = price;
         Limits = limits;
-        FairPrice = fairPrice;
     }
 
     /// <summary>The screen itself, so its own limits can be read off it.</summary>
@@ -52,12 +49,6 @@ internal readonly struct OpenCounteroffer
     /// sends is one the player could have dialled in here.
     /// </summary>
     public CounterofferLimits Limits { get; }
-
-    /// <summary>
-    /// The game's own fair-price text, exactly as its label spells it. Shown
-    /// beside our recommendation; never parsed, never rewritten.
-    /// </summary>
-    public string FairPrice { get; }
 
     public string ProductId => Product != null ? Product.ID ?? string.Empty : string.Empty;
 
@@ -93,9 +84,7 @@ internal readonly struct OpenCounteroffer
 
     /// <summary>
     /// What the cheap reading depends on: the offer the player has actually
-    /// filled in. The game's fair price is left out — it is a function of the
-    /// product and the quantity, both already here, and including a label's text
-    /// in a cache key would recompute forever if the game ever animated it.
+    /// filled in.
     /// </summary>
     public (IntPtr Customer, IntPtr Product, int Quantity, float Price)
         OfferKey => (Customer.Pointer, Product.Pointer, Quantity, Price);
@@ -201,8 +190,7 @@ internal static class CounterofferScreen
                     product,
                     screen.quantity,
                     prices.SelectedAmount,
-                    CounterofferControls.LimitsOf(screen),
-                    FairPriceText(screen)));
+                    CounterofferControls.LimitsOf(screen)));
         }
         catch (Exception error)
         {
@@ -210,16 +198,6 @@ internal static class CounterofferScreen
             // the reads above lands here rather than in the game's update loop.
             return CounterofferLookup.Unreadable($"the screen went away mid-read ({error.Message})");
         }
-    }
-
-    /// <summary>
-    /// The game's fair price as its own label spells it, so the overlay can put
-    /// it beside ours without inventing a second formatting of the same number.
-    /// </summary>
-    private static string FairPriceText(CounterofferInterface screen)
-    {
-        Text label = screen.FairPriceLabel;
-        return label != null ? label.text ?? string.Empty : string.Empty;
     }
 
     /// <summary>

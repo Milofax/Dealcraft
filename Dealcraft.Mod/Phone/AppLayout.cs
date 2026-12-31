@@ -4,6 +4,7 @@ using Il2CppScheduleOne.DevUtilities;
 using Il2CppScheduleOne.Product;
 using Il2CppScheduleOne.UI.Phone.ContactsApp;
 using Il2CppScheduleOne.UI.Phone.ProductManagerApp;
+using Il2CppTMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -61,10 +62,14 @@ internal sealed class AppLayout
     public GameObject NothingSelected { get; private set; }
 
     /// <summary>Heading type, from <c>ProductAppDetailPanel.NameLabel</c>.</summary>
-    public Text HeadingTemplate { get; private set; }
+    public TextMeshProUGUI HeadingTemplate { get; private set; }
 
-    /// <summary>Body type, from <c>ProductAppDetailPanel.DescLabel</c>.</summary>
-    public Text BodyTemplate { get; private set; }
+    /// <summary>
+    /// Body type, from the first of <c>ProductAppDetailPanel.PropertyLabels</c>.
+    /// The panel keeps that label switched off until a product fills it, so a
+    /// copy of it has to be switched on.
+    /// </summary>
+    public TextMeshProUGUI BodyTemplate { get; private set; }
 
     /// <summary>
     /// The donor panel's own controls, captured before the app's content is
@@ -199,13 +204,20 @@ internal sealed class AppLayout
         layout.DetailContainer = layout.Detail.Container;
         layout.NothingSelected = layout.Detail.NothingSelected;
         layout.HeadingTemplate = layout.Detail.NameLabel;
-        layout.BodyTemplate = layout.Detail.DescLabel != null ? layout.Detail.DescLabel : layout.Detail.NameLabel;
+        Il2CppReferenceArray<TextMeshProUGUI> effects = layout.Detail.PropertyLabels;
+        layout.BodyTemplate = effects is not null && effects.Length > 0 && effects[0] != null
+            ? effects[0]
+            : layout.Detail.NameLabel;
 
         if (layout.DetailContainer == null || layout.HeadingTemplate == null)
         {
             warn("the detail panel has no container or no name label; there is no text to copy");
             return false;
         }
+
+        // The panel writes an effect's own colour into this label, and that
+        // colour says nothing about body type.
+        layout.BodyTemplate.color = Color.white;
 
         piece = "the detail panel's own controls";
         layout.Controls = new DonorControls

@@ -31,9 +31,9 @@ namespace Dealcraft;
 /// seam.</b> It is handed
 /// <c>(Customer, float satisfaction, float relationshipDelta, float basePayment,
 /// List&lt;Contract.BonusPayment&gt; bonuses)</c>, and
-/// <c>Contract.BonusPayment</c> carries a <c>Title</c> and an <c>Amount</c>. So
-/// the five bonuses arrive already named and already split, and the ledger
-/// copies them across: no string is parsed and nothing is recomputed. A row
+/// <c>Contract.BonusPayment</c> carries a <c>Type</c> and an <c>Amount</c>. So
+/// the five bonuses arrive already told apart and already split, and the ledger
+/// writes each under its title (<see cref="BonusTitle"/>): nothing is recomputed. A row
 /// reading <c>Generosity Bonus $20</c> beside <c>Curfew Bonus $200</c> settles
 /// the question outright. <c>basePayment</c> is <c>Contract.Payment</c>, passed
 /// straight through.

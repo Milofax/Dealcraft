@@ -25,7 +25,6 @@ namespace Dealcraft;
 /// </remarks>
 internal sealed class PriceMaintenanceFeature : Feature
 {
-    private FeatureContext _context;
     private MelonPreferences_Entry<bool> _maintaining;
     private ListedPricePass _pass;
 
@@ -50,7 +49,6 @@ internal sealed class PriceMaintenanceFeature : Feature
 
     public override void Start(FeatureContext context)
     {
-        _context = context;
         _pass = new ListedPricePass(
             Configuration,
             context.Lifecycle(),
@@ -71,5 +69,5 @@ internal sealed class PriceMaintenanceFeature : Feature
     /// preferences file takes effect without a restart.
     /// </summary>
     private PriceMaintenanceConfiguration Configuration() =>
-        new(_maintaining.Value, _context.Settings());
+        new(_maintaining.Value);
 }

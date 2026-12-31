@@ -23,9 +23,9 @@ namespace Dealcraft.Core;
 /// <b>That confidence is a rung of <see cref="ConfidenceSearch.Rungs"/> and not
 /// the player's setting.</b> It used to be
 /// <see cref="AdvisorSettings.AcceptanceProbabilityThreshold"/>; the search now
-/// draws a curve at every rung and keeps whichever pays best, and the player's
-/// number is a floor on the winner rather than the confidence it was searched
-/// at. See <see cref="ChanceFloor"/>.
+/// draws a curve at every rung, skips the rungs whose chance is under the
+/// player's number and keeps whichever pays best of the rest. See
+/// <see cref="ChanceFloor"/>.
 /// </para>
 /// </remarks>
 public delegate bool OfferProbe(int quantity, float totalPrice);

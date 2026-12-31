@@ -64,7 +64,7 @@ internal readonly struct OfferedContract
         try
         {
             NPC npc = customer.NPC;
-            string name = npc == null ? string.Empty : npc.FullName ?? string.Empty;
+            string name = npc == null ? string.Empty : npc.LongDisplayName ?? string.Empty;
             ContractInfo info = customer.OfferedContractInfo;
 
             var offer = new PendingOffer(

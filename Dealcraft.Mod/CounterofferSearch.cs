@@ -26,9 +26,10 @@ namespace Dealcraft;
 /// undercut the price the player set themselves.
 /// </para>
 /// <para>
-/// The probe is <c>Customer.GetOfferSuccessChance</c> and never
-/// <c>EvaluateCounteroffer</c>, which folds a <c>Random.Range</c> into its
-/// answer. See <see cref="OfferChanceProbe"/>.
+/// The search runs over <see cref="CounterofferOdds"/>, the rule
+/// <c>EvaluateCounteroffer</c> decides by. <c>Customer.GetOfferSuccessChance</c>
+/// is asked once, for the offer settled on, so that the record carries both
+/// figures. See <see cref="OfferChanceProbe"/>.
 /// </para>
 /// </remarks>
 internal static class CounterofferSearch

@@ -118,7 +118,7 @@ internal sealed class HandoverLedger
                     Contract.BonusPayment bonus = bonuses[i];
                     if (bonus is not null)
                     {
-                        shown.Add(new ShownBonus(bonus.Title ?? string.Empty, bonus.Amount));
+                        shown.Add(new ShownBonus(BonusTitle.Of(bonus.Type.ToString()), bonus.Amount));
                     }
                 }
             }
@@ -615,7 +615,7 @@ internal sealed class HandoverLedger
         try
         {
             NPC npc = customer == null ? null : customer.NPC;
-            return npc == null ? string.Empty : npc.FullName ?? string.Empty;
+            return npc == null ? string.Empty : npc.LongDisplayName ?? string.Empty;
         }
         catch (Exception)
         {

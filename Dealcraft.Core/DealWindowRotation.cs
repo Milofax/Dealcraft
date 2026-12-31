@@ -30,11 +30,11 @@ namespace Dealcraft.Core;
 /// <b>The window the clock is in is taken when the game is still offering
 /// it.</b> It was skipped, always, for eight days, and the owner paid for it.
 /// He had asked for it after a deal taken at 14:25 went into that same afternoon
-/// — <i>"Ich dachte immer in die nächste. Und das ist auch ein Bug."</i> — and a
-/// reading of <c>DealWindowSelector.IsWindowValid</c> seemed to back it: the game
-/// offers a window when its next <em>start</em> is more than two hours away,
-/// which was taken to mean that a window the clock stands inside is offered as
-/// tomorrow's.
+/// — <i>"Ich dachte immer in die nächste. Und das ist auch ein Bug."</i> — and
+/// <c>DealWindowSelector.IsWindowValid</c> seemed to back it: it was taken to
+/// count to the <em>start</em> of a window, so that a window the clock stands
+/// inside would be offered as tomorrow's. It counts to the <em>end</em>: the game
+/// offers a window while more than two hours remain until then.
 /// </para>
 /// <para>
 /// <b>The running game said otherwise.</b> On day 43 at 18:19 the owner accepted
@@ -118,7 +118,7 @@ public sealed class DealWindowRotation
         {
             return ScheduleDecision.Skip(
                 "no deal window is allowed, so nothing is auto-scheduled; "
-                + "allow at least one window to turn scheduling back on");
+                + "tick at least one window to schedule into it");
         }
 
         IReadOnlyList<DealWindow> order = DealWindowSet.All;

@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using Dealcraft.Core;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
+using Il2CppTMPro;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.Localization.Components;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
@@ -29,19 +31,42 @@ internal static class Widgets
         return clone;
     }
 
-    /// <summary>Copy a <see cref="Text"/> and put a string in it.</summary>
-    public static Text CloneText(Text template, Transform parent, string name, string content)
+    /// <summary>
+    /// Copy a label and put a string in it. The copy is switched on, because the
+    /// body template is a label the game keeps switched off.
+    /// </summary>
+    public static TextMeshProUGUI CloneText(
+        TextMeshProUGUI template, Transform parent, string name, string content)
     {
-        Text clone = Clone(template.gameObject, parent, name).GetComponent<Text>();
+        TextMeshProUGUI clone =
+            Clone(template.gameObject, parent, name).GetComponent<TextMeshProUGUI>();
+        Unlocalize(clone);
         clone.text = content;
+        clone.gameObject.SetActive(true);
         return clone;
     }
 
     /// <summary>
+    /// Take the game's translation off a label, so it keeps what is written in it.
+    /// </summary>
+    /// <remarks>
+    /// The component writes its translated word again whenever it is switched on.
+    /// It goes immediately: a deferred <c>Destroy</c> leaves it attached for the
+    /// rest of the frame, which is long enough to overwrite our word.
+    /// </remarks>
+    public static void Unlocalize(TextMeshProUGUI label)
+    {
+        foreach (LocalizeStringEvent localizer in label.GetComponents<LocalizeStringEvent>())
+        {
+            Object.DestroyImmediate(localizer);
+        }
+    }
+
+    /// <summary>
     /// An empty <see cref="RectTransform"/> to group things in. Made by copying
-    /// a <see cref="Text"/> and dropping the Text, because that yields a
-    /// RectTransform with the canvas' own scale without constructing a bare
-    /// GameObject and upgrading its Transform.
+    /// a label and dropping its text, because that yields a RectTransform with
+    /// the canvas' own scale without constructing a bare GameObject and upgrading
+    /// its Transform. The copy is switched on, like <see cref="CloneText"/>'s.
     /// </summary>
     /// <remarks>
     /// The labels are taken off immediately rather than at the end of the frame.
@@ -51,17 +76,19 @@ internal static class Widgets
     /// container that will not take the <see cref="Image"/> a caller is about to
     /// put on it. Unity answers that refusal with null, not an exception.
     /// </remarks>
-    public static RectTransform Container(Text shapeTemplate, Transform parent, string name)
+    public static RectTransform Container(TextMeshProUGUI shapeTemplate, Transform parent, string name)
     {
         GameObject clone = Clone(shapeTemplate.gameObject, parent, name);
 
-        foreach (Text text in clone.GetComponentsInChildren<Text>(true))
+        foreach (TextMeshProUGUI text in clone.GetComponentsInChildren<TextMeshProUGUI>(true))
         {
+            Unlocalize(text);
             text.text = string.Empty;
             text.enabled = false;
             Object.DestroyImmediate(text);
         }
 
+        clone.SetActive(true);
         return clone.GetComponent<RectTransform>();
     }
 
@@ -73,7 +100,7 @@ internal static class Widgets
     /// <para>
     /// This is the half of the detail panel's layout that a vertical stack alone
     /// does not fix. A <see cref="LayoutElement"/> outranks everything else a
-    /// layout group could ask — it answers at priority 1, a <see cref="Text"/>
+    /// layout group could ask — it answers at priority 1, a label
     /// answers at 0 — so a clone that inherited one with a height baked into it
     /// reports that height however much is written in it. The stack then does
     /// exactly as it is told: a wrapped value gets one line of room and is drawn
@@ -360,18 +387,18 @@ internal static class Widgets
     }
 
     /// <summary>
-    /// Every <see cref="Text"/> under <paramref name="root"/> that is not inside
+    /// Every label under <paramref name="root"/> that is not inside
     /// one of the excluded subtrees, in hierarchy order. This is how a section's
     /// header label and a row's own labels are found without knowing the
     /// hierarchy, and how labels belonging to switched-off controls are kept out
     /// of the way.
     /// </summary>
-    public static Text[] TextsOutside(GameObject root, params Component[] excluded)
+    public static TextMeshProUGUI[] TextsOutside(GameObject root, params Component[] excluded)
     {
-        Il2CppArrayBase<Text> found = root.GetComponentsInChildren<Text>(true);
-        var kept = new List<Text>(found.Length);
+        Il2CppArrayBase<TextMeshProUGUI> found = root.GetComponentsInChildren<TextMeshProUGUI>(true);
+        var kept = new List<TextMeshProUGUI>(found.Length);
 
-        foreach (Text candidate in found)
+        foreach (TextMeshProUGUI candidate in found)
         {
             bool inside = false;
             foreach (Component subtree in excluded)
@@ -393,9 +420,9 @@ internal static class Widgets
     }
 
     /// <summary>The first of <see cref="TextsOutside"/>, or null.</summary>
-    public static Text FindLabelOutside(GameObject root, params Component[] excluded)
+    public static TextMeshProUGUI FindLabelOutside(GameObject root, params Component[] excluded)
     {
-        Text[] candidates = TextsOutside(root, excluded);
+        TextMeshProUGUI[] candidates = TextsOutside(root, excluded);
         return candidates.Length > 0 ? candidates[0] : null;
     }
 
@@ -619,7 +646,7 @@ internal static class Widgets
     /// right at its own preferred width is what makes the overlap impossible
     /// rather than unlikely.
     /// </remarks>
-    public static void PlaceColumns(Text name, Text figure, float pad, float gap)
+    public static void PlaceColumns(TextMeshProUGUI name, TextMeshProUGUI figure, float pad, float gap)
     {
         float figureWidth = figure != null ? Mathf.Ceil(figure.preferredWidth) : 0f;
 
@@ -631,9 +658,12 @@ internal static class Widgets
             rect.pivot = new Vector2(1f, 0.5f);
             rect.sizeDelta = new Vector2(figureWidth, 0f);
             rect.anchoredPosition = new Vector2(-pad, 0f);
-            figure.alignment = TextAnchor.MiddleRight;
-            figure.horizontalOverflow = HorizontalWrapMode.Overflow;
-            figure.verticalOverflow = VerticalWrapMode.Truncate;
+            figure.alignment = TextAlignmentOptions.Right;
+            figure.enableWordWrapping = false;
+
+            // Not Truncate: it cuts at the width as well, and this column is only
+            // as wide as the figure measured.
+            figure.overflowMode = TextOverflowModes.Overflow;
         }
 
         if (name == null)
@@ -647,9 +677,9 @@ internal static class Widgets
         left.pivot = new Vector2(0.5f, 0.5f);
         left.offsetMin = new Vector2(pad, 0f);
         left.offsetMax = new Vector2(-(figureWidth + gap + pad), 0f);
-        name.alignment = TextAnchor.MiddleLeft;
-        name.horizontalOverflow = HorizontalWrapMode.Wrap;
-        name.verticalOverflow = VerticalWrapMode.Truncate;
+        name.alignment = TextAlignmentOptions.Left;
+        name.enableWordWrapping = true;
+        name.overflowMode = TextOverflowModes.Truncate;
     }
 
     /// <summary>

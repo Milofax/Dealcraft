@@ -22,6 +22,9 @@ public class OfferReadinessTests
     private static readonly ConversationReading CounterGap =
         new(exists: true, rollingOut: false, acceptOffered: false, playerSpokeLast: true);
 
+    private static readonly ConversationReading CounterAgreed =
+        new(exists: true, rollingOut: false, acceptOffered: true, countered: true);
+
     [Fact]
     public void A_customer_who_has_finished_and_offered_the_reply_is_answered_in_the_conversation()
     {
@@ -178,6 +181,25 @@ public class OfferReadinessTests
 
         Assert.Equal(OfferReadinessOutcome.Wait, patience.Consider("offer", answering, 29f).Outcome);
         Assert.Equal(OfferReadinessOutcome.Wait, patience.Consider("offer", answering, 58f).Outcome);
+    }
+
+    /// <summary>
+    /// The reply is back at once and the answer shows a second later, so a deal
+    /// booked on the reply alone would stand above the answer in the conversation.
+    /// </summary>
+    [Fact]
+    public void An_agreed_counter_offer_waits_until_its_answer_is_on_screen_and_only_once()
+    {
+        var patience = new OfferPatience();
+
+        Assert.Equal(OfferReadinessOutcome.Wait, patience.Consider("offer", CounterAgreed, 0f).Outcome);
+        Assert.Equal(OfferReadinessOutcome.Wait, patience.Consider("offer", CounterAgreed, 0.9f).Outcome);
+        Assert.Equal(OfferReadinessOutcome.Reply, patience.Consider("offer", CounterAgreed, 1f).Outcome);
+
+        patience.Retain(new[] { "offer" });
+
+        Assert.Equal(OfferReadinessOutcome.Reply, patience.Consider("offer", CounterAgreed, 6f).Outcome);
+        Assert.Equal(OfferReadinessOutcome.Reply, patience.Consider("offer", CounterAgreed, 600f).Outcome);
     }
 
     /// <summary>

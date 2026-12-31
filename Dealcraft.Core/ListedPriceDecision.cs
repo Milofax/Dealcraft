@@ -90,12 +90,11 @@ public readonly struct ListedPriceDecision
                     + $"{Money(listedPrice)}");
         }
 
-        // The game rounds a written price to a whole dollar, so a computed price
-        // that is not one would be compared against a figure the game never
-        // holds and rewritten every pass.
-        float price = Whole(recommendation.PricePerUnit);
+        // The game holds whole dollars. The computed price is the most one of the
+        // customers still pays, so it goes down to one: up would lose them.
+        float price = WholeWithin(recommendation.PricePerUnit);
 
-        if (price == Whole(listedPrice))
+        if (price == (float)System.Math.Round(listedPrice))
         {
             return new ListedPriceDecision(
                 ListedPriceOutcome.AlreadyThere,
@@ -112,11 +111,11 @@ public readonly struct ListedPriceDecision
     }
 
     /// <summary>
-    /// A price as the game stores it. <c>ProductManager.RpcLogic___SetPrice</c>
-    /// clamps to the game's own bounds and rounds to a whole dollar before it
-    /// writes, so anything finer is a figure the player could never see.
+    /// The highest whole dollar within a price. The game suggests whole dollars
+    /// too, so this never goes under the price it suggests. The thousandth keeps
+    /// a whole price that a division left just below itself.
     /// </summary>
-    private static float Whole(float price) => (float)System.Math.Round(price);
+    private static float WholeWithin(float price) => (float)System.Math.Floor(price + 0.001f);
 
     private static string Money(float amount) =>
         "$" + amount.ToString("0.##", CultureInfo.InvariantCulture);

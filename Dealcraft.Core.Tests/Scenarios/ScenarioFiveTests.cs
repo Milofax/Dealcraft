@@ -1,6 +1,7 @@
-using System.Linq;
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using Xunit;
 
 namespace Dealcraft.Core.Tests.Scenarios;
@@ -8,6 +9,10 @@ namespace Dealcraft.Core.Tests.Scenarios;
 /// <summary>
 /// Scenario 5: a request at 11:40pm, from a player who does not deal at night.
 /// </summary>
+/// <remarks>
+/// What the game has on offer is an input, and it follows the scenario's own
+/// rule: a window is offered while its end is more than two hours away.
+/// </remarks>
 [Drives(5, "A request at night, when I do not deal at night")]
 public class ScenarioFiveTests
 {
@@ -24,169 +29,175 @@ public class ScenarioFiveTests
         AnEveningOfPlay.Allowing(DealWindow.Morning, DealWindow.Afternoon);
 
     /// <summary>
-    /// 11:40pm, which is the Night window (6:00 PM to 12:00 AM). Since ticket 48
-    /// the walk over the windows starts where the clock is, so the scenario's
-    /// own time of day is an input to it.
+    /// 11:40pm, which is the Night window (6:00 PM to 12:00 AM), and where the
+    /// walk over the windows starts.
     /// </summary>
     private const DealWindow ElevenForty = DealWindow.Night;
 
     /// <summary>
-    /// Step 2: it does not schedule into the night. At 11:40pm the game is
-    /// offering the night windows, and neither is one the player allows.
+    /// On offer at 11:40pm: Night ends in twenty minutes and is gone; the other
+    /// three end tomorrow.
+    /// </summary>
+    private static readonly DealWindow[] OnOfferAtElevenForty =
+        { DealWindow.LateNight, DealWindow.Morning, DealWindow.Afternoon };
+
+    /// <summary>
+    /// Steps 2 and 3: not into the night, but into tomorrow morning, which is the
+    /// next window he allows. The log names the window and the record the reason.
     /// </summary>
     [Fact]
-    public void It_does_not_schedule_the_deal_into_the_night()
+    public void It_goes_into_tomorrow_morning_and_not_into_the_night()
     {
         TheScenarioFile.Says(Scenario, "Dealcraft does **not** schedule it into the night.");
+        TheScenarioFile.Says(Scenario, "It schedules it into **tomorrow morning**.");
+        TheScenarioFile.Says(
+            Scenario, "*Automated accepting into the times I allow* — Morning ✅ Afternoon ✅ Night ☐ Late Night ☐");
 
-        var onOffer = new[] { DealWindow.Night, DealWindow.LateNight };
+        ScheduleDecision eligible = DealScheduler.Consider(
+            SomeoneTexts(), ServerAuthority.Held, automationOn: true);
+        Assert.Equal(ScheduleOutcome.Claim, eligible.Outcome);
 
         ScheduleDecision decision = DealScheduler.ChooseWindow(
             new ContractClaimRegistry().Claim(TheirContract),
             MorningAndAfternoon(),
-            onOffer,
+            OnOfferAtElevenForty,
             ElevenForty,
             new DealWindowRotation());
 
-        Assert.Equal(ScheduleOutcome.Skip, decision.Outcome);
-        Assert.NotEqual(DealWindow.Night, decision.Window);
+        Assert.Equal(ScheduleOutcome.Schedule, decision.Outcome);
+        Assert.Equal(DealWindow.Morning, decision.Window);
+
+        TheScenarioFile.Says(Scenario, $"the reason in the decision record is `{decision.Reason}`");
+
+        string row = TheRecordOf(decision, acted: true);
+        Assert.Contains("\"window\":\"Morning\"", row, StringComparison.Ordinal);
+        Assert.Contains("\"reason\":\"Morning is the next window you allow, and it is ", row, StringComparison.Ordinal);
+
+        string logged = ScheduledDealReport.Describe(
+            "Jessi Waters",
+            new DealWindowHours(decision.Window, 600, 1200),
+            ContractTimings.Unavailable).First();
+
+        Assert.EndsWith(
+            TheScenarioFile.Says(Scenario, "`scheduled into Morning.`").Trim('`'),
+            logged,
+            StringComparison.Ordinal);
     }
 
     /// <summary>
-    /// Step 4: the sentence, verbatim. It is the reason the scheduler gives
-    /// while it waits, and it says which windows are allowed as well.
+    /// "Only Night allowed": with twenty minutes of Night left the game has
+    /// withdrawn it, so there is nothing to take yet, and the log says that.
     /// </summary>
     [Fact]
-    public void It_says_the_game_is_offering_none_of_the_allowed_windows_right_now()
+    public void With_only_Night_allowed_it_waits_and_says_so()
     {
-        string sentence = TheScenarioFile.Says(
-            Scenario, "`the game is offering none of the allowed windows right now`");
+        TheScenarioFile.Says(Scenario, "At 11:40pm the game no longer offers Night, whose end is twenty minutes away.");
 
-        ScheduleDecision decision = new DealWindowRotation().Peek(
-            MorningAndAfternoon(), new[] { DealWindow.Night, DealWindow.LateNight }, ElevenForty);
+        Assert.Equal(20, CurrentWindowNotice.MinutesLeft(2340, new DealWindowHours(DealWindow.Night, 1800, 2400)));
 
-        Assert.StartsWith(
-            sentence.Trim('`'), decision.Reason, StringComparison.Ordinal);
+        ScheduleDecision waiting = new DealWindowRotation().Peek(
+            AnEveningOfPlay.Allowing(DealWindow.Night), OnOfferAtElevenForty, ElevenForty);
 
-        Assert.Equal(
-            "the game is offering none of the allowed windows right now "
-            + "(allowed: Morning, Afternoon)",
-            decision.Reason);
+        Assert.Equal(ScheduleOutcome.Skip, waiting.Outcome);
+        TheScenarioFile.Says(Scenario, $"the log says `{waiting.Reason}`");
+        TheLogSaysWhyNothingWasScheduled();
+
+        string row = TheRecordOf(waiting, acted: false);
+        Assert.Contains("\"outcome\":\"Skip\"", row, StringComparison.Ordinal);
+        Assert.Contains("\"window\":null", row, StringComparison.Ordinal);
+        Assert.Contains($"\"reason\":\"{waiting.Reason}\"", row, StringComparison.Ordinal);
     }
 
     /// <summary>
-    /// Step 3: it waits, and takes the next window the player allows that the
-    /// game offers — which in the morning is the morning.
+    /// And after midnight the next Night is on offer, so the same deal goes into
+    /// it. Nothing was claimed while it waited, which is what lets it.
     /// </summary>
     [Fact]
-    public void It_waits_and_takes_the_next_allowed_window_the_game_offers()
+    public void After_midnight_it_takes_the_next_Night()
     {
-        TheScenarioFile.Says(Scenario, "It waits for a window I allowed and takes the next one the game offers.");
+        TheScenarioFile.Says(Scenario, "After midnight the game offers the next Night, and the deal goes into that one.");
 
-        var rotation = new DealWindowRotation();
-        DealWindowSet allowed = MorningAndAfternoon();
-
-        // Nothing has changed but the clock. Peeking while the night windows
-        // are up costs nothing and claims nothing, which is what lets it wait.
-        Assert.Equal(
-            ScheduleOutcome.Skip,
-            rotation.Peek(
-                allowed, new[] { DealWindow.Night, DealWindow.LateNight }, ElevenForty).Outcome);
-
-        // The clock is in Morning, Morning is allowed and the game is offering
-        // it, so the morning is the one. "The next one the game offers" is the
-        // scenario's own wording, and the soonest window the game offers is the
-        // one it is in - which is the whole of the 2026-09-27 fix.
-        ScheduleDecision morning = DealScheduler.ChooseWindow(
+        ScheduleDecision chosen = DealScheduler.ChooseWindow(
             new ContractClaimRegistry().Claim(TheirContract),
-            allowed,
-            new[] { DealWindow.Morning, DealWindow.Afternoon, DealWindow.Night, DealWindow.LateNight },
-            DealWindow.Morning,
-            rotation);
+            AnEveningOfPlay.Allowing(DealWindow.Night),
+            DealWindowSet.All,
+            DealWindow.LateNight,
+            new DealWindowRotation());
 
-        Assert.Equal(ScheduleOutcome.Schedule, morning.Outcome);
-        Assert.Equal(DealWindow.Morning, morning.Window);
-        Assert.Equal(
-            "Morning is the window the clock is in and the game is still offering it",
-            morning.Reason);
+        Assert.Equal(ScheduleOutcome.Schedule, chosen.Outcome);
+        Assert.Equal(DealWindow.Night, chosen.Window);
     }
 
     /// <summary>
-    /// "With all four windows off": nothing is scheduled at all, and it is a
-    /// sentence rather than silence.
+    /// On <i>Manual</i> the sweep stands down before it looks at an offer, and
+    /// quietly: the line at the start of the game is the one that says so.
     /// </summary>
-    /// <remarks>
-    /// The sentence is not the scenario's, and there is only one of them. The
-    /// scheduler's is asserted here, so the divergence is a comparison rather
-    /// than an assertion of absence.
-    /// <para>
-    /// The form had a second, <c>DealWindowCatalog.NothingAllowed</c> — except
-    /// that no production code read it and the block draws four toggles and
-    /// nothing else. It is deleted; the page saying so is ticket 45.
-    /// </para>
-    /// </remarks>
     [Fact]
-    public void With_all_four_off_nothing_is_scheduled_and_it_is_said_out_loud()
+    public void On_manual_nothing_is_scheduled_and_the_log_says_so_when_the_game_starts()
     {
-        TheScenarioFile.Says(Scenario, "The block says `no window is allowed` and nothing is scheduled at all. Not\nsilence — a sentence.");
+        TheScenarioFile.Says(Scenario, $"**On *{TwoAnswers.TheGamesOwnBehaviour}***");
+        TheScenarioFile.Says(
+            Scenario,
+            "The log says so once, when the game starts: `Deal scheduling: manual`, with the windows I last allowed");
+
+        LifecycleVerdict verdict = LifecycleGate.Consider(new LifecycleConditions
+        {
+            Pass = LifecyclePass.Scheduling,
+            Enabled = false,
+            Authority = ServerAuthority.Held,
+            Shared = true,
+            SaveLoaded = true,
+            AcceptPathGap = string.Empty,
+        });
+
+        Assert.Equal(LifecycleOutcome.StandDown, verdict.Outcome);
+        Assert.False(verdict.WorthReporting);
+
+        Assert.Contains(
+            "$\"Deal scheduling: {(_automated.Value ? \"automated\" : \"manual\")}; windows allowed: {AllowedWindows()}.\"",
+            AdapterSource.Read(Path.Combine("Features", "DealSchedulingFeature.cs")),
+            StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Automated with no window ticked: the offer passes the switch, the sweep
+    /// finds no allowed window before it claims anything, and it says so.
+    /// </summary>
+    [Fact]
+    public void Automated_with_no_window_ticked_schedules_nothing_and_says_so()
+    {
+        TheScenarioFile.Says(Scenario, "with no window ticked**");
+        TheScenarioFile.Says(Scenario, "Nothing is scheduled either. Not silence — a sentence.");
 
         var none = new DealWindowSet();
         Assert.True(none.AllowsNothing);
 
-        // Nothing is scheduled: the four windows are the switch, so all four off
-        // is scheduling switched off.
         ScheduleDecision considered = DealScheduler.Consider(
-            SomeoneTexts(), ServerAuthority.Held, automationOn: !none.AllowsNothing);
-        Assert.Equal(ScheduleOutcome.Skip, considered.Outcome);
-        Assert.Equal("deal scheduling is switched off", considered.Reason);
+            SomeoneTexts(), ServerAuthority.Held, automationOn: true);
+        Assert.Equal(ScheduleOutcome.Claim, considered.Outcome);
 
-        // And a sentence, not silence — but not this sentence.
-        ScheduleDecision scanned = new DealWindowRotation().Peek(none, DealWindowSet.All, ElevenForty);
-        Assert.Equal(
-            "no deal window is allowed, so nothing is auto-scheduled; "
-            + "allow at least one window to turn scheduling back on",
-            scanned.Reason);
+        ScheduleDecision looked = new DealWindowRotation().Peek(none, OnOfferAtElevenForty, ElevenForty);
 
-        Assert.NotEqual("no window is allowed", scanned.Reason);
+        Assert.Equal(ScheduleOutcome.Skip, looked.Outcome);
+        TheScenarioFile.Says(Scenario, $"The log says `{looked.Reason}`");
+        TheLogSaysWhyNothingWasScheduled();
+
+        Assert.Contains(
+            $"\"reason\":\"{looked.Reason}\"", TheRecordOf(looked, acted: false), StringComparison.Ordinal);
     }
 
     /// <summary>
-    /// <b>Divergence.</b> The scenario puts both sentences on an "Accept-offers
-    /// block". The block is called ACCEPTED SCHEDULE, and like every other block
-    /// it draws no reading — four window toggles and nothing else.
+    /// The sweep writes the reason of a look that found no window into the log,
+    /// after the customer's name. Read as text: it is the far side of the seam.
     /// </summary>
-    [Fact]
-    public void The_block_is_four_toggles_and_carries_neither_sentence()
-    {
-        TheScenarioFile.Says(Scenario, "the Accept-offers block says");
+    private static void TheLogSaysWhyNothingWasScheduled() =>
+        Assert.Contains(
+            "$\"{offer.CustomerName}: {available.Reason}\"",
+            AdapterSource.Read("DealSchedulingLoop.cs"),
+            StringComparison.Ordinal);
 
-        AutomationForm page = AFullyConfiguredPage.Of(
-            new AdvisorSettings(), MorningAndAfternoon());
-
-        Assert.DoesNotContain(page.Blocks, block => block.Title == "Accept-offers");
-
-        AutomationBlock schedule = Assert.Single(
-            page.Blocks, block => block.Title == "ACCEPTED SCHEDULE");
-
-        // Four window toggles and one line under them: that sleeping skips Late
-        // Night. Neither of the two sentences below.
-        Assert.Equal(4, schedule.Rows.Count(row => row.Kind == FormRowKind.Toggle));
-        Assert.Equal(
-            "* sleep skips Late Night — its deals expire while you sleep",
-            Assert.Single(schedule.Rows, row => row.Kind == FormRowKind.Notice).Text);
-
-        Assert.DoesNotContain(schedule.Rows, row =>
-            row.Text.Contains("allowed window", StringComparison.OrdinalIgnoreCase)
-            || row.Value.Contains("allowed window", StringComparison.OrdinalIgnoreCase)
-            || row.Value.Contains("no window is allowed", StringComparison.OrdinalIgnoreCase));
-    }
-
-    /// <summary>
-    /// The record is where the waiting is visible, and it carries the reason and
-    /// no window.
-    /// </summary>
-    [Fact]
-    public void The_record_says_it_is_waiting_and_names_no_window()
+    /// <summary>The one row a decision about this offer leaves in the record.</summary>
+    private static string TheRecordOf(ScheduleDecision decision, bool acted)
     {
         var lines = new List<string>();
         var recorder = new DebugRecorder(line =>
@@ -195,20 +206,10 @@ public class ScenarioFiveTests
             return true;
         });
 
-        ScheduleDecision waiting = new DealWindowRotation().Peek(
-            MorningAndAfternoon(), new[] { DealWindow.Night, DealWindow.LateNight }, ElevenForty);
-
         recorder.Record(DebugRow.Scheduling(
-            waiting.Outcome.ToString(), acted: false, waiting.Reason,
-            "Jessi Waters", TheirContract, window: null));
+            decision.Outcome.ToString(), acted, decision.Reason, "Jessi Waters", TheirContract,
+            decision.Outcome == ScheduleOutcome.Schedule ? DealWindowName.Of(decision.Window) : null));
 
-        string row = Assert.Single(lines);
-
-        Assert.Contains("\"outcome\":\"Skip\"", row, StringComparison.Ordinal);
-        Assert.Contains("\"window\":null", row, StringComparison.Ordinal);
-        Assert.Contains(
-            "\"reason\":\"the game is offering none of the allowed windows right now",
-            row,
-            StringComparison.Ordinal);
+        return Assert.Single(lines);
     }
 }

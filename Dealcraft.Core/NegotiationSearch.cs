@@ -67,23 +67,23 @@ public readonly struct Negotiation
 
 /// <summary>
 /// Builds the price curve for one customer and one product at every confidence
-/// worth asking for, and turns whichever pays best into the offer to make.
+/// worth asking for, and turns whichever pays best of those that clear the
+/// player's chance floor into the offer to make.
 /// </summary>
 /// <remarks>
 /// <para>
 /// <b>This is the whole of the negotiation decision and it is pure.</b> It knows
 /// the screen's limits as four numbers, the quantity on the table as an integer,
-/// the player's listed price as a float, and the customer as a function from a
-/// deal to a probability. It knows nothing about a screen, a customer object or
-/// a product definition.
+/// the player's listed price and chance floor as two floats, and the customer as
+/// a function from a deal to a probability. It knows nothing about a screen, a
+/// customer object or a product definition.
 /// </para>
 /// <para>
 /// It lived in <c>Dealcraft.Mod/CounterofferSearch</c>, on the game's side of the
 /// seam, purely because that is where the two readers it needs are — the listed
-/// price off <c>ProductManager.GetPrice</c> and the chance off
-/// <c>Customer.GetOfferSuccessChance</c>. Neither of those is in here; both are
-/// handed in as the plain values they already were. The adapter is what is left
-/// over: two reads and this call.
+/// price off <c>ProductManager.GetPrice</c> and the customer's figures for
+/// <see cref="CounterofferOdds"/>. Neither of those is in here; both are handed
+/// in. The adapter is what is left over: two reads and this call.
 /// </para>
 /// <para>
 /// The confidence used to be a setting. It is not the player's number to choose:
@@ -91,17 +91,15 @@ public readonly struct Negotiation
 /// with chance at least <c>t</c>, what that is worth is <c>chance × price</c>,
 /// and the <c>t</c> that maximises it is a property of <em>this customer's</em>
 /// curve — steep for one, flat for another. The player's number is
-/// <see cref="ChanceFloor"/>, and nothing here reads it: it is a floor on what
-/// this returns, applied by <see cref="CounterofferGate.Send"/> once the winner
-/// is known, so the search chooses exactly as it would if the player had never
-/// set one.
+/// <see cref="ChanceFloor"/>: a curve is drawn at every rung all the same, the
+/// rungs whose chance is under the floor are skipped before the best is chosen,
+/// and <see cref="CounterofferGate.Send"/> checks the winner once more.
 /// </para>
 /// <para>
 /// It is affordable because a probe costs nothing that matters.
-/// <c>Customer.GetOfferSuccessChance</c> is a deterministic local read — no
-/// <c>Random</c>, no <c>Message</c>, no RPC, no writes; see
-/// the project notes. One rung at one quantity is one bisection
-/// against a customer already in memory, and the customer is not addressed once.
+/// <see cref="CounterofferOdds.Of"/> is arithmetic on figures read once — no
+/// <c>Random</c>, no <c>Message</c>, no RPC, no writes. One rung at one quantity
+/// is one bisection, and the customer is not addressed once.
 /// The probe is never <c>Customer.EvaluateCounteroffer</c>, which folds a
 /// <c>Random.Range</c> into its answer, so bisecting it finds noise rather than a
 /// boundary.
@@ -124,9 +122,8 @@ public static class NegotiationSearch
     /// counter under it would undercut the price the player set themselves.
     /// </param>
     /// <param name="chance">
-    /// The game's own chance that this customer takes so many units for so much
-    /// money, 0..1 — <c>Customer.GetOfferSuccessChance</c>, whose price argument
-    /// is the whole deal because the quantity rides in its item list.
+    /// The chance that this customer takes so many units for so much money in
+    /// total, 0..1 — <see cref="CounterofferOdds.Of"/> in the running mod.
     /// </param>
     public static Negotiation For(
         in CounterofferLimits limits,
@@ -160,21 +157,39 @@ public static class NegotiationSearch
         }
 
         int asked = 0;
+        float highest = 0f;
 
         float Ask(int quantity, float totalPrice)
         {
             asked++;
-            return chance(quantity, totalPrice);
+            float answer = chance(quantity, totalPrice);
+            if (answer > highest)
+            {
+                highest = answer;
+            }
+
+            return answer;
         }
 
         BestOffer best = Searched(plan, limits, floorPerUnit, chanceFloor, Ask, out CurveChoice recommendation);
+
+        // A chance of zero at every price tried is not a confidence set too
+        // high, so the reason says what was measured instead (ticket 53).
+        if (!best.Found && highest <= 0f)
+        {
+            string reason = $"this customer answered 0 for {search.Lowest} at every price tried, from "
+                + $"{Money(plan.Bounds.MaxTotalPrice)} down to {Money(plan.Bounds.MinTotalPrice)}; "
+                + "the chance floor played no part";
+            best = new BestOffer(0f, PlannedOffer.None(reason), 0f, found: false);
+            recommendation = CurveChoice.Abstain(reason);
+        }
 
         return Negotiation.Found(recommendation, best, asked, Explain(best, search, plan, asked));
     }
 
     /// <summary>
     /// Draw the curve at every confidence worth asking for and keep whichever
-    /// pays best.
+    /// pays best of those that clear the player's chance floor.
     /// </summary>
     private static BestOffer Searched(
         in SearchPlan plan,
@@ -252,4 +267,6 @@ public static class NegotiationSearch
     /// </summary>
     private static string Percent(float fraction) =>
         Math.Round(fraction * 100f).ToString("0", CultureInfo.InvariantCulture) + "%";
+
+    private static string Money(float amount) => "$" + amount.ToString("0.##", CultureInfo.InvariantCulture);
 }

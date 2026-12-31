@@ -8,14 +8,14 @@ namespace Dealcraft;
 
 /// <summary>
 /// Accepts standing offers into the deal windows the host allows. Host only,
-/// and inert on a fresh install because no window is allowed on one.
+/// and inert on a fresh install, which is manual with no window allowed.
 /// </summary>
 /// <remarks>
-/// The settings that are only this feature's — which windows are allowed, and
-/// when a window is crowded enough to be worth mentioning — are declared and
-/// described here rather than in <see cref="ModSettings"/>. They still live in
-/// the mod's one MelonPreferences category, which <see cref="ModSettings"/>
-/// owns; this only says what they are.
+/// The settings that are only this feature's — whether it runs at all, and
+/// which windows it may use — are declared and described here rather than in
+/// <see cref="ModSettings"/>. They still live in the mod's one MelonPreferences
+/// category, which <see cref="ModSettings"/> owns; this only says what they
+/// are.
 /// </remarks>
 internal sealed class DealSchedulingFeature : Feature
 {
@@ -26,6 +26,12 @@ internal sealed class DealSchedulingFeature : Feature
     /// </summary>
     private readonly Dictionary<DealWindow, MelonPreferences_Entry<bool>> _allowedWindows = new();
 
+    /// <summary>
+    /// Whether scheduling runs at all: the head of the schedule block, the
+    /// <c>Manual</c> or <c>Automated</c> answer above the four windows.
+    /// </summary>
+    private MelonPreferences_Entry<bool> _automated;
+
     private FeatureContext _context;
     private DealSchedulingLoop _scheduling;
 
@@ -34,18 +40,13 @@ internal sealed class DealSchedulingFeature : Feature
     public override void Declare(MelonPreferences_Category category)
     {
         // Which windows scheduling may use. Each is on or off on its own, and
-        // all four off means no auto-scheduling at all — a real answer, and the
-        // one a fresh install gets.
+        // they only matter while the switch below is on.
         //
-        // All four default to false, and that is a fix rather than a default
-        // somebody picked. Late Night used to ship ticked, because that is the
-        // window the original mod applied to every deal, and it was harmless
-        // only while a parent switch was off above it. This page deletes that
-        // switch: four ticked boxes already say which windows are allowed, and
-        // a switch above them could only contradict them. With Late Night ticked
-        // a fresh install
-        // would start scheduling into the night the moment it loaded, against
-        // the spec's own first promise that installing the mod changes nothing.
+        // All four default to false, so a fresh install has neither half on
+        // and nothing can schedule until the player turns on both. Late Night
+        // used to ship ticked, because that is the window the original mod
+        // applied to every deal; with it ticked, one press of the switch would
+        // start scheduling into the night.
         foreach (DealWindow window in DealWindowSet.All)
         {
             _allowedWindows[window] = category.CreateEntry(
@@ -53,17 +54,37 @@ internal sealed class DealSchedulingFeature : Feature
                 false,
                 description: $"Host only: allow deals to be scheduled into the {DealWindowName.Of(window)} "
                     + "window. Its real clock times are shown in the Dealcraft app and in the log. "
-                    + "All four are off on a fresh install, so nothing is scheduled until one is "
-                    + "switched on.");
+                    + "Only used while AutoScheduleDeals is on. All four are off on a fresh install.");
         }
+
+        // Whether scheduling runs at all, declared after the windows because
+        // its default is read off them. A file that already holds the key keeps
+        // its value, even a 0.2.0-era off beside ticked windows; one that does
+        // not comes up on exactly when a window is already ticked, so it goes on
+        // doing what it did, and a fresh install starts off. The flush after
+        // every feature has declared writes it, so this default is used once.
+        _automated = category.CreateEntry(DealWindowCatalog.SwitchKey,
+            DealWindowCatalog.SwitchDefault(AllowedWindows()),
+            description: "Host only: accept standing offers into the deal windows the four "
+                + "Allow...Window entries allow. "
+                + "Off on a fresh install. Where this file did not hold it yet, it comes up on exactly "
+                + "when a window was already ticked; a file from 0.2.0 that still holds it keeps that "
+                + "value, usually off, and turning it on resumes. Off keeps the windows as they are, "
+                + "so turning it back on uses the ones you last chose.");
     }
 
     public override IReadOnlyList<AutomationSetting> Describe() => DealWindowCatalog.Describe(
+        _automated.Value,
         AllowedWindows(),
         _scheduling?.WindowHours() ?? Array.Empty<DealWindowHours>());
 
     public override bool Change(SettingChange change)
     {
+        if (Preference.Set(change, _automated))
+        {
+            return true;
+        }
+
         foreach (MelonPreferences_Entry<bool> window in _allowedWindows.Values)
         {
             if (Preference.Set(change, window))
@@ -89,6 +110,7 @@ internal sealed class DealSchedulingFeature : Feature
             new ContractClaimRegistry(),
             context.Lifecycle(),
             Configuration,
+            context.Other<CounterofferAutomationFeature>()?.Turn ?? new NegotiationTurn(),
             context.Log(Name),
             context.Warn(Name));
     }
@@ -99,10 +121,11 @@ internal sealed class DealSchedulingFeature : Feature
     public override void Tick() => _scheduling?.Tick();
 
     /// <summary>
-    /// The switch itself is one of the shared settings and is reported with
-    /// them, so only the windows are this feature's to say.
+    /// The switch and the windows are both this feature's, so both are said
+    /// here, in the order the block draws them.
     /// </summary>
-    public override string Summary() => $"Deal windows allowed: {AllowedWindows()}.";
+    public override string Summary() =>
+        $"Deal scheduling: {(_automated.Value ? "automated" : "manual")}; windows allowed: {AllowedWindows()}.";
 
     /// <summary>
     /// Which windows the host allows, read afresh so a hand-edited preferences
@@ -127,10 +150,9 @@ internal sealed class DealSchedulingFeature : Feature
     {
         DealWindowSet allowed = AllowedWindows();
 
-        // There is no switch above the four windows any more. "Enabled" is
-        // whether the host allows any window at all, which is what the four
-        // ticks were already saying and what a parent switch could only
-        // contradict.
-        return new SchedulingConfiguration(!allowed.AllowsNothing, allowed);
+        // "Enabled" is the switch alone. Automated with no window ticked still
+        // schedules nothing: the sweep looks for an allowed window before it
+        // claims anything, and finds none.
+        return new SchedulingConfiguration(_automated.Value, allowed);
     }
 }

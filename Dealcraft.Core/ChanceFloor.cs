@@ -10,14 +10,13 @@ namespace Dealcraft.Core;
 /// <remarks>
 /// <para>
 /// <b>It is a floor and not a target, and that is the whole of the design.</b>
-/// <see cref="ConfidenceSearch.Best"/> draws a curve at every rung and keeps the
-/// one that earns most; no threshold enters that ranking, because the confidence
-/// that pays best is a property of <em>this customer's</em> curve and was never
-/// the player's number to choose. A number that overrode the search would make
-/// the player poorer by construction — the case is in
-/// <see cref="CounterofferGate.Send"/>: a $100 offer countered at $110 with 0.9
-/// confidence is an expected $99. So the search keeps choosing, and this refuses
-/// the winner afterwards when it is too risky for this player.
+/// <see cref="NegotiationSearch.For"/> draws a curve at every rung, and
+/// <see cref="ConfidenceSearch.Best"/> skips the rungs whose chance is under this
+/// floor and keeps the one that earns most of the rest. Which one that is stays a
+/// property of <em>this customer's</em> curve and was never the player's number
+/// to choose. The player's number only says which bets are too risky to consider,
+/// and <see cref="CounterofferGate.Send"/> checks the winner against it once more
+/// before anything is sent.
 /// </para>
 /// <para>
 /// <b>The comparison is unclamped and it belongs to
@@ -29,15 +28,10 @@ namespace Dealcraft.Core;
 /// either, so a floor is drawn as what it is.
 /// </para>
 /// <para>
-/// <b>There is no relationship correction and no hook for one.</b>
-/// the project notes establishes that the probe and the real
-/// decision do not compute the same quantity: <c>EvaluateCounteroffer</c>
-/// accepts when <c>Random.Range(0, 0.9) + 0.2 × max(addiction, relationship)</c>
-/// beats a threshold the probe never computes. No function of the probe's output
-/// and the relationship recovers that, so the mod's number is the game's number
-/// and this control is the honest thing built on top of it. The footnote the
-/// drawing once carried under this control — <em>"counts the relationship; the
-/// game's figure does not"</em> — is false on both halves and is not drawn.
+/// <b>The floor is held against the chance that decides.</b>
+/// <see cref="CounterofferOdds.Of"/> works out the rule
+/// <c>EvaluateCounteroffer</c> accepts by, with the customer's relationship and
+/// addiction in it, so the control needs no correction for either and draws none.
 /// </para>
 /// </remarks>
 public static class ChanceFloor
@@ -45,8 +39,8 @@ public static class ChanceFloor
     /// <summary>The MelonPreferences entry, and the row's identity.</summary>
     /// <remarks>
     /// The key the acceptance threshold has always had. It is the same setting:
-    /// it was a threshold the search settled for and it is now a threshold the
-    /// search's answer is held to, so renaming it would leave an orphan in every
+    /// it was the one confidence the search settled for and it is now the chance
+    /// no counter may go under, so renaming it would leave an orphan in every
     /// preferences file on disk for a change of meaning the description states.
     /// </remarks>
     public const string Key = "AcceptanceProbabilityThreshold";

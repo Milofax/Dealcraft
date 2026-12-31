@@ -5,8 +5,8 @@ namespace Dealcraft.Core;
 
 /// <summary>
 /// One customer who could order a product, and what they would pay for it. The
-/// ceiling is the boundary <see cref="PriceCurveSearch"/> found by asking the
-/// game, not a guess; the quantity is the size the game says they would order.
+/// ceiling is the price above which they stop ordering it, worked out from how
+/// much they enjoy the product and from its market value.
 /// </summary>
 public readonly struct ProductCandidate
 {
@@ -146,13 +146,13 @@ public readonly struct ListedPricePoint
 /// The one price to list a product at.
 /// <para>
 /// A single asking price has to serve every customer at once: raise it and the
-/// ones who tolerate less stop buying, lower it and the ones who would have paid
-/// more are subsidised. The best price is therefore the one maximising
-/// <c>price x (units ordered by everyone who still tolerates it)</c>, and the
-/// maximum always sits on some customer's own ceiling — between two ceilings
-/// nothing changes but the price, so it pays to be at the higher one. Only those
-/// ceilings are evaluated, and each is the exact boundary the ticket-03 search
-/// found by asking the game.
+/// ones who tolerate less stop buying, lower it and the others get more units for
+/// the same money. The best price is therefore the highest one that still keeps
+/// the most customers, unless a unit cost is weighed in (<see cref="ProfitAt"/>).
+/// It always sits on some customer's own ceiling — between two ceilings nothing
+/// changes but the price, so it pays to be at the higher one. Only those ceilings
+/// are evaluated, each worked out from the customer's enjoyment and the market
+/// value, and one under the market value is raised to it.
 /// </para>
 /// <para>
 /// <b>This is the listed price</b>, and the project notes says
@@ -328,9 +328,8 @@ public readonly struct PricingRecommendation
     }
 
     /// <summary>
-    /// What any price would do, not only a customer's ceiling. The price the
-    /// player has actually listed is rarely one of the ceilings, and the panel
-    /// has to say what it takes a week.
+    /// What any price would do, not only a customer's ceiling: the price the
+    /// player has actually listed is rarely one of the ceilings.
     /// </summary>
     public static ListedPricePoint At(float pricePerUnit, IReadOnlyList<ProductCandidate> candidates)
     {

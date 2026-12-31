@@ -445,7 +445,7 @@ internal sealed class AutomaticHandover
 
         string key = KeyOf(contract);
         NPC npc = customer.NPC;
-        string name = npc == null ? string.Empty : npc.FullName ?? string.Empty;
+        string name = npc == null ? string.Empty : npc.LongDisplayName ?? string.Empty;
 
         bool valid = customer.IsHandoverChoiceValid(out string invalidReason);
 

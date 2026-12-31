@@ -140,8 +140,8 @@ public static class GradeChoice
     /// </param>
     /// <param name="reach">
     /// Whether a grade above the contract's may stand in for it. The player's
-    /// answer, off the preferences file; <see cref="GradeReach.Exactly"/> is
-    /// what a fresh install does.
+    /// answer, off the preferences file;
+    /// <see cref="GradeReach.MayUseAHigherGrade"/> is what a fresh install does.
     /// </param>
     /// <param name="fill">
     /// Which packages the chosen grade would take, in <paramref name="lots"/>'

@@ -4,13 +4,13 @@ using System.Collections.Generic;
 namespace Dealcraft.Core;
 
 /// <summary>
-/// One bonus exactly as the game named it and sized it.
+/// One bonus as the game told it apart and sized it.
 /// </summary>
 /// <remarks>
-/// <c>Contract.BonusPayment</c> carries a <c>Title</c> and an <c>Amount</c>, and
-/// the deal completion popup is handed the whole list. So the five bonuses reach
-/// the screen already named and already split, and the ledger copies them across
-/// without touching them. This is the row's most important content: a line
+/// <c>Contract.BonusPayment</c> carries a <c>Type</c> and an <c>Amount</c>, and
+/// the deal completion popup is handed the whole list. So the five bonuses arrive
+/// already told apart and already split, and the ledger only puts the title of
+/// <see cref="BonusTitle"/> to each. This is the row's most important content: a line
 /// reading <c>Generosity Bonus $20</c> beside <c>Curfew Bonus $200</c> ends the
 /// argument about what generosity pays, with no string parsing and no
 /// arithmetic of ours anywhere in the path.

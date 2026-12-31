@@ -9,10 +9,8 @@ namespace Dealcraft.Core.Tests.Scenarios;
 /// them.
 /// </summary>
 /// <remarks>
-/// <b>The scenario's three cases are two.</b> Its A and B differ only by
-/// <c>wasting up to N units</c>, which is not a setting, and the answer the mod
-/// gives is A's under every setting it does have — because the packing already
-/// minimises the giveaway and never needed a number to be told to.
+/// The same two pockets under both answers to cutting: a bag that is exact with
+/// whole packages is never cut, and only the jar alone tells the two apart.
 /// </remarks>
 [Drives(4, "Handing over when I only have the bigger packaging")]
 public class ScenarioFourTests
@@ -41,7 +39,7 @@ public class ScenarioFourTests
         TheScenarioFile.Says(Scenario, "Dealcraft hands over the **four baggies**. Exactly four leave my pockets.");
 
         GradeFill fill = PackagePlan.Choose(
-            FourBaggiesAndAJar(), QualityTier.Standard, Order, GradeReach.Exactly);
+            FourBaggiesAndAJar(), QualityTier.Standard, Order, GradeReach.Exactly, mayCut: false);
 
         Assert.True(fill.Covers);
         Assert.Equal(Order, fill.Units);
@@ -52,83 +50,58 @@ public class ScenarioFourTests
     }
 
     /// <summary>
-    /// <b>Divergence.</b> Case B says the same pockets and the same contract
-    /// give the jar of five once four units of waste are allowed. They do not,
-    /// under either answer the mod has: the packing ranks by fewest total units
-    /// first, and four is fewer than five whatever is set.
+    /// Case B: with cutting on, still the four baggies. Nothing is opened where
+    /// whole packages already come to exactly four.
     /// </summary>
-    /// <remarks>
-    /// Both of the mod's settings are driven, so this is not an argument about
-    /// which one <c>wasting up to 4 units</c> would have mapped to. Neither
-    /// gives the jar.
-    /// </remarks>
     [Fact]
-    public void Case_B_gives_the_four_baggies_too_under_every_setting_the_mod_has()
+    public void With_cutting_on_the_four_baggies_still_go_and_nothing_is_cut()
     {
-        TheScenarioFile.Says(Scenario, "Dealcraft hands over the **jar of five**. Five\nleave my pockets");
+        TheScenarioFile.Says(Scenario, "Dealcraft still hands over the **four baggies**. Nothing is cut while whole packages are exact.");
 
-        foreach (GradeReach reach in new[] { GradeReach.Exactly, GradeReach.MayUseAHigherGrade })
-        {
-            GradeFill fill = PackagePlan.Choose(
-                FourBaggiesAndAJar(), QualityTier.Standard, Order, reach);
+        GradeFill fill = PackagePlan.Choose(
+            FourBaggiesAndAJar(), QualityTier.Standard, Order, GradeReach.Exactly, mayCut: true);
 
-            Assert.True(fill.Covers);
-            Assert.Equal(Order, fill.Units);
-            Assert.NotEqual(5, fill.Units);
-        }
+        Assert.True(fill.Covers);
+        Assert.Equal(Order, fill.Units);
+        Assert.Equal(4, fill.Fill.From(0));
+        Assert.Equal(0, fill.Fill.From(1));
+        Assert.False(fill.Fill.Cuts);
     }
 
     /// <summary>
-    /// Case C: only the jar, and packaging cannot be split, so the jar goes
-    /// either way — five units for a contract of four.
+    /// Case C with cutting off: the jar goes, and the log says what that cost.
     /// </summary>
     [Fact]
-    public void With_only_the_jar_it_goes_either_way()
+    public void With_only_the_jar_and_cutting_off_the_jar_goes_and_the_log_says_so()
     {
-        TheScenarioFile.Says(Scenario, "Packaging cannot be split, so the jar goes\neither way.");
+        TheScenarioFile.Says(Scenario, "*Cut portions* off: the jar goes");
 
-        foreach (GradeReach reach in new[] { GradeReach.Exactly, GradeReach.MayUseAHigherGrade })
-        {
-            GradeFill fill = PackagePlan.Choose(OnlyTheJar(), QualityTier.Standard, Order, reach);
+        GradeFill fill = PackagePlan.Choose(
+            OnlyTheJar(), QualityTier.Standard, Order, GradeReach.Exactly, mayCut: false);
 
-            Assert.True(fill.Covers);
-            Assert.Equal(5, fill.Units);
-            Assert.Equal(1, fill.Packages);
-        }
+        Assert.True(fill.Covers);
+        Assert.Equal(5, fill.Units);
+        Assert.Equal(1, fill.Packages);
+
+        TheScenarioFile.Says(
+            Scenario, $"the log says `{AnEveningOfPlay.TheLogOnAnOvershoot(fill.Units, Order)}`");
     }
 
     /// <summary>
-    /// <b>Divergence.</b> The scenario wants a contract row reading
-    /// <c>5 units for 4</c>. That row was deleted with the rest of the HANDOVER
-    /// block's per-contract list — the game already lists contracts down the
-    /// left of the screen, and <i>"komplett raus ohne Ersatz"</i>. What the mod
-    /// says instead is a log line, in
-    /// <c>AutomaticHandover</c>: <c>5 units for a contract of 4: nothing smaller
-    /// in your bag.</c>
+    /// Case C with cutting on: the jar is opened, four go and one comes back.
     /// </summary>
     [Fact]
-    public void There_is_no_row_saying_five_units_for_four()
+    public void With_only_the_jar_and_cutting_on_four_go_and_one_comes_back()
     {
-        TheScenarioFile.Says(Scenario, "the row says\n`5 units for 4`");
+        TheScenarioFile.Says(Scenario, "*Cut portions* on: the jar is opened, four go and one comes back.");
 
-        AutomationForm page = AFullyConfiguredPage.Of(
-            new AdvisorSettings { AutoHandover = true },
-            AnEveningOfPlay.Allowing(DealWindow.Afternoon));
+        GradeFill fill = PackagePlan.Choose(
+            OnlyTheJar(), QualityTier.Standard, Order, GradeReach.Exactly, mayCut: true);
 
-        AutomationBlock handover = Assert.Single(page.Blocks, block => block.Title == "HANDOVER");
-
-        // Two answers and a footnote. No contract is named, because no contract
-        // is listed here any more.
-        Assert.DoesNotContain(handover.Rows, row =>
-            row.Text.Contains("units for", StringComparison.OrdinalIgnoreCase)
-            || row.Value.Contains("units for", StringComparison.OrdinalIgnoreCase));
-
-        // What it says instead. Read as text because the line is written on the
-        // far side of the seam, which is what AdapterSource exists for.
-        Assert.Contains(
-            "units for a contract of ",
-            AdapterSource.Read("AutomaticHandover.cs"),
-            StringComparison.Ordinal);
+        Assert.True(fill.Covers);
+        Assert.True(fill.Fill.Cuts);
+        Assert.Equal(Order, fill.Units);
+        Assert.Equal(1, OnlyTheJar()[fill.Fill.Opened].UnitsPerPackage - fill.Fill.Portion);
     }
 
     /// <summary>

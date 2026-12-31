@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 
 namespace Dealcraft.Core;
 
@@ -9,7 +10,7 @@ namespace Dealcraft.Core;
 /// <param name="Confidence">The rung the curve was drawn at.</param>
 /// <param name="Offer">What the curve found there, as the screen would hold it.</param>
 /// <param name="Chance">
-/// <c>Customer.GetOfferSuccessChance</c> for that exact offer — read for the
+/// <see cref="CounterofferOdds.Of"/> for that exact offer — worked out for the
 /// offer that will be made, not for the rung it was searched at, because the
 /// screen rounds both numbers.
 /// </param>
@@ -64,18 +65,17 @@ public readonly struct BestOffer
 /// </para>
 /// <para>
 /// <c>AcceptanceProbabilityThreshold</c> stopped being that number because of
-/// it. It is on the app as <see cref="ChanceFloor"/> — a floor on what this
-/// search returns, applied afterwards by <see cref="CounterofferGate.Send"/> —
-/// and nothing about it enters the ranking below.
+/// it. It is on the app as <see cref="ChanceFloor"/>: <see cref="Best"/> skips
+/// every rung whose chance is under it and ranks the rest by worth alone, and
+/// <see cref="CounterofferGate.Send"/> checks the winner once more.
 /// </para>
 /// <para>
 /// It is affordable because a probe costs nothing that matters.
-/// <c>Customer.GetOfferSuccessChance</c> is a deterministic local read — no
-/// <c>Random</c>, no <c>Message</c>, no RPC, no writes; see
-/// the project notes. The whole reason a fixed threshold existed
-/// was to keep the probe count down, and that cost is not real. Seven rungs at
-/// one quantity is seven bisections, about ninety lookups against a customer
-/// already in memory.
+/// <see cref="CounterofferOdds.Of"/> is arithmetic on figures read once — no
+/// <c>Random</c>, no <c>Message</c>, no RPC, no writes. The whole reason a fixed
+/// threshold existed was to keep the probe count down, and that cost is not
+/// real. Seven rungs at one quantity is seven bisections, about ninety probes
+/// in all.
 /// </para>
 /// <para>
 /// Pure: the caller builds each rung's curve and reads each chance, and this
@@ -132,7 +132,7 @@ public static class ConfidenceSearch
             }
 
             // The player's floor is a constraint on the search, not a veto on
-            // its answer. It used to be neither: the search maximised
+            // its answer. It used to be the veto: the search maximised
             // chance x price with no knowledge of the floor, and the gate held
             // the winner against it afterwards. Expected value peaks in the
             // middle of a probability curve, so the winner was at about half
@@ -194,7 +194,7 @@ public static class ConfidenceSearch
         return Refused(tried);
     }
 
-    private static string Money(float amount) => $"${amount:0.##}";
+    private static string Money(float amount) => "$" + amount.ToString("0.##", CultureInfo.InvariantCulture);
 
     /// <summary>
     /// Why every rung refused, in the words of the rung most likely to have

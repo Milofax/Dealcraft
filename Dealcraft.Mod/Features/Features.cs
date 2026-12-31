@@ -40,8 +40,8 @@ namespace Dealcraft;
 /// do it in: ask for a better price first, take the deal second. The two keep
 /// their separate claim registries — countering an offer and accepting it into
 /// a window are two acts on one contract, and one registry would let the first
-/// stand in for the second — so this ordering is the whole of what makes them
-/// take turns.
+/// stand in for the second. The order here is not enough to make them take turns,
+/// because each sweeps on a clock of its own: <c>NegotiationTurn</c> does that.
 /// </para>
 /// </remarks>
 internal static class Features

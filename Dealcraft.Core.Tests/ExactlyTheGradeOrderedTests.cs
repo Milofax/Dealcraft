@@ -6,7 +6,8 @@ namespace Dealcraft.Core.Tests;
 
 /// <summary>
 /// <c>Exactly the grade that was ordered</c>: the one behaviour <c>app.md</c>
-/// adds rather than deletes, and the default.
+/// adds rather than deletes. The player picks it; a fresh install may use a
+/// higher grade.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -14,8 +15,7 @@ namespace Dealcraft.Core.Tests;
 /// taking the lowest grade that covered the order. So a jar of Heavenly went out
 /// on a contract that asked for Poor whenever that was the only thing that
 /// covered it — the owner's best product spent at a Poor price, and nobody chose
-/// it. Story 23: <em>"I want exactly what was ordered to be the default, so that
-/// my best product is never spent on a contract that asked for less."</em>
+/// it. A player who does not want that turns the higher grade off.
 /// </para>
 /// <para>
 /// It is about the grade and nothing else. Packages cannot be split, so a

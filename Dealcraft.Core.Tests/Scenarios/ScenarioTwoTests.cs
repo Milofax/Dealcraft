@@ -1,4 +1,3 @@
-using static Dealcraft.Core.Tests.Floors;
 using System;
 using System.Collections.Generic;
 using Xunit;
@@ -9,19 +8,9 @@ namespace Dealcraft.Core.Tests.Scenarios;
 /// Scenario 2, driven: the floor holds, and the jar goes as a jar.
 /// </summary>
 /// <remarks>
-/// <para>
-/// <b>This scenario has two premises the rebuild took away.</b> Its settings
-/// name <c>use whole packages, wasting up to 4 units</c>, which is not a setting
-/// and has no equivalent; and its story joins the negotiation to the pocket,
-/// which the mod does not — <see cref="CounterofferPlan.Search"/> prices the
-/// quantity on the table and never raises it, and the packaging is read hours
-/// later by a different pass that never sees the conversation.
-/// </para>
-/// <para>
-/// What the scenario is <em>about</em> survives both: the floor holds at
-/// <c>$55</c> a unit, and a jar that cannot be split goes out whole. Both are
-/// driven below. The quantity and the waste limit are asserted as divergences.
-/// </para>
+/// The negotiation and the pocket are two passes hours apart, and the scenario
+/// tells them that way: <see cref="CounterofferPlan.Search"/> prices the quantity
+/// on the table and never raises it, and the jar only comes up at the handover.
 /// </remarks>
 [Drives(2, "A whole jar out of the door, with my price floor holding")]
 public class ScenarioTwoTests
@@ -58,6 +47,10 @@ public class ScenarioTwoTests
     private static IReadOnlyList<CarriedLot> AJarOfFive() =>
         new[] { new CarriedLot(QualityTier.Standard, unitsPerPackage: 5, packages: 1) };
 
+    /// <summary>The same pocket, had the jar been a brick.</summary>
+    private static IReadOnlyList<CarriedLot> ABrick() =>
+        new[] { new CarriedLot(QualityTier.Standard, unitsPerPackage: 20, packages: 1) };
+
     /// <summary>Step 1 and 2: forty dollars a unit is under the floor, so it is not answered.</summary>
     [Fact]
     public void Forty_dollars_a_unit_is_below_the_floor_and_is_not_answered_at()
@@ -66,7 +59,7 @@ public class ScenarioTwoTests
         TheScenarioFile.Says(Scenario, "Dealcraft will not answer at $40 a unit.");
 
         Negotiation found = NegotiationSearch.For(
-            AnEveningOfPlay.TheCounterofferScreen, Order, ListedPrice, NoChanceFloor, Chloe());
+            AnEveningOfPlay.TheCounterofferScreen, Order, ListedPrice, NinetyPerCent, Chloe());
 
         Assert.True(found.Planned.HasOffer);
         Assert.True(
@@ -75,19 +68,21 @@ public class ScenarioTwoTests
     }
 
     /// <summary>
-    /// Step 3, in the half the mod still does: it counters at $55 a unit, which
-    /// clears the floor and which Chloe takes at ninety percent, once.
+    /// Step 3: it counters for the three she asked for at $165, which clears the
+    /// floor at $55 a unit and which Chloe takes at ninety percent, once.
     /// </summary>
     [Fact]
     public void It_counters_at_fifty_five_a_unit_and_sends_it_once()
     {
-        TheScenarioFile.Says(Scenario, "($55 each), which clears my floor and which\n   Chloe takes with a 90% chance. It sends that once.");
+        TheScenarioFile.Says(Scenario, "It negotiates for the three she asked for, at **$165**, $55 each, which clears my floor and which Chloe takes with a 90% chance. It sends that once.");
 
         var claims = new ContractClaimRegistry();
 
         Negotiation found = NegotiationSearch.For(
-            AnEveningOfPlay.TheCounterofferScreen, Order, ListedPrice, NoChanceFloor, Chloe());
+            AnEveningOfPlay.TheCounterofferScreen, Order, ListedPrice, NinetyPerCent, Chloe());
 
+        Assert.Equal(Order, found.Planned.Quantity);
+        Assert.Equal(165f, found.Planned.TotalPrice);
         Assert.Equal(FiftyFive, found.Planned.PricePerUnit, 2);
         Assert.Equal(NinetyPerCent, found.Chance, 3);
 
@@ -103,18 +98,13 @@ public class ScenarioTwoTests
     }
 
     /// <summary>
-    /// <b>Divergence.</b> The scenario counters for <c>5 at $275</c>. The mod
-    /// prices the quantity on the table and cannot raise it:
-    /// <see cref="CounterofferPlan.Search"/> returns the single quantity the
-    /// customer asked for, and its own remark says the switch that searched
-    /// every quantity and the target quantity that capped it are both deleted —
-    /// <i>"a second goal the player could not see was the only thing they
-    /// served."</i>
+    /// "There is no quantity goal at all": the search is handed the single
+    /// quantity the customer asked for, so no jar can raise it.
     /// </summary>
     [Fact]
     public void The_quantity_is_never_raised_from_three_to_five()
     {
-        TheScenarioFile.Says(Scenario, "It negotiates for **5 at $275**");
+        TheScenarioFile.Says(Scenario, "There is no quantity goal at all. Dealcraft prices the quantity the customer asked for and never raises it.");
 
         QuantityRange searched = CounterofferPlan.Search(
             AnEveningOfPlay.TheCounterofferScreen, quantityOnScreen: Order);
@@ -122,89 +112,142 @@ public class ScenarioTwoTests
         Assert.True(searched.IsSingle);
         Assert.Equal(Order, searched.Lowest);
         Assert.Equal(Order, searched.Highest);
-
-        Negotiation found = NegotiationSearch.For(
-            AnEveningOfPlay.TheCounterofferScreen, Order, ListedPrice, NoChanceFloor, Chloe());
-
-        Assert.Equal(Order, found.Planned.Quantity);
-        Assert.NotEqual(5, found.Planned.Quantity);
     }
 
     /// <summary>
-    /// Step 4: the jar goes as a jar. Three units cannot leave a pocket holding
-    /// nothing smaller than five, and that is not a refusal — packages cannot be
-    /// split, and losing the deal to save two units is much the larger loss.
+    /// Steps 4 and 5: the jar goes as a jar. Three units cannot leave a pocket
+    /// holding nothing smaller than five, and that is not a refusal — losing the
+    /// deal to save two units is much the larger loss.
     /// </summary>
     [Fact]
     public void The_jar_goes_as_a_jar()
     {
-        TheScenarioFile.Says(Scenario, "I am carrying a **jar of five**,\n   nothing smaller, so three units cannot leave my pockets anyway.");
-        TheScenarioFile.Says(Scenario, "The jar goes as a jar");
+        TheScenarioFile.Says(Scenario, "I am carrying a **jar of five**, nothing smaller, so three units cannot leave my pockets on their own.");
+        TheScenarioFile.Says(Scenario, "the jar goes as a jar, five units for a contract of three");
 
         GradeFill fill = PackagePlan.Choose(
-            AJarOfFive(), requestedQuality: QualityTier.Standard, order: Order, GradeReach.Exactly);
+            AJarOfFive(), QualityTier.Standard, Order, GradeReach.Exactly, mayCut: false);
 
         Assert.True(fill.Covers);
         Assert.Equal(5, fill.Units);
         Assert.Equal(1, fill.Packages);
+
+        TheScenarioFile.Says(
+            Scenario, $"The log says `{AnEveningOfPlay.TheLogOnAnOvershoot(fill.Units, Order)}`");
     }
 
     /// <summary>
-    /// <b>Divergence, and it is the opposite of what the scenario says.</b> "If
-    /// the jar were a brick … Dealcraft does not round up to it." It does.
-    /// <see cref="PackagePlan"/> states the rule in as many words —
-    /// <i>"Overshoot is never a reason to refuse"</i> — because losing the deal
-    /// to save units is the larger loss and the player is standing there.
-    /// There is no waste limit for twenty units to be past, which is the
-    /// scenario's other missing premise.
+    /// And the record carries the five that went, beside the contract they went
+    /// for.
     /// </summary>
     [Fact]
-    public void A_brick_of_twenty_does_go_out_against_an_order_of_three()
+    public void The_record_says_the_jar_went_whole()
     {
-        TheScenarioFile.Says(Scenario, "far past my limit of\nfour. Dealcraft does not round up to it.");
+        var lines = new List<string>();
+        var recorder = new DebugRecorder(line =>
+        {
+            lines.Add(line);
+            return true;
+        });
 
-        var aBrick = new[] { new CarriedLot(QualityTier.Standard, unitsPerPackage: 20, packages: 1) };
+        GradeFill fill = PackagePlan.Choose(
+            AJarOfFive(), QualityTier.Standard, Order, GradeReach.Exactly, mayCut: false);
 
-        GradeFill fill = PackagePlan.Choose(aBrick, QualityTier.Standard, Order, GradeReach.Exactly);
+        recorder.Record(DebugRow.Handover(
+            HandoverAction.HandOver.ToString(), acted: true,
+            $"handed over {fill.Units} units of ogkush as Standard in {fill.Packages} package(s), when I talk to them",
+            "Chloe Bowers", ChloesContract, "ogkush",
+            fill.Quality, fill.Packages, fill.Units, contractPayment: 165f));
+
+        string row = Assert.Single(lines);
+
+        Assert.Contains("\"reason\":\"handed over 5 units of ogkush", row, StringComparison.Ordinal);
+        Assert.Contains("\"units\":5", row, StringComparison.Ordinal);
+        Assert.Contains("\"contract_payment\":165", row, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// "If the jar were a brick", with cutting off: it goes anyway. Overshoot is
+    /// never a reason to refuse, and nothing here limits the waste.
+    /// </summary>
+    [Fact]
+    public void With_cutting_off_a_brick_of_twenty_goes_for_an_order_of_three()
+    {
+        TheScenarioFile.Says(Scenario, "*Cut portions* off: the brick goes anyway, twenty for three.");
+
+        GradeFill fill = PackagePlan.Choose(
+            ABrick(), QualityTier.Standard, Order, GradeReach.Exactly, mayCut: false);
 
         Assert.True(fill.Covers);
         Assert.Equal(20, fill.Units);
-        Assert.Equal(PackageFillOutcome.Covered, fill.Fill.Outcome);
+        Assert.False(fill.Fill.Cuts);
     }
 
     /// <summary>
-    /// <b>Divergence.</b> <c>wasting up to N units</c> is named in this
-    /// scenario's settings and is not a setting. It is on no page, and it is not
-    /// among the settings <see cref="AutomationForm.FileOnly"/> names as living
-    /// in the file alone, so it exists nowhere.
+    /// The same brick with cutting on: one is opened and exactly three go.
     /// </summary>
     [Fact]
-    public void There_is_no_setting_for_wasting_up_to_so_many_units()
+    public void With_cutting_on_the_brick_is_opened_and_exactly_three_go()
     {
-        TheScenarioFile.Says(Scenario, "Handing over: on — *use whole packages, wasting up to 4 units*");
+        TheScenarioFile.Says(Scenario, "*Cut portions* on: one brick is opened and exactly three go.");
 
+        GradeFill fill = PackagePlan.Choose(
+            ABrick(), QualityTier.Standard, Order, GradeReach.Exactly, mayCut: true);
+
+        Assert.True(fill.Covers);
+        Assert.Equal(Order, fill.Units);
+        Assert.True(fill.Fill.Cuts);
+        Assert.Equal(1, fill.Packages);
+        Assert.Equal(Order, fill.Fill.Portion);
+    }
+
+    /// <summary>
+    /// With no room for the rest the plan delivers nothing before anything is
+    /// claimed, so the deal stands — and on this answer only the player opening
+    /// the dialogue again tries it again, never the sweep.
+    /// </summary>
+    [Fact]
+    public void With_no_room_for_the_rest_the_deal_waits_until_I_talk_to_her_again()
+    {
+        TheScenarioFile.Says(Scenario, "With no room for that stack nothing is handed over, and the deal waits until I talk to her again.");
+
+        Assert.Contains(
+            "be cut out of a package and cannot be yet: {whyNot}",
+            AdapterSource.Read("AutomaticHandover.cs"),
+            StringComparison.Ordinal);
+
+        HandoverSituation theSweep = new(
+            CustomerName: "Chloe Bowers",
+            ContractKey: ChloesContract,
+            CanReachTheServer: true,
+            AutomationEnabled: true,
+            IsReadyForHandover: true,
+            IsHandoverChoiceValid: true,
+            HandoverChoiceInvalidReason: string.Empty,
+            Place: HandoverPlace.WhenITalkToThem,
+            TheyOpenedTheDialogue: false);
+
+        Assert.Equal(HandoverAction.Wait, HandoverGate.Decide(theSweep).Action);
+        Assert.Equal(
+            HandoverAction.HandOver,
+            HandoverGate.Decide(theSweep with { TheyOpenedTheDialogue = true }).Action);
+    }
+
+    /// <summary>
+    /// Cutting is a switch under the handover, called what the scenario calls
+    /// it, and off until the player turns it on.
+    /// </summary>
+    [Fact]
+    public void Cutting_is_a_switch_on_the_page_and_off_by_default()
+    {
         AutomationForm page = AFullyConfiguredPage.Of(
             new AdvisorSettings { AutoCounterOffer = true, AutoHandover = true },
             AnEveningOfPlay.Allowing(DealWindow.Afternoon));
 
-        Assert.DoesNotContain(
-            AutomationForm.FileOnly,
-            key => key.Contains("wasting", StringComparison.OrdinalIgnoreCase)
-                || key.Contains("waste", StringComparison.OrdinalIgnoreCase));
-
-        foreach (AutomationBlock block in page.Blocks)
-        {
-            Assert.DoesNotContain(block.Rows, row =>
-                row.Text.Contains("wasting", StringComparison.OrdinalIgnoreCase)
-                || row.Hint.Contains("wasting", StringComparison.OrdinalIgnoreCase));
-        }
-
-        // What the handover block does ask is about the grade, not about waste,
-        // and its footnote says the packaging may overshoot whichever way it is
-        // answered.
         AutomationBlock handover = Assert.Single(page.Blocks, block => block.Title == "HANDOVER");
-        Assert.Contains(handover.Rows, row => row.Text == "Exactly the grade that was ordered");
-        Assert.Contains(handover.Rows, row =>
-            row.Text == "* package sizes may still overshoot — packages cannot be split");
+        FormRow cutting = Assert.Single(handover.Rows, row => row.Kind == FormRowKind.Toggle);
+
+        TheScenarioFile.Says(Scenario, $"*{cutting.Text}* off (the default)");
+        Assert.False(cutting.Chosen);
     }
 }

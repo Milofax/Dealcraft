@@ -23,12 +23,13 @@ namespace Dealcraft.Core;
 /// </para>
 /// <para>
 /// <b>It is short now, and that is the ticket rather than an accident.</b> The
-/// deal-scheduling switch went because four ticked windows already say which
-/// windows are allowed; the price ceiling, the counter-gain floor and the probe
-/// budget went because the page never drew them and a key the interface cannot
-/// account for is a defect; and the exclusion list went because the game has a
-/// per-customer opt-out of its own — assigning the customer to a dealer routes
-/// the offer away before any of the mod's gates see it.
+/// deal-scheduling switch is not here because the scheduling feature declares
+/// it itself, beside its four windows; the price ceiling, the counter-gain
+/// floor and the probe budget went because the page never drew them and a key
+/// the interface cannot account for is a defect; and the exclusion list went
+/// because the game has a per-customer opt-out of its own — assigning the
+/// customer to a dealer routes the offer away before any of the mod's gates
+/// see it.
 /// </para>
 /// </remarks>
 public sealed class AdvisorSettings
@@ -114,18 +115,17 @@ public sealed class AdvisorSettings
     public bool CutPortions { get; set; }
 
     /// <summary>
-    /// Never offer below this chance, 0..1. The floor the winning counter has to
-    /// clear before it is sent, and the only number the player sets about
-    /// negotiating.
+    /// Never offer below this chance, 0..1. The floor a counter has to clear to be
+    /// chosen at all, and the only number the player sets about negotiating.
     /// </summary>
     /// <remarks>
     /// <b>A floor, not a target.</b> It is not the confidence the curve is drawn
-    /// at — <see cref="ConfidenceSearch"/> tries every rung and keeps whichever
-    /// pays best — and it never reaches past that winner for another rung. It is
-    /// applied once, in <see cref="CounterofferGate.Send"/>. The key is the one
-    /// the preferences file has always had, because it is the same setting with
-    /// the meaning stated; <see cref="ChanceFloor"/> holds the ends, the step and
-    /// the argument.
+    /// at: a curve is drawn at every rung, <see cref="ConfidenceSearch.Best"/>
+    /// skips the rungs whose chance is under this number and keeps whichever pays
+    /// best of the rest, and <see cref="CounterofferGate.Send"/> checks that
+    /// winner once more. The key is the one the preferences file has always had,
+    /// because it is the same setting with the meaning stated;
+    /// <see cref="ChanceFloor"/> holds the ends, the step and the argument.
     /// </remarks>
     public float AcceptanceProbabilityThreshold { get; set; } = 0.9f;
 

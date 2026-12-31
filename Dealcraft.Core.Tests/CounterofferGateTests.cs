@@ -375,8 +375,9 @@ public class CounterofferGateTests
     }
 
     /// <summary>
-    /// The floor refuses; it never picks. The same winning offer at the same
-    /// chance against two different floors: one refuses it, the other sends it
+    /// In the gate the floor refuses and never picks; picking among the rungs that
+    /// clear it is <c>ConfidenceSearch.Best</c>'s. The same winning offer at the
+    /// same chance against two different floors: one refuses it, the other sends it
     /// exactly as the search proposed it. There is no way from here to reach for
     /// a different rung, and the gate does not pretend there is.
     /// </summary>

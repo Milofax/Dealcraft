@@ -85,6 +85,22 @@ public class ListedPriceTests
     }
 
     /// <summary>
+    /// The computed price is the most Beth still pays, so a fraction over half a
+    /// dollar goes down as well: at $41 she would stop ordering in silence.
+    /// </summary>
+    [Fact]
+    public void A_price_between_two_dollars_goes_down_so_that_nobody_is_lost()
+    {
+        var oddMoney = new[] { new ProductCandidate("Beth Penn", 3, 122f, 0.8f) };
+
+        ListedPriceDecision decision = ListedPriceDecision.For(
+            maintaining: true, "Green Crack", 25f, PricingRecommendation.Best(oddMoney));
+
+        Assert.Equal(ListedPriceOutcome.Write, decision.Outcome);
+        Assert.Equal(40f, decision.Price);
+    }
+
+    /// <summary>
     /// A product nobody the player knows could order has no computable price.
     /// It is named rather than skipped in silence — the block counts it, and the
     /// log says which one and what it was left at.

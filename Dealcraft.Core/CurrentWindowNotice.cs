@@ -7,23 +7,22 @@ namespace Dealcraft.Core;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The game offers a window when its next start is more than two hours away,
-/// and once a window has started it offers it until the window ends. So taken on
-/// the game's word alone, the window the clock stands in is on offer at 17:50
-/// for an Afternoon that ends at 18:00 — ten minutes to reach a customer who may
-/// be across the map.
+/// The game offers a window while more than two hours remain until it ends, and
+/// a window that has ended today is counted to its end tomorrow. So at 17:50 it
+/// no longer offers an Afternoon that ends at 18:00: ten minutes are too few to
+/// reach a customer who may be across the map.
 /// </para>
 /// <para>
-/// <b>The figure is the game's, not one chosen here.</b> Two hours is the notice
-/// the game demands before it will put a deal into a window that has not started
-/// yet. The same notice is asked of a window that has: it is taken while at least
-/// that much of it is left, and after that the walk moves on to the next one.
+/// <b>The figure is the game's, not one chosen here.</b> Whatever list this is
+/// handed, the window the clock is in is taken while at least that much of it is
+/// left, and after that the walk moves on to the next one. It takes away nothing
+/// the game still offers.
 /// </para>
 /// </remarks>
 public static class CurrentWindowNotice
 {
     /// <summary>
-    /// Minutes of notice: the game's own, for a window that has not started.
+    /// Minutes of notice: the game's own, counted to the end of a window.
     /// </summary>
     public const int Minutes = 120;
 

@@ -9,18 +9,9 @@ namespace Dealcraft.Core.Tests.Scenarios;
 /// Scenario 6: the price that costs customers without ever producing a refusal.
 /// </summary>
 /// <remarks>
-/// <para>
-/// <b>The arithmetic is all here; the row is nowhere.</b> The Products tab was
-/// deleted last night, and <c>ListedPricePass</c> states the cost of that in as
-/// many words: <c>LIST IT AT</c> was the only place a listed price that silently
-/// costs customers was visible, and with the tab gone the price is visible
-/// nowhere in the game.
-/// </para>
-/// <para>
-/// So every one of the row's four figures is driven out of the shipped code
-/// below, and the row itself is asserted absent. That is the shape of this
-/// scenario now: the mod still knows the thing; nothing shows it.
-/// </para>
+/// The price goes into the game's own price app and the argument for it into the
+/// log. What it cost before is nowhere in the game: who was priced out is worked
+/// out here and shown by nothing.
 /// </remarks>
 [Drives(6, "A price that has quietly cost me customers")]
 public class ScenarioSixTests
@@ -39,10 +30,8 @@ public class ScenarioSixTests
     /// </summary>
     /// <remarks>
     /// The ceilings are the scenario's own data rather than a guess: three of
-    /// them sit under $52, all fourteen sit at or above $41, and $48 is the
-    /// price that takes most across the fourteen. Those three facts are the
-    /// scenario's four figures, and the roster is the smallest thing that holds
-    /// all of them at once.
+    /// them sit under $52 and all fourteen sit at or above $41, which is all the
+    /// scenario says about them.
     /// </remarks>
     private static IReadOnlyList<ProductCandidate> Fourteen()
     {
@@ -65,7 +54,6 @@ public class ScenarioSixTests
     public void Three_of_fourteen_are_priced_out_at_fifty_two()
     {
         TheScenarioFile.Says(Scenario, "Three of my fourteen customers go quiet at $52");
-        TheScenarioFile.Says(Scenario, "priced out 3 of 14");
 
         IReadOnlyList<ProductCandidate> roster = Fourteen();
 
@@ -93,13 +81,12 @@ public class ScenarioSixTests
     }
 
     /// <summary>
-    /// The row's other two figures: what the mod suggests, and the price that
-    /// clears everybody.
+    /// What the mod settles on is the price that clears everybody.
     /// </summary>
     [Fact]
     public void The_suggested_price_is_the_highest_at_which_nobody_goes_quiet()
     {
-        TheScenarioFile.Says(Scenario, "`listed $52 · suggested $41 · priced out 3 of 14`");
+        TheScenarioFile.Says(Scenario, "The suggestion is the highest price at which nobody goes quiet.");
 
         PricingRecommendation best = PricingRecommendation.Best(Fourteen());
 
@@ -112,73 +99,75 @@ public class ScenarioSixTests
         Assert.Equal(Clears, cheapest.PricePerUnit);
         Assert.Equal(14, cheapest.CustomersReached);
 
-        // And the suggestion is a suggestion because it takes most, not because
-        // it reaches most: it reaches twelve and $41 reaches fourteen.
-        // Everybody, and that is the change: the ladder used to climb to $48
-        // and twelve customers because a dearer rung took more money. It does
-        // not — the price cancels out of what a customer pays — so the rung
-        // that keeps the whole roster wins and the three who would have gone
-        // quiet stay.
+        // The price cancels out of what a customer pays, so a dearer rung takes
+        // no more money and the rung that keeps the whole roster wins.
         Assert.Equal(14, best.CustomersReached);
         Assert.Equal(cheapest.PricePerUnit, best.PricePerUnit);
     }
 
     /// <summary>
-    /// And the decision the mod would take off those figures, with the sentence
-    /// it argues it in.
+    /// Step 2: it writes $41, and the log says so in the sentence the decision
+    /// argues it in.
     /// </summary>
     [Fact]
-    public void Turned_on_it_writes_the_price_that_keeps_everybody()
+    public void It_writes_forty_one_and_the_log_says_what_became_of_the_price()
     {
-        PricingRecommendation best = PricingRecommendation.Best(Fourteen());
+        TheScenarioFile.Says(Scenario, "Dealcraft writes **$41** into the game's own price app");
 
         ListedPriceDecision maintained = ListedPriceDecision.For(
-            maintaining: true, "OG Kush", Listed, best);
+            maintaining: true, "OG Kush", Listed, PricingRecommendation.Best(Fourteen()));
 
         Assert.Equal(ListedPriceOutcome.Write, maintained.Outcome);
         Assert.Equal(Suggested, maintained.Price);
-        Assert.Equal("OG Kush: $52 becomes $41, which 14 of your customers still clear ($5740 a week)", maintained.Reason);
 
-        // Left alone, it says whose prices they are.
-        ListedPriceDecision manual = ListedPriceDecision.For(
-            maintaining: false, "OG Kush", Listed, best);
+        // The weekly figure is this roster's, so the scenario leaves it open.
+        TheScenarioFile.Says(
+            Scenario, $"the log says `{maintained.Reason.Replace("$5740", "…", StringComparison.Ordinal)} …`");
 
-        Assert.Equal(ListedPriceOutcome.LeaveAlone, manual.Outcome);
-        Assert.Equal("you set your own prices", manual.Reason);
+        string pass = AdapterSource.Read("ListedPricePass.cs");
+        Assert.Contains("valuation.Explaining(decision.Reason)", pass, StringComparison.Ordinal);
+        Assert.Contains("_log(reason);", pass, StringComparison.Ordinal);
+    }
+
+    /// <summary>The switch the scenario names is the block's automated answer.</summary>
+    [Fact]
+    public void The_setting_is_named_the_way_the_page_names_it()
+    {
+        AutomationForm page = AFullyConfiguredPage.Of(
+            new AdvisorSettings(), new DealWindowSet(), maintainingPrices: true);
+
+        AutomationBlock listed = Assert.Single(page.Blocks, block => block.Title == "LISTED PRICE");
+        FormRow chosen = Assert.Single(listed.Rows, row => row.Chosen);
+
+        TheScenarioFile.Says(Scenario, $"Listed price: *{chosen.Text}*");
     }
 
     /// <summary>
-    /// <b>Divergence.</b> There is no Products tab and no row. The four figures
-    /// above reach a person only through the decision record, which is a file.
+    /// On <i>Manual</i> the price is the player's and Dealcraft writes nothing, so
+    /// nothing in the game names who was priced out — the app included.
     /// </summary>
     [Fact]
-    public void Nothing_in_the_game_draws_that_row()
+    public void On_manual_nothing_names_the_customers_it_priced_out()
     {
-        TheScenarioFile.Says(Scenario, "Dealcraft reads it and says:");
+        TheScenarioFile.Says(Scenario, $"On *{TwoAnswers.TheGamesOwnBehaviour}* the price app shows the price I set");
+        TheScenarioFile.Says(Scenario, "nothing in the game names the customers it priced out");
 
-        AutomationForm page = AFullyConfiguredPage.Of(
-            new AdvisorSettings(), AnEveningOfPlay.Allowing(DealWindow.Afternoon),
-            maintainingPrices: true);
+        ListedPriceDecision manual = ListedPriceDecision.For(
+            maintaining: false, "OG Kush", Listed, PricingRecommendation.Best(Fourteen()));
 
-        Assert.DoesNotContain(page.Blocks, block => block.Title == "Products");
+        Assert.Equal(ListedPriceOutcome.LeaveAlone, manual.Outcome);
 
-        foreach (AutomationBlock block in page.Blocks)
-        {
-            Assert.DoesNotContain(block.Rows, row =>
-                row.Text.Contains("priced out", StringComparison.OrdinalIgnoreCase)
-                || row.Value.Contains("priced out", StringComparison.OrdinalIgnoreCase)
-                || row.Text.Contains("LIST IT AT", StringComparison.Ordinal)
-                || row.Value.Contains("suggested", StringComparison.OrdinalIgnoreCase));
-        }
+        AutomationForm page = AFullyConfiguredPage.Of(new AdvisorSettings(), new DealWindowSet());
 
-        // The tab is gone from the adapter too, which is what makes the absence
-        // above a deletion rather than a page that happens not to be built.
+        Assert.DoesNotContain(page.Blocks.SelectMany(block => block.Rows), row =>
+            row.Text.Contains("priced out", StringComparison.OrdinalIgnoreCase)
+            || row.Value.Contains("priced out", StringComparison.OrdinalIgnoreCase));
         Assert.DoesNotContain("LIST IT AT\"", AdapterSource.ReadAll(), StringComparison.Ordinal);
     }
 
     /// <summary>
-    /// What is left instead: a record row carrying both prices and the sentence
-    /// that argued the move. Stage 2 reads these.
+    /// And the record row carries both prices and the sentence that argued the
+    /// move.
     /// </summary>
     [Fact]
     public void The_record_carries_both_prices_and_the_reason()

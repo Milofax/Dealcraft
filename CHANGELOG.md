@@ -8,6 +8,66 @@ Entries say what changed for a player. Where a fix came out of a real session,
 the figure that gave it away is quoted, because a claim with a number behind it
 can be checked and one without cannot.
 
+## [1.6.0] — 2026-12-31
+
+### Changed
+
+- **Runs on Schedule I 0.4.9f5.** The game is translated now, and with that it
+  renamed or replaced what Dealcraft 1.5.1 reads: customer names, the bonuses of
+  a handover and every label of the phone app. This version needs 0.4.9f5; on
+  0.4.7f12, keep 1.5.1. Customer names in the log and the handover ledger follow
+  the language the game is set to; the bonus titles in the ledger stay as they
+  were.
+- **The schedule says whether, not only when.** *Accepted schedule* now opens
+  with the same two answers as the other blocks, *Manual (game's default)* and
+  *Automated accepting into the times I allow*, and the four windows sit under
+  *Automated*. Off used to be four empty boxes. Switching to *Manual* keeps the
+  windows you chose, so pausing scheduling no longer means unticking all four
+  and remembering which were on. *Automated* with no window ticked schedules
+  nothing.
+- **Updating keeps what you were doing.** If any window was ticked, the schedule
+  comes up *Automated* with the same windows; otherwise it comes up *Manual*. A
+  fresh install is *Manual* with no window ticked. The one exception is a
+  preferences file from 0.2.0 that still holds `AutoScheduleDeals`: it keeps
+  that value, usually off, so its schedule comes up *Manual* until you press
+  *Automated*. Going back to 1.5.1, untick the windows first: it does not know the
+  switch and schedules whenever a window is ticked.
+
+### Fixed
+
+- **The app is called Dealcraft in every language.** The game writes its own
+  translated app names back over a label whenever it is shown, so the name is now
+  set as fixed text on the home screen and in the title of the app.
+- **A deal is booked after the customer's answer to a counter-offer, not before
+  it.** On 0.4.9f5 the reply buttons are back at once and the answer shows a
+  second later, so the conversation would have read in the wrong order. Dealcraft
+  now waits that second, for a counter-offer of the host and of a guest.
+- **Every offer is negotiated before it is accepted.** The negotiation and the
+  schedule each look every five seconds, on clocks of their own. When the schedule
+  looked first, a new offer was booked at the customer's own price. It now waits
+  until the negotiation has judged the offer, for up to 30 seconds.
+- **The log of a released build no longer says it records every decision.** It does
+  not, and said both.
+- **The automatic listed price counts every customer.** It was worked out from the
+  first 32 customers you had unlocked. Anybody beyond them could stop ordering at
+  the new price, and nothing said so. A book of 66 is now read in full.
+- **The automatic listed price no longer loses the customer it was set for.** It is
+  the most one of your customers still pays, and it was rounded to the nearest
+  dollar: $101.87 became $102, and that customer stopped ordering. It is now
+  rounded down.
+- **A negotiation that found no chance at any price now says so.** When every
+  price answered 0, the log read *"no price at any quantity reached the
+  confidence the search asked for"*, which reads as a threshold set too high —
+  four customers who had offered a contract themselves read that way at a best
+  chance of 0. It now names the zero and the highest and lowest price tried, and
+  says the chance floor played no part.
+- **The settings file describes three settings as they work.** `MayUseAHigherGrade`
+  is on by default; the file said off. Without `HandoverFromAnywhere` a handover
+  happens when you talk to the customer; the file named a distance of 4 metres.
+  `AcceptanceProbabilityThreshold` leaves every offer under that chance out of the
+  search, which then keeps the best of the rest; the file said it only turns the
+  best offer down. What the settings do has not changed.
+
 ## [1.5.1] — 2026-10-30
 
 ### Fixed

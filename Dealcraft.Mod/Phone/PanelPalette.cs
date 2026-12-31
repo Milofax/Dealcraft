@@ -1,6 +1,6 @@
 using Il2CppScheduleOne.DevUtilities;
+using Il2CppTMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Dealcraft.Phone;
 
@@ -32,11 +32,11 @@ internal static class PanelPalette
     /// The first of <paramref name="names"/> the palette knows, or the label's
     /// own colour when it knows none of them.
     /// </summary>
-    public static Color Accent(ColorFont font, Text fallback) => Pick(font, AccentNames, fallback);
+    public static Color Accent(ColorFont font, TextMeshProUGUI fallback) => Pick(font, AccentNames, fallback);
 
-    public static Color Muted(ColorFont font, Text fallback) => Pick(font, MutedNames, fallback);
+    public static Color Muted(ColorFont font, TextMeshProUGUI fallback) => Pick(font, MutedNames, fallback);
 
-    private static Color Pick(ColorFont font, string[] names, Text fallback)
+    private static Color Pick(ColorFont font, string[] names, TextMeshProUGUI fallback)
     {
         Color theirs = fallback != null ? fallback.color : Color.white;
 

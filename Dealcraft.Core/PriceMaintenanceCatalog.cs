@@ -57,7 +57,8 @@ public static class PriceMaintenanceCatalog
     /// the only store.
     /// </summary>
     /// <remarks>
-    /// This was the only block drawn this way and is now one of three:
+    /// This was the only block drawn this way and is now one of three, and the
+    /// handover opens with three answers built the same way.
     /// <see cref="TwoAnswers"/> is the same shape, generalised, and this stays
     /// as the listed price's own name for it.
     /// </remarks>

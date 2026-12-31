@@ -96,10 +96,10 @@ public class AutomationCatalogTests
     /// <para>
     /// <b>The chance floor is.</b> It was not, while it was a threshold the
     /// advisor overlay drew for whoever was looking at it. The overlay is gone
-    /// and the one thing left that reads it is
-    /// <c>CounterofferGate.Send</c> on the host, which a guest never reaches —
-    /// so a guest's copy of this setting would refuse nothing, and the row would
-    /// be telling them it does something.
+    /// and the two things that read it now, the search and
+    /// <c>CounterofferGate.Send</c>, run on the host alone — so a guest's copy of
+    /// this setting would hold nothing back, and the row would be telling them it
+    /// does something.
     /// </para>
     /// </remarks>
     [Fact]
@@ -234,7 +234,8 @@ public class AutomationCatalogTests
     /// </remarks>
     private static IEnumerable<AutomationSetting> AllRows() =>
         AutomationCatalog.Describe(new AdvisorSettings())
-            .Concat(DealWindowCatalog.Describe(new DealWindowSet(), Array.Empty<DealWindowHours>()))
+            .Concat(DealWindowCatalog.Describe(
+                automated: false, new DealWindowSet(), Array.Empty<DealWindowHours>()))
             .Concat(PriceMaintenanceCatalog.Describe(maintaining: false));
 
     private static IEnumerable<string> DescribedKeys() =>

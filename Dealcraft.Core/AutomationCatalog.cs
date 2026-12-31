@@ -25,9 +25,9 @@ namespace Dealcraft.Core;
 /// </para>
 /// <para>
 /// The handover's grade answer is spelled as its "yes": the key is on when a
-/// delivery may round the grade up, so the off state — the default — is
-/// <i>exactly the grade that was ordered</i>, which is what a fresh install does
-/// and what the block draws first.
+/// delivery may round the grade up, which is what a fresh install does. The off
+/// state is <i>exactly the grade that was ordered</i>, the answer the block draws
+/// first.
 /// </para>
 /// <para>
 /// Every entry <em>this catalogue</em> describes is on the page. The acceptance

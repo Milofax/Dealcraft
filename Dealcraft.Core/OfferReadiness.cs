@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Dealcraft.Core;
 
@@ -89,12 +90,14 @@ public readonly struct OfferReadinessDecision
 /// <para>
 /// The game raises the reply buttons with the first message of a chain and then
 /// lets the rest arrive a second apart, so the buttons alone say nothing about
-/// the last message. <see cref="ConversationReading.RollingOut"/> does, and it
-/// covers a counter-offer's answer from before its first message.
+/// the last message. <see cref="ConversationReading.RollingOut"/> does.
 /// </para>
 /// <para>
-/// A counter-offer also takes the buttons away until the customer has answered.
-/// The accept reads the text of its button, so it throws in that gap.
+/// A counter-offer takes the buttons away until the customer has answered. The
+/// accept reads the text of its button, so it throws in that gap. The answer is a
+/// single message and never rolls out: the buttons are back at once and the
+/// answer shows <see cref="AnswerSeconds"/> later, which only
+/// <see cref="OfferPatience"/> can time.
 /// </para>
 /// <para>
 /// The wait has a limit because a wait with no end would let the offer expire in
@@ -111,6 +114,12 @@ public static class OfferReadiness
     /// than any chain takes and a fraction of an offer's life.
     /// </summary>
     public const float PatienceSeconds = 30f;
+
+    /// <summary>
+    /// How long after the buttons are back the answer to a counter-offer shows,
+    /// in game seconds.
+    /// </summary>
+    public const float AnswerSeconds = 1f;
 
     /// <param name="conversation">The customer's conversation, read this sweep.</param>
     /// <param name="waitedSeconds">How long this offer has been waited for so far.</param>
@@ -156,12 +165,19 @@ public static class OfferReadiness
 /// window has spent none of its patience. It starts again whenever what is being
 /// waited for changes, because the contract's key survives a counter-offer: the
 /// customer's answer gets the whole wait to itself, and an answer takes a tick or
-/// two, so the direct path can only ever follow one that is not coming.
+/// two, so the direct path can only ever follow one that is not coming. An agreed
+/// counter-offer waits once more, for its answer to be on screen.
 /// </remarks>
 public sealed class OfferPatience
 {
     private readonly Dictionary<string, (float Since, bool Gap, bool Countered)> waits =
         new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// When each agreed counter-offer was first seen with its reply up. Kept for
+    /// the life of the offer, so an answer is waited for once and not every sweep.
+    /// </summary>
+    private readonly Dictionary<string, float> answers = new(StringComparer.Ordinal);
 
     /// <param name="contractKey">The offer this reading belongs to.</param>
     /// <param name="conversation">The customer's conversation, read this sweep.</param>
@@ -169,9 +185,23 @@ public sealed class OfferPatience
     public OfferReadinessDecision Consider(
         string contractKey, in ConversationReading conversation, float now)
     {
+        bool answered = conversation.Countered && conversation.AcceptOffered;
+        if (answered)
+        {
+            answers.TryAdd(contractKey, now);
+        }
+
         if (!conversation.Exists || (!conversation.RollingOut && conversation.AcceptOffered))
         {
             waits.Remove(contractKey);
+
+            if (answered && now - answers[contractKey] < OfferReadiness.AnswerSeconds)
+            {
+                return new OfferReadinessDecision(
+                    OfferReadinessOutcome.Wait,
+                    "the answer to the counter-offer is not on screen yet, so the deal waits for it");
+            }
+
             return OfferReadiness.Consider(conversation, 0f);
         }
 
@@ -190,7 +220,11 @@ public sealed class OfferPatience
     }
 
     /// <summary>The offer has ended, so its wait has too.</summary>
-    public void Forget(string contractKey) => waits.Remove(contractKey);
+    public void Forget(string contractKey)
+    {
+        waits.Remove(contractKey);
+        answers.Remove(contractKey);
+    }
 
     /// <summary>Drop every wait but those of the offers still standing.</summary>
     public void Retain(IEnumerable<string> liveContractKeys)
@@ -198,7 +232,7 @@ public sealed class OfferPatience
         var live = new HashSet<string>(liveContractKeys, StringComparer.Ordinal);
         var stale = new List<string>();
 
-        foreach (string key in waits.Keys)
+        foreach (string key in waits.Keys.Concat(answers.Keys))
         {
             if (!live.Contains(key))
             {
@@ -208,10 +242,14 @@ public sealed class OfferPatience
 
         foreach (string key in stale)
         {
-            waits.Remove(key);
+            Forget(key);
         }
     }
 
     /// <summary>A new scene, so every wait is gone with it.</summary>
-    public void Clear() => waits.Clear();
+    public void Clear()
+    {
+        waits.Clear();
+        answers.Clear();
+    }
 }

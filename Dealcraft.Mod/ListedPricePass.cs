@@ -16,16 +16,17 @@ namespace Dealcraft;
 /// One decision for the whole book, which is what the owner asked for —
 /// <i>überall</i>, not a button per product. The pass walks
 /// <c>ProductManager.ListedProducts</c>, asks
-/// <see cref="ProductValuationReader"/> what each is worth to the customers who
-/// could order it, and writes the price
+/// <see cref="ProductValuationReader"/> what each is worth to the player's
+/// customers, and writes the price
 /// <see cref="PricingRecommendation.Best"/> names through
 /// <see cref="ListedPriceWriter"/>.
 /// </para>
 /// <para>
 /// <b>It is never silent.</b> A price write changes every future offer from
 /// every customer, including the ones a dealer handles, so every product that
-/// moves gets a line saying what it moved from and to, and every product left
-/// alone says why.
+/// moves gets a line in the log saying what it moved from and to, and one that
+/// cannot be priced says why. A price that is already right is only in the debug
+/// record.
 /// </para>
 /// <para>
 /// <b>Turning it off writes nothing and restores nothing.</b> Prices stay where
@@ -33,10 +34,10 @@ namespace Dealcraft;
 /// own and the owner did not ask for one; the switch's own line says so.
 /// </para>
 /// <para>
-/// Priced in whole passes rather than per frame: a reading probes customers, so
-/// the pass runs on the same cadence as a customer roster changes rather than
-/// every tick. A product whose price is already right costs a reading and no
-/// write.
+/// Priced in whole passes rather than per frame: a reading asks the game about
+/// every customer, so the pass runs on the same cadence as a customer roster
+/// changes rather than every tick. A product whose price is already right costs
+/// a reading and no write.
 /// </para>
 /// </remarks>
 internal sealed class ListedPricePass
@@ -44,14 +45,15 @@ internal sealed class ListedPricePass
     /// <summary>
     /// How long between passes. The listed price only needs to move when the
     /// customer roster or their budgets have, which happens on the scale of game
-    /// days, so a minute of real time is already generous and keeps the probing
+    /// days, so a minute of real time is already generous and keeps the readings
     /// off the frame budget.
     /// </summary>
     private const float PassIntervalSeconds = 60f;
 
     /// <summary>
-    /// Most products one pass reads. Each reading probes up to thirty-two
-    /// customers, so an unbounded book would put an unbounded cost in one frame.
+    /// Most products one pass reads. Each reading asks the game about every
+    /// customer and works out a cliff for each of them, so an unbounded book
+    /// would put an unbounded cost in one frame.
     /// The rest are taken by the next pass; the cursor is kept.
     /// </summary>
     private const int ProductsPerPass = 4;
@@ -149,7 +151,7 @@ internal sealed class ListedPricePass
             }
 
             read++;
-            Consider(product, configuration.Settings);
+            Consider(product);
         }
 
         if (_cursor >= listed.Count)
@@ -158,9 +160,9 @@ internal sealed class ListedPricePass
         }
     }
 
-    private void Consider(ProductDefinition product, AdvisorSettings settings)
+    private void Consider(ProductDefinition product)
     {
-        ProductValuation valuation = ProductValuationReader.Read(product, settings);
+        ProductValuation valuation = ProductValuationReader.Read(product);
 
         if (!valuation.Available)
         {
@@ -281,8 +283,8 @@ internal sealed class ListedPricePass
             decision.Outcome == ListedPriceOutcome.Write ? decision.Price : null);
 
     /// <summary>
-    /// The three figures every reading in this pass is built on, said once a
-    /// session because they are the ones that were argued about.
+    /// The game's own limits on a listed price and on one order, said once a
+    /// session because they are the figures that were argued about.
     /// </summary>
     /// <remarks>
     /// Ticket 51 turned on what <c>ProductManager.MAX_PRICE</c> reads at
@@ -325,18 +327,11 @@ internal sealed class ListedPricePass
 /// </summary>
 internal readonly struct PriceMaintenanceConfiguration
 {
-    public PriceMaintenanceConfiguration(bool maintaining, AdvisorSettings settings)
+    public PriceMaintenanceConfiguration(bool maintaining)
     {
         Maintaining = maintaining;
-        Settings = settings;
     }
 
     /// <summary>The player's answer to the one question in the LISTED PRICE block.</summary>
     public bool Maintaining { get; }
-
-    /// <summary>
-    /// The host's own, so the ceilings this pass finds cost no more price points
-    /// than they allow and are found at the confidence they asked for.
-    /// </summary>
-    public AdvisorSettings Settings { get; }
 }

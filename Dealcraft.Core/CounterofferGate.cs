@@ -111,8 +111,9 @@ public static class CounterofferGate
     /// <param name="offeredPrice">What the customer is offering as it stands.</param>
     /// <param name="floor">
     /// The player's own <see cref="ChanceFloor"/>, 0..1: the chance below which
-    /// they would rather keep the offer on the table. Applied here and nowhere
-    /// else, because here is after the search has finished choosing.
+    /// they would rather keep the offer on the table. The search has skipped every
+    /// rung under it already; this is the second check, on the one offer that
+    /// would be sent.
     /// </param>
     /// <remarks>
     /// <para>
@@ -140,12 +141,11 @@ public static class CounterofferGate
     /// the right side of certain money.
     /// </para>
     /// <para>
-    /// <b>The floor is the player's, and it comes after the search rather than
-    /// into it.</b> <see cref="ConfidenceSearch.Best"/> has already picked the
-    /// rung that earns most, and nothing here changes that choice — the floor
-    /// only refuses the winner when the winner is a bigger gamble than this
-    /// player wanted to take. A number that entered the ranking instead would
-    /// re-open the very defect the paragraph above describes.
+    /// <b>The floor is the player's, and this is the second time it is asked.</b>
+    /// <see cref="ConfidenceSearch.Best"/> has skipped the rungs under it and
+    /// picked the one that earns most of the rest, so a winner it found clears
+    /// the floor. Nothing here changes that choice: the winner is checked once
+    /// more, because sending it spends the offer on the table.
     /// </para>
     /// <para>
     /// <b>Neither side of that comparison is clamped.</b> The game's own figure

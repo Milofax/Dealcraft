@@ -3,16 +3,22 @@ using System.Collections.Generic;
 namespace Dealcraft.Core;
 
 /// <summary>
-/// Deal scheduling's own settings: the four window switches, each carrying the
-/// hours the game reports for its window.
+/// Deal scheduling's own settings: the switch that says whether it runs at all,
+/// and the four window switches, each carrying the hours the game reports for
+/// its window.
 /// </summary>
 /// <remarks>
 /// <para>
 /// These sit alongside <see cref="AutomationCatalog"/>'s settings rather than
-/// inside them: the feature switches say what the automation does, these say
-/// which windows it may use. Both are <see cref="AutomationSetting"/> and both
-/// are keyed on their MelonPreferences entry name, so the file and the app are
-/// demonstrably the same setting.
+/// inside them, because the scheduling feature declares them itself. Both are
+/// <see cref="AutomationSetting"/> and both are keyed on their MelonPreferences
+/// entry name, so the file and the app are demonstrably the same setting.
+/// </para>
+/// <para>
+/// <b>Whether, then when.</b> The switch answers whether offers are accepted at
+/// all and the windows answer into which times. Turning the switch to manual
+/// writes the switch alone, so the windows the player chose are still there
+/// when it goes back to automated.
 /// </para>
 /// <para>
 /// Nothing here knows what hours a window has. The adapter reads
@@ -22,6 +28,21 @@ namespace Dealcraft.Core;
 /// </remarks>
 public static class DealWindowCatalog
 {
+    /// <summary>The MelonPreferences entry that says whether scheduling runs at all.</summary>
+    public const string SwitchKey = "AutoScheduleDeals";
+
+    /// <summary>
+    /// What the switch starts as where the preferences file does not hold it
+    /// yet: automated exactly when a window is already ticked.
+    /// </summary>
+    /// <remarks>
+    /// An install from before the switch existed scheduled whenever a window was
+    /// ticked, so it keeps doing that after the update; a fresh install has no
+    /// window ticked and starts manual. A file that already holds the key keeps
+    /// its own value, and this is never asked.
+    /// </remarks>
+    public static bool SwitchDefault(DealWindowSet ticked) => !ticked.AllowsNothing;
+
     /// <summary>The MelonPreferences entry name for one window's switch.</summary>
     public static string KeyOf(DealWindow window) => window switch
     {
@@ -32,6 +53,11 @@ public static class DealWindowCatalog
         _ => $"Allow{window}Window",
     };
 
+    /// <summary>
+    /// The schedule's settings in the order the block draws them: the switch,
+    /// then the four windows.
+    /// </summary>
+    /// <param name="automated">Whether scheduling runs at all: the switch.</param>
     /// <param name="allowed">Which windows the host currently permits.</param>
     /// <param name="hours">
     /// What the game reports for each window. May be short or empty when no
@@ -39,10 +65,24 @@ public static class DealWindowCatalog
     /// rather than inventing them.
     /// </param>
     public static IReadOnlyList<AutomationSetting> Describe(
+        bool automated,
         DealWindowSet allowed,
         IReadOnlyList<DealWindowHours> hours)
     {
-        var rows = new List<AutomationSetting>(DealWindowSet.All.Count);
+        var rows = new List<AutomationSetting>(DealWindowSet.All.Count + 1)
+        {
+            new(
+                SwitchKey,
+                "Automated accepting into the times I allow",
+                AutomationSetting.OnOff(automated),
+
+                // No line under it. The windows nested under this answer say
+                // which times, and the drawing carries no footnote here.
+                summary: string.Empty,
+                hostOnly: true,
+                change: AutomationChoice.Switch(automated)),
+        };
+
         foreach (DealWindow window in DealWindowSet.All)
         {
             rows.Add(new AutomationSetting(

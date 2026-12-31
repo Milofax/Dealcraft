@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using static Dealcraft.Core.Tests.Floors;
+using System.Globalization;
 using System.Linq;
+using System.Threading;
 using Dealcraft.Core;
 using Xunit;
 
@@ -233,6 +235,29 @@ public class ConfidenceSearchTests
         Assert.Contains("50%", best.Offer.Reason);
         Assert.Contains("95%", best.Offer.Reason);
         Assert.DoesNotContain("0% of the time", best.Offer.Reason);
+    }
+
+    /// <summary>
+    /// The refusal goes into the log, so its amount carries a point on a machine
+    /// whose decimal separator is a comma, like every other <c>Money</c> in the
+    /// core.
+    /// </summary>
+    [Fact]
+    public void A_refusal_spells_its_amount_with_a_point_on_every_machine()
+    {
+        CultureInfo was = Thread.CurrentThread.CurrentCulture;
+        Thread.CurrentThread.CurrentCulture = new CultureInfo("de-DE");
+
+        try
+        {
+            BestOffer best = ConfidenceSearch.Best(Curve((0.5f, 264.5f, 0.5f)), 0.95f);
+
+            Assert.Contains("$264.5 ", best.Offer.Reason);
+        }
+        finally
+        {
+            Thread.CurrentThread.CurrentCulture = was;
+        }
     }
 
     private static IReadOnlyList<ConfidenceAttempt> Curve(params (float Rung, float Total, float Chance)[] tried) =>

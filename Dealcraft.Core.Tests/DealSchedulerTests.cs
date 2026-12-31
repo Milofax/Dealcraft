@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using System.Reflection;
 using Dealcraft.Core;
 using Xunit;
 
@@ -188,5 +190,39 @@ public class DealSchedulerTests
             new DealWindowRotation());
 
         Assert.Contains("by hand", decision.Reason);
+    }
+
+    /// <summary>
+    /// Scheduling acts on any offer on the table, including one the player
+    /// negotiated by hand, so no counteroffer setting reaches it: not the
+    /// scheduler's decisions, and not the adapter files that feed them.
+    /// Drawing the schedule block inside <c>PRICE NEGOTIATION</c> would claim a
+    /// dependency this holds is not there.
+    /// </summary>
+    [Fact]
+    public void The_scheduler_reads_no_counteroffer_setting()
+    {
+        Assert.DoesNotContain(
+            typeof(DealScheduler).GetMethods(BindingFlags.Public | BindingFlags.Static)
+                .SelectMany(method => method.GetParameters()),
+            parameter => parameter.ParameterType == typeof(AdvisorSettings));
+
+        string[] counteroffer =
+        {
+            "AutoCounterOffer", "AdvisorSettings", "AcceptanceProbabilityThreshold", "Settings()",
+        };
+
+        foreach (string file in new[]
+        {
+            "DealSchedulingLoop.cs",
+            "SchedulingConfiguration.cs",
+            System.IO.Path.Combine("Features", "DealSchedulingFeature.cs"),
+        })
+        {
+            string source = AdapterSource.Read(file);
+
+            Assert.DoesNotContain(
+                counteroffer, word => source.Contains(word, StringComparison.Ordinal));
+        }
     }
 }

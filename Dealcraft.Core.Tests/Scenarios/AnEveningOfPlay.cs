@@ -53,6 +53,21 @@ internal static class AnEveningOfPlay
     }
 
     /// <summary>
+    /// The line the handover writes when the pockets held nothing smaller, held
+    /// to the adapter that writes it and filled in with a scenario's figures.
+    /// </summary>
+    public static string TheLogOnAnOvershoot(int unitsTaken, int unitsAsked)
+    {
+        string handover = AdapterSource.Read("AutomaticHandover.cs");
+
+        Assert.Contains(
+            "{unitsTaken} units for a contract of {plan.ChosenUnits}: ", handover, StringComparison.Ordinal);
+        Assert.Contains("? \"nothing smaller in your bag.\"", handover, StringComparison.Ordinal);
+
+        return $"{unitsTaken} units for a contract of {unitsAsked}: nothing smaller in your bag.";
+    }
+
+    /// <summary>
     /// A customer's own acceptance curve, written down as the scenario states
     /// it: the offer they made is certain, and the chance falls away above it.
     /// </summary>
@@ -67,10 +82,10 @@ internal static class AnEveningOfPlay
     /// <para>
     /// <b>A scenario that names one point on a curve has not named the curve.</b>
     /// Two customers can both say yes to the same price at the same chance and
-    /// still be worth different counters, because
+    /// fall away differently above it, and
     /// <see cref="ConfidenceSearch.Best"/> ranks on <c>chance × price</c> over
-    /// the whole curve. That is why this takes a shape and not a point, and it
-    /// is the finding behind scenario 1.
+    /// every rung the player's chance floor leaves. That is why this takes a
+    /// shape and not a point, and why scenario 1 is played with two Beths.
     /// </para>
     /// </remarks>
     /// <param name="certainUpTo">The total the customer is already offering.</param>
@@ -122,12 +137,19 @@ internal static class AFullyConfiguredPage
         DealWindowSet windows,
         bool maintainingPrices = false,
         ServerAuthority authority = ServerAuthority.Held,
-        IReadOnlyList<DealWindowHours>? hours = null)
+        IReadOnlyList<DealWindowHours>? hours = null,
+        bool? scheduling = null)
     {
         var entries = new List<AutomationSetting>();
         entries.AddRange(AutomationCatalog.Describe(settings));
+
+        // Unless a scenario says otherwise, the schedule's switch is what the
+        // preferences file would hold for these windows: automated exactly when
+        // one is ticked, which is what an install that set them up has.
         entries.AddRange(DealWindowCatalog.Describe(
-            windows, hours ?? Array.Empty<DealWindowHours>()));
+            scheduling ?? DealWindowCatalog.SwitchDefault(windows),
+            windows,
+            hours ?? Array.Empty<DealWindowHours>()));
         entries.AddRange(PriceMaintenanceCatalog.Describe(maintainingPrices));
 
         return AutomationForm.Build(entries, authority);

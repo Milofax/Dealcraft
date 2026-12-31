@@ -40,7 +40,8 @@ public class DealWindowCatalogTests
                 "AllowNightWindow",
                 "AllowLateNightWindow",
             },
-            DealWindowCatalog.Describe(windows, AsTheGameReportedThem()).Select(row => row.Key));
+            WindowRows(DealWindowCatalog.Describe(automated: true, windows, AsTheGameReportedThem()))
+                .Select(row => row.Key));
     }
 
     /// <summary>
@@ -51,7 +52,8 @@ public class DealWindowCatalogTests
     {
         var windows = new DealWindowSet();
 
-        AutomationSetting afternoon = DealWindowCatalog.Describe(windows, AsTheGameReportedThem())
+        AutomationSetting afternoon = DealWindowCatalog
+            .Describe(automated: true, windows, AsTheGameReportedThem())
             .Single(row => row.Key == "AllowAfternoonWindow");
 
         Assert.Equal("Afternoon", afternoon.Title);
@@ -68,7 +70,7 @@ public class DealWindowCatalogTests
 
         Assert.Equal(
             new[] { "On", "Off", "Off", "On" },
-            WindowRows(DealWindowCatalog.Describe(windows, AsTheGameReportedThem()))
+            WindowRows(DealWindowCatalog.Describe(automated: true, windows, AsTheGameReportedThem()))
                 .Select(row => row.Value));
     }
 
@@ -82,7 +84,7 @@ public class DealWindowCatalogTests
         var windows = new DealWindowSet();
 
         Assert.All(
-            DealWindowCatalog.Describe(windows, AsTheGameReportedThem()),
+            DealWindowCatalog.Describe(automated: true, windows, AsTheGameReportedThem()),
             row => Assert.True(row.HostOnly));
     }
 
@@ -96,7 +98,7 @@ public class DealWindowCatalogTests
         var windows = new DealWindowSet();
 
         Assert.All(
-            WindowRows(DealWindowCatalog.Describe(windows, AsTheGameReportedThem())),
+            WindowRows(DealWindowCatalog.Describe(automated: true, windows, AsTheGameReportedThem())),
             row => Assert.Matches(@"^\d?\d:\d\d to \d?\d:\d\d$", row.Summary));
     }
 
@@ -111,7 +113,7 @@ public class DealWindowCatalogTests
         var windows = new DealWindowSet();
 
         IReadOnlyList<AutomationSetting> rows = WindowRows(
-            DealWindowCatalog.Describe(windows, Array.Empty<DealWindowHours>()));
+            DealWindowCatalog.Describe(automated: true, windows, Array.Empty<DealWindowHours>()));
 
         Assert.Equal(4, rows.Count);
         Assert.All(rows, row => Assert.Contains(
@@ -119,38 +121,80 @@ public class DealWindowCatalogTests
     }
 
     /// <summary>
-    /// All four off is a real answer and the page does not yet say what it
-    /// means: the block is four empty boxes while the other three say
-    /// <c>Manual (game's default)</c> in words.
+    /// What all four off means is said by the switch, not by a sentence under
+    /// the windows: the block's head is <c>Manual</c> or <c>Automated</c>, like
+    /// every other block's.
     /// </summary>
     /// <remarks>
-    /// <para>
     /// There used to be a <c>NothingAllowed</c> constant here, and a test that
     /// asserted it contained a substring of itself. No production code ever read
-    /// it, and the form's <c>AcceptedSchedule</c> builds four toggles and nothing
-    /// else — so a green test and a user-facing sentence in the tree claimed a
-    /// gap was closed that is open. Both are deleted.
-    /// </para>
-    /// <para>
-    /// The gap itself is <c>issues/45-the-schedule-says-whether-as-well-as-when.md</c>,
-    /// which gives the block the same two answers as the other three. This test
-    /// holds the state until then: the block is the four windows, and nothing
-    /// claims otherwise.
-    /// </para>
+    /// it, and both are deleted. The gap it pretended to close was ticket 45,
+    /// which gave the block its two answers.
     /// </remarks>
     [Fact]
     public void Nothing_in_the_catalogue_claims_to_say_what_all_four_off_means()
     {
-        IReadOnlyList<AutomationSetting> rows =
-            DealWindowCatalog.Describe(new DealWindowSet(), Array.Empty<DealWindowHours>());
+        IReadOnlyList<AutomationSetting> rows = DealWindowCatalog.Describe(
+            automated: false, new DealWindowSet(), Array.Empty<DealWindowHours>());
 
-        Assert.Equal(4, rows.Count);
+        Assert.Equal(5, rows.Count);
         Assert.DoesNotContain(rows, row => row.Summary.Contains(
             "nothing will be scheduled", StringComparison.OrdinalIgnoreCase));
     }
 
-    /// <summary>The four window switches.</summary>
+    /// <summary>
+    /// The switch an older file does not hold yet starts as what that install
+    /// was already doing: on exactly when a window is ticked. A fresh install
+    /// ticks none, so it starts off.
+    /// </summary>
+    [Fact]
+    public void A_missing_switch_comes_up_automated_only_where_a_window_is_ticked()
+    {
+        Assert.False(DealWindowCatalog.SwitchDefault(new DealWindowSet()));
+
+        foreach (DealWindow window in DealWindowSet.All)
+        {
+            var one = new DealWindowSet();
+            one.Allow(window, true);
+
+            Assert.True(DealWindowCatalog.SwitchDefault(one), window.ToString());
+        }
+
+        var owners = new DealWindowSet();
+        foreach (DealWindow window in DealWindowSet.All)
+        {
+            owners.Allow(window, true);
+        }
+
+        Assert.True(DealWindowCatalog.SwitchDefault(owners));
+    }
+
+    /// <summary>
+    /// The switch comes first, because it is the block's head, under the key
+    /// the preferences file has always called it, and it is the host's like
+    /// every window.
+    /// </summary>
+    [Fact]
+    public void The_switch_is_described_first_host_only_under_its_own_key()
+    {
+        IReadOnlyList<AutomationSetting> rows = DealWindowCatalog.Describe(
+            automated: true, new DealWindowSet(), AsTheGameReportedThem());
+
+        AutomationSetting head = rows[0];
+
+        Assert.Equal("AutoScheduleDeals", DealWindowCatalog.SwitchKey);
+        Assert.Equal(DealWindowCatalog.SwitchKey, head.Key);
+        Assert.Equal("Automated accepting into the times I allow", head.Title);
+        Assert.Equal("On", head.Value);
+        Assert.Equal(string.Empty, head.Summary);
+        Assert.True(head.HostOnly);
+        Assert.Equal(
+            "Off",
+            DealWindowCatalog.Describe(automated: false, new DealWindowSet(), AsTheGameReportedThem())[0].Value);
+    }
+
+    /// <summary>The four window switches, without the switch at the head.</summary>
     private static IReadOnlyList<AutomationSetting> WindowRows(
         IReadOnlyList<AutomationSetting> rows) =>
-        rows.ToList();
+        rows.Where(row => row.Key != DealWindowCatalog.SwitchKey).ToList();
 }

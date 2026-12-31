@@ -1,6 +1,6 @@
-using static Dealcraft.Core.Tests.Floors;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using Xunit;
 
 namespace Dealcraft.Core.Tests.Scenarios;
@@ -42,7 +42,7 @@ public class ScenarioThreeTests
         TheScenarioFile.Says(Scenario, "**Dealcraft sends nothing.** It does not counter at a price she will refuse,\n   because refusing costs me the $120 that was already on the table.");
 
         Negotiation found = NegotiationSearch.For(
-            AnEveningOfPlay.TheCounterofferScreen, Order, ListedPrice, NoChanceFloor, Chloe());
+            AnEveningOfPlay.TheCounterofferScreen, Order, ListedPrice, NinetyPerCent, Chloe());
 
         Assert.False(found.Planned.HasOffer);
 
@@ -81,7 +81,7 @@ public class ScenarioThreeTests
             certainUpTo: 100f, anchorTotal: 130f, anchorChance: NinetyPerCent, zeroAt: 140f);
 
         Negotiation found = NegotiationSearch.For(
-            AnEveningOfPlay.TheCounterofferScreen, Order, floorPerUnit: 40f, NoChanceFloor, barelyMore);
+            AnEveningOfPlay.TheCounterofferScreen, Order, floorPerUnit: 40f, NinetyPerCent, barelyMore);
 
         Assert.True(found.Planned.HasOffer);
         Assert.True(
@@ -102,30 +102,62 @@ public class ScenarioThreeTests
     }
 
     /// <summary>
-    /// Step 4: the sentence. "That one line is the whole point. I can see why
-    /// nothing is happening without opening a log file, and I can fix it by
-    /// lowering the price or the confidence."
+    /// Step 4: the sentence, whole and with this Chloe's figures, as the log puts
+    /// it after her name.
     /// </summary>
     /// <remarks>
-    /// The sentence is real and it does more than the scenario asks: it names the
-    /// price the curve did clear and the one move that would take it, so the fix
-    /// the scenario describes is spelled out rather than left to be worked out.
-    /// Where it is <em>said</em> is the divergence, and it is below.
+    /// The sentence spells its figures the way the machine's language does, so
+    /// the scenario's decimal point is asked for here rather than assumed.
     /// </remarks>
     [Fact]
-    public void The_reason_begins_with_the_words_the_scenario_quotes()
+    public void The_log_says_nothing_clears_the_floor_and_names_the_highest_price_she_reached()
     {
-        TheScenarioFile.Says(Scenario, "`nothing clears your floor`");
+        CultureInfo machine = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 
-        Negotiation found = NegotiationSearch.For(
-            AnEveningOfPlay.TheCounterofferScreen, Order, ListedPrice, NoChanceFloor, Chloe());
+        try
+        {
+            Negotiation found = NegotiationSearch.For(
+                AnEveningOfPlay.TheCounterofferScreen, Order, ListedPrice, NinetyPerCent, Chloe());
 
-        Assert.StartsWith("nothing clears your floor", found.Planned.Reason, StringComparison.Ordinal);
-        Assert.Contains($"of {ListedPrice:0.##} per unit", found.Planned.Reason, StringComparison.Ordinal);
+            TheScenarioFile.Says(Scenario, $"The log says `Chloe Bowers: {found.Planned.Reason} …`");
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = machine;
+        }
 
-        // And it says what would take the deal, which is the fix the scenario
-        // says the player should be able to make.
-        Assert.Contains("so lower the listed price to", found.Planned.Reason, StringComparison.Ordinal);
+        Assert.Contains(
+            "$\"{offer.CustomerName}: {reason} — {said}\"",
+            AdapterSource.Read("CounterofferLoop.cs"),
+            StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// What gets the deal going again is the listed price at the $55 she takes at
+    /// ninety percent. The chance floor alone does not: at its lowest there is
+    /// still no price of $80 a unit on her curve.
+    /// </summary>
+    [Fact]
+    public void Lowering_the_price_to_fifty_five_fixes_it_and_lowering_only_the_chance_floor_does_not()
+    {
+        TheScenarioFile.Says(Scenario, "at my 90% she takes $55, so that is where the price has to go.");
+        TheScenarioFile.Says(Scenario, "Lowering only the chance floor changes nothing here.");
+
+        Negotiation cheaper = NegotiationSearch.For(
+            AnEveningOfPlay.TheCounterofferScreen, Order, floorPerUnit: 55f, NinetyPerCent, Chloe());
+
+        CounterofferDecision send = CounterofferGate.Send(
+            new ContractClaimRegistry().Claim(ChloesContract),
+            cheaper.Planned, cheaper.Chance, Offered, NinetyPerCent);
+
+        Assert.Equal(CounterofferOutcome.Send, send.Outcome);
+        Assert.Equal(165f, send.TotalPrice);
+
+        Negotiation riskier = NegotiationSearch.For(
+            AnEveningOfPlay.TheCounterofferScreen, Order, ListedPrice, ChanceFloor.Lowest, Chloe());
+
+        Assert.False(riskier.Planned.HasOffer);
     }
 
     /// <summary>
@@ -142,7 +174,7 @@ public class ScenarioThreeTests
         });
 
         Negotiation found = NegotiationSearch.For(
-            AnEveningOfPlay.TheCounterofferScreen, Order, ListedPrice, NoChanceFloor, Chloe());
+            AnEveningOfPlay.TheCounterofferScreen, Order, ListedPrice, NinetyPerCent, Chloe());
 
         CounterofferDecision send = CounterofferGate.Send(
             new ContractClaimRegistry().Claim(ChloesContract),
@@ -161,34 +193,5 @@ public class ScenarioThreeTests
         Assert.Contains("\"quantity\":null", row, StringComparison.Ordinal);
         Assert.Contains("\"price\":null", row, StringComparison.Ordinal);
         Assert.Contains("\"offered_payment\":120", row, StringComparison.Ordinal);
-    }
-
-    /// <summary>
-    /// <b>Divergence.</b> The scenario puts that sentence on the Negotiating
-    /// block, so that it can be read "without opening a log file". No block on
-    /// the Automation tab carries a reading: <see cref="AutomationForm"/> says
-    /// <i>"Nothing on this page is a reading … they go to the debug file and
-    /// nowhere else"</i>, and there is no block called Negotiating either.
-    /// </summary>
-    [Fact]
-    public void No_block_on_the_page_carries_that_sentence()
-    {
-        TheScenarioFile.Says(Scenario, "The Negotiating block says `nothing clears your floor`.");
-        TheScenarioFile.Says(Scenario, "I can see why nothing is happening without\nopening a log file");
-
-        AutomationForm page = AFullyConfiguredPage.Of(
-            new AdvisorSettings { AutoCounterOffer = true },
-            AnEveningOfPlay.Allowing(DealWindow.Afternoon));
-
-        Assert.DoesNotContain(page.Blocks, block => block.Title == "Negotiating");
-        Assert.Contains(page.Blocks, block => block.Title == "PRICE NEGOTIATION");
-
-        foreach (AutomationBlock block in page.Blocks)
-        {
-            Assert.DoesNotContain(block.Rows, row =>
-                row.Text.Contains("clears your floor", StringComparison.OrdinalIgnoreCase)
-                || row.Value.Contains("clears your floor", StringComparison.OrdinalIgnoreCase)
-                || row.Hint.Contains("clears your floor", StringComparison.OrdinalIgnoreCase));
-        }
     }
 }

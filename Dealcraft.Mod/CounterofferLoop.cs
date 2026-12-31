@@ -59,6 +59,7 @@ internal sealed class CounterofferLoop
     private const int CustomersPerFrame = 1;
 
     private readonly ContractClaimRegistry _claims;
+    private readonly NegotiationTurn _turn;
     private readonly LifecycleWatch _lifecycle;
     private readonly Func<CounterofferConfiguration> _configuration;
     private readonly Action<string> _log;
@@ -99,12 +100,14 @@ internal sealed class CounterofferLoop
     /// </param>
     public CounterofferLoop(
         ContractClaimRegistry claims,
+        NegotiationTurn turn,
         LifecycleWatch lifecycle,
         Func<CounterofferConfiguration> configuration,
         Action<string> log,
         Action<string> warn)
     {
         _claims = claims;
+        _turn = turn;
         _lifecycle = lifecycle;
         _configuration = configuration;
         _log = log;
@@ -119,6 +122,7 @@ internal sealed class CounterofferLoop
     {
         _saidAboutOffers.Forget(Array.Empty<string>());
         _saidAboutTheSweep.Forget(Array.Empty<string>());
+        _turn.Clear();
         _live.Clear();
         _sweeping = false;
         _cursor = 0;
@@ -221,10 +225,13 @@ internal sealed class CounterofferLoop
             // Only a customer that cost something counts against the frame's
             // allowance; skipping a list of customers with nothing on the table
             // is not work worth spreading over frames.
-            if (Examine(customer, configuration, limits))
+            if (Examine(customer, configuration, limits, out string offer))
             {
                 examined++;
             }
+
+            // Judged, whatever became of it, so the schedule may take it now.
+            _turn.Judged(offer);
         }
 
         if (_cursor >= customers.Count)
@@ -240,6 +247,7 @@ internal sealed class CounterofferLoop
             // Only after a whole sweep: a partial list would forget contracts
             // that are still live and let them be claimed a second time.
             _claims.Reconcile(_live);
+            _turn.Retain(_live);
             _saidAboutOffers.Forget(_live);
         }
 
@@ -257,10 +265,12 @@ internal sealed class CounterofferLoop
     private bool Examine(
         Customer customer,
         CounterofferConfiguration configuration,
-        in CounterofferLimits limits)
+        in CounterofferLimits limits,
+        out string contractKey)
     {
         OfferedContract offered = OfferedContract.Read(customer);
         PendingOffer offer = offered.Offer;
+        contractKey = offer.HasOfferedContract ? offer.ContractKey : string.Empty;
 
         if (offer.HasOfferedContract && !string.IsNullOrWhiteSpace(offer.ContractKey))
         {
@@ -313,7 +323,7 @@ internal sealed class CounterofferLoop
             offered.Quantity,
 
             // The same floor the gate below holds the answer against, handed in
-            // so the search can aim at it rather than be judged by it.
+            // so the search skips what the gate would refuse.
             configuration.Settings.AcceptanceProbabilityThreshold,
 
             // The offer on the table: the counter is judged against how good a
@@ -327,10 +337,9 @@ internal sealed class CounterofferLoop
         // the loop used to throw it away.
         //
         // The floor goes in beside it, and it is the player's own: the search
-        // has already picked the rung that earns most, and the floor only
-        // refuses that winner when it is a bigger gamble than the host asked to
-        // take. It is read here, off the same sweep's settings, so a number
-        // edited while the game runs applies to the next sweep.
+        // has already skipped the rungs under it, and the gate checks the winner
+        // against it once more. It is read here, off the same sweep's settings,
+        // so a number edited while the game runs applies to the next sweep.
         CounterofferDecision decision = CounterofferGate.Send(
             claim,
             advice.Planned,
@@ -343,11 +352,9 @@ internal sealed class CounterofferLoop
             // The claim stays: an offer whose curve said no is not asked again
             // every five seconds. Reconciling forgets it when the offer goes.
             //
-            // The probe's own account goes on the end of the line, because the
-            // verdict on its own has been read wrongly once already: "no price
-            // reached the confidence" reads as a threshold set too high, and the
-            // recorded chance behind those words was zero at every price for
-            // four customers who had asked to buy.
+            // The probe's own account goes on the end of the line: the verdict
+            // says what was decided, the account what it was decided from, and
+            // a refusal is only worth reading with both.
             AboutTheOffer(Subject(offer), Line(offer, decision.Reason, probe));
 
             // The expensive kind of nothing, and the row most worth having: the

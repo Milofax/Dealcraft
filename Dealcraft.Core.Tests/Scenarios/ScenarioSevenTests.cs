@@ -41,8 +41,8 @@ public class ScenarioSevenTests
     }
 
     /// <summary>
-    /// It schedules nothing: no window ships ticked, and four unticked windows
-    /// are how scheduling is off — there is no switch above them.
+    /// It schedules nothing: the schedule ships manual, and no window ships
+    /// ticked either, so neither half alone can make it act.
     /// </summary>
     [Fact]
     public void It_schedules_nothing()
@@ -51,13 +51,14 @@ public class ScenarioSevenTests
 
         var windows = new DealWindowSet();
         Assert.True(windows.AllowsNothing);
+        Assert.False(DealWindowCatalog.SwitchDefault(windows));
 
         var offer = new PendingOffer(
             ContractKey.ForOffer("beth_penn", 1, 1015), "Beth Penn",
             hasOfferedContract: true, alreadyOnADeal: false);
 
         ScheduleDecision decision = DealScheduler.Consider(
-            offer, ServerAuthority.Held, automationOn: !windows.AllowsNothing);
+            offer, ServerAuthority.Held, automationOn: DealWindowCatalog.SwitchDefault(windows));
 
         Assert.Equal(ScheduleOutcome.Skip, decision.Outcome);
         Assert.Equal("deal scheduling is switched off", decision.Reason);
@@ -136,43 +137,47 @@ public class ScenarioSevenTests
     }
 
     /// <summary>
-    /// <b>Divergence.</b> "The Automation tab is four lines and every block says
-    /// `off`." It is four <em>blocks</em> and thirteen rows, and no block says
-    /// <c>off</c>: a question off is its "Manual (game's default)" answer
-    /// ticked, and the schedule block's four windows are four unticked toggles.
+    /// "The app is four blocks … each answered Manual (game's default), and no
+    /// window is drawn."
     /// </summary>
     /// <remarks>
     /// The count is asserted so that a page growing a row is a change somebody
     /// has to look at. What the page draws with everything off is exactly: two
-    /// answers for the listed price, two for the negotiation, four windows with
-    /// the line under Late Night about sleep, and the handover's three answers
-    /// with the line under the third. The chance
-    /// floor and the grade question are not drawn, because the page does not
-    /// draw a setting that does not currently apply.
+    /// answers for the listed price, two for the negotiation, two for the
+    /// schedule, and the handover's three answers with the line under the
+    /// third. The chance floor, the four windows and the grade question are not
+    /// drawn, because the page does not draw a setting that does not currently
+    /// apply.
     /// </remarks>
     [Fact]
-    public void The_tab_is_four_blocks_of_thirteen_rows_and_none_of_them_says_off()
+    public void The_app_is_four_blocks_each_answered_manual_with_no_window_drawn()
     {
-        TheScenarioFile.Says(Scenario, "The Automation tab is\nfour lines and every block says `off`.");
-
         AutomationForm page = AFullyConfiguredPage.Of(AFreshInstall(), new DealWindowSet());
 
-        Assert.Equal(4, page.Blocks.Count);
         Assert.Equal(
             new[] { "LISTED PRICE", "PRICE NEGOTIATION", "ACCEPTED SCHEDULE", "HANDOVER" },
             Titles(page));
+
+        // The scenario writes the headings as a sentence does; the page draws
+        // them in capitals.
+        string named = TheScenarioFile.Says(
+            Scenario, "Listed price, Price negotiation, Accepted schedule, Handover");
+        Assert.Equal(named, string.Join(", ", Titles(page)), ignoreCase: true);
+
+        TheScenarioFile.Says(
+            Scenario, $"each answered *{TwoAnswers.TheGamesOwnBehaviour}*, and no window is drawn.");
 
         var rows = 0;
         foreach (AutomationBlock block in page.Blocks)
         {
             rows += block.Rows.Count;
 
-            Assert.DoesNotContain(block.Rows, row =>
-                string.Equals(row.Text, "off", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(row.Value, "off", StringComparison.OrdinalIgnoreCase));
+            FormRow answer = Assert.Single(block.Rows, row => row.Chosen);
+            Assert.Equal(TwoAnswers.TheGamesOwnBehaviour, answer.Text);
+            Assert.DoesNotContain(block.Rows, row => row.Kind == FormRowKind.Toggle);
         }
 
-        Assert.Equal(13, rows);
+        Assert.Equal(10, rows);
     }
 
     /// <summary>

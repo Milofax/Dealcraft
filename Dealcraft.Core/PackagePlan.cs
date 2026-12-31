@@ -57,11 +57,12 @@ public enum PackageFillOutcome
 /// <remarks>
 /// <para>
 /// The player's answer to <i>Exactly the grade that was ordered</i>, and the one
-/// behaviour <c>app.md</c> adds rather than takes away. Walking upward spends the
-/// owner's best product at the price a lower grade was ordered at — a jar of
-/// Heavenly going out on a contract that asked for Poor — and nobody chose that.
-/// <see cref="Exactly"/> is the default, because a grade nobody ordered is stock
-/// a contract asking for it would have paid full price for.
+/// behaviour <c>app.md</c> adds rather than takes away. Walking upward can spend
+/// the owner's best product at the price a lower grade was ordered at — a jar of
+/// Heavenly going out on a contract that asked for Poor — and
+/// <see cref="Exactly"/> rules that out. A fresh install is set to
+/// <see cref="MayUseAHigherGrade"/> all the same, because with only better stock
+/// in the bag the strict answer hands over nothing at all.
 /// </para>
 /// <para>
 /// It says nothing about how much leaves the bag. Packages are indivisible

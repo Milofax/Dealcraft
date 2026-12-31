@@ -24,6 +24,9 @@ internal sealed class CounterofferAutomationFeature : Feature
     private FeatureContext _context;
     private CounterofferLoop _counters;
 
+    /// <summary>What the schedule asks before it takes an offer.</summary>
+    public NegotiationTurn Turn { get; } = new();
+
     public override string Name => "counter";
 
     public override void Start(FeatureContext context)
@@ -36,6 +39,7 @@ internal sealed class CounterofferAutomationFeature : Feature
         // for the second and the offer would never get scheduled.
         _counters = new CounterofferLoop(
             new ContractClaimRegistry(),
+            Turn,
             context.Lifecycle(),
             Configuration,
             context.Log(Name),
@@ -44,7 +48,12 @@ internal sealed class CounterofferAutomationFeature : Feature
 
     public override void SceneChanged() => _counters?.SceneChanged();
 
-    public override void Tick() => _counters?.Tick();
+    public override void Tick()
+    {
+        // No loop means no judgement, and then nothing may wait for one.
+        Turn.Negotiating = _counters is not null && _context.Settings().AutoCounterOffer;
+        _counters?.Tick();
+    }
 
     /// <summary>
     /// Everything a sweep needs, read fresh each sweep so that a hand-edited

@@ -3,8 +3,9 @@ using System.Collections.Generic;
 namespace Dealcraft.Core;
 
 /// <summary>
-/// One question with two answers, exactly one of them ticked. The shape every
-/// block of the page that is not the schedule is drawn in.
+/// One question with two answers, exactly one of them ticked. The shape the
+/// listed price, the negotiation and the schedule open with; the handover opens
+/// with three answers built the same way.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -30,8 +31,8 @@ public static class TwoAnswers
 {
     /// <summary>
     /// What the off answer is called wherever off means <em>the game does this
-    /// the way it always did</em>. Named rather than repeated, because three
-    /// blocks say it and three spellings of one state would read as three
+    /// the way it always did</em>. Named rather than repeated, because four
+    /// blocks say it and four spellings of one state would read as four
     /// states.
     /// </summary>
     public const string TheGamesOwnBehaviour = "Manual (game's default)";

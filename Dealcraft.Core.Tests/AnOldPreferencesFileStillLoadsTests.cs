@@ -69,9 +69,10 @@ public class AnOldPreferencesFileStillLoadsTests
         // The backlog feature, whole.
         "AutoWorkOfferBacklog", "BacklogOffersPerTick", "PauseBacklogWhileSaving",
 
-        // The switch above the four windows, and the warning that refused
-        // nothing.
-        "AutoScheduleDeals", "CrowdedWindowTolerance",
+        // The warning that refused nothing. The switch that sat beside it,
+        // AutoScheduleDeals, is not here: it came back as the head of the
+        // schedule block (ticket 45), with the same meaning it had.
+        "CrowdedWindowTolerance",
 
         // File-only settings the page never showed.
         "MaximumPricePerUnit", "MinimumCounterGain", "MaxProbesPerNegotiation",
@@ -131,7 +132,8 @@ public class AnOldPreferencesFileStillLoadsTests
     {
         IEnumerable<string> drawn = AutomationForm
             .Build(AutomationCatalog.Describe(new AdvisorSettings())
-                .Concat(DealWindowCatalog.Describe(new DealWindowSet(), Array.Empty<DealWindowHours>()))
+                .Concat(DealWindowCatalog.Describe(
+                    automated: false, new DealWindowSet(), Array.Empty<DealWindowHours>()))
                 .Concat(PriceMaintenanceCatalog.Describe(maintaining: false))
                 .ToArray(), ServerAuthority.Held)
             .Claimed

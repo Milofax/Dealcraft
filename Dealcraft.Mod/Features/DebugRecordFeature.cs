@@ -108,7 +108,9 @@ internal sealed class DebugRecordFeature : Feature
         }
     }
 
-    public override string Summary() =>
-        "Every decision is recorded to UserData/Dealcraft/" + LedgerFile.DecisionsFileName
+    /// <summary>Said only by a build that records; a released one does not.</summary>
+    public override string Summary() => !Diagnostics.Recording
+        ? null
+        : "Every decision is recorded to UserData/Dealcraft/" + LedgerFile.DecisionsFileName
             + ". Read it with bin/read-ledger.";
 }

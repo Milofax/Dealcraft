@@ -6,8 +6,8 @@ using MelonLoader;
 namespace Dealcraft;
 
 /// <summary>
-/// The MelonPreferences surface. Every switch defaults to off so a fresh install
-/// cannot surprise a running save.
+/// The MelonPreferences surface. Every automation switch defaults to off so a
+/// fresh install cannot surprise a running save.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -77,11 +77,9 @@ internal sealed class ModSettings
         _handoverFromAnywhere = category.CreateEntry(
             "HandoverFromAnywhere", Defaults.HandoverFromAnywhere,
             description: "Complete an automated handover wherever you are standing, rather than "
-                + "only when you are close enough that the game would let you talk to the "
-                + "customer. Off by default, and that default is the game's own condition rather "
-                + "than a distance Dealcraft picked: InteractionManager only ever offers an "
-                + "interaction on the object it is hovering, and it stops hovering one beyond "
-                + "4 metres. In multiplayer the contract list is shared and a handover takes from "
+                + "only when you talk to the customer. Off by default: the handover then happens "
+                + "the moment you start talking to them, and Dealcraft checks no distance of its "
+                + "own. In multiplayer the contract list is shared and a handover takes from "
                 + "your own inventory, so a host with this on completes every contract on that "
                 + "list out of his own pockets and a guest walking to the customer finds the deal "
                 + "gone. Read with AutoHandover: this says where, that says whether.");
@@ -104,9 +102,10 @@ internal sealed class ModSettings
                 + "delivery earns no Generosity bonus.");
         _mayUseAHigherGrade = category.CreateEntry("MayUseAHigherGrade", Defaults.MayUseAHigherGrade,
             description: "Let an automated handover go out in a better grade than the contract asked "
-                + "for, when nothing of the grade ordered covers the order. Off by default: a jar of "
-                + "Heavenly going out on a contract that asked for Poor is the owner's best product "
-                + "spent at a Poor price. It says nothing about how much leaves the bag — unless "
+                + "for, when nothing of the grade ordered covers the order. On by default: with it "
+                + "off, a bag that holds only better stock hands over nothing. Turn it off if a jar "
+                + "of Heavenly must never go out on a contract that asked for Poor, at a Poor "
+                + "price. It says nothing about how much leaves the bag — unless "
                 + "CutPortions cuts one, packages stay whole, so a delivery may still overshoot in "
                 + "units either way.");
 
@@ -117,9 +116,9 @@ internal sealed class ModSettings
         _acceptanceProbabilityThreshold = category.CreateEntry(
             "AcceptanceProbabilityThreshold", Defaults.AcceptanceProbabilityThreshold,
             description: "Never offer below this chance. A floor and not a target: the search "
-                + "draws the curve at every confidence and keeps whichever is worth most - the "
-                + "best confidence is different for every customer - and this only refuses that "
-                + "winner when it is a bigger gamble than you wanted. Held here as the chance "
+                + "draws the curve at every confidence, leaves out every offer whose chance is "
+                + "under this floor and keeps what is worth most of the rest - the best "
+                + "confidence is different for every customer. Held here as the chance "
                 + "itself, 0..1, because that is what the game's own figure is; the app shows "
                 + "and takes the same number as whole percent, 50 to 100.");
         // Each feature's own, into the same category. A feature that has none
@@ -139,10 +138,10 @@ internal sealed class ModSettings
 
         // Keys an older install left behind are not read, not rewritten and not
         // warned about. That is now most of what an old file holds — the two
-        // tabs' settings, the backlog's two, the save guard, the deal-scheduling
-        // switch, the price ceiling, the counter-gain floor, the probe budget,
-        // the exclusion list and the overlay key — and a file carrying every one
-        // of them loads exactly as a fresh one does.
+        // tabs' settings, the backlog's two, the save guard, the price ceiling,
+        // the counter-gain floor, the probe budget, the exclusion list and the
+        // overlay key — and a file carrying every one of them loads exactly as
+        // a fresh one does.
     }
 
     /// <summary>

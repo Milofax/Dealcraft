@@ -1,4 +1,5 @@
 using Il2CppScheduleOne.Product;
+using Il2CppTMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
@@ -28,10 +29,10 @@ namespace Dealcraft.Phone;
 internal sealed class ProductRowParts
 {
     /// <summary>The left-hand label. The tile's own where it has one.</summary>
-    public Text Title;
+    public TextMeshProUGUI Title;
 
     /// <summary>The right-hand label, for the figure or the state beside the name.</summary>
-    public Text Value;
+    public TextMeshProUGUI Value;
 
     /// <summary>The tile's background, which is what a selected row is coloured.</summary>
     public Image Frame;
@@ -86,11 +87,11 @@ internal sealed class ProductRowParts
     /// something that is not visible.
     /// </para>
     /// </remarks>
-    public static ProductRowParts TakeApart(GameObject rowObject, Text bodyTemplate)
+    public static ProductRowParts TakeApart(GameObject rowObject, TextMeshProUGUI bodyTemplate)
     {
         var parts = new ProductRowParts();
         ProductEntry template = rowObject.GetComponent<ProductEntry>();
-        Text[] texts;
+        TextMeshProUGUI[] texts;
 
         if (template == null)
         {
@@ -156,7 +157,7 @@ internal sealed class ProductRowParts
     /// outline were just put first — a label left among them would be drawn over
     /// by the very highlight it is supposed to sit on.
     /// </remarks>
-    private void Bind(GameObject rowObject, Text[] texts, Text bodyTemplate)
+    private void Bind(GameObject rowObject, TextMeshProUGUI[] texts, TextMeshProUGUI bodyTemplate)
     {
         Title = texts.Length > 0
             ? texts[0]

@@ -5,9 +5,10 @@ namespace Dealcraft.Core.Tests;
 
 /// <summary>
 /// The one number the player sets about negotiating. It is a floor and not a
-/// target: <c>ConfidenceSearch.Best</c> picks the rung that earns most and this
-/// only refuses that winner, so the search is never overridden — see
-/// <c>CounterofferGateTests</c> for the refusing itself.
+/// target: <c>ConfidenceSearch.Best</c> skips the rungs whose chance is under it
+/// and picks the one that earns most of the rest, and the gate checks that winner
+/// once more — see <c>ConfidenceSearchTests</c> for the skipping and
+/// <c>CounterofferGateTests</c> for the check.
 /// </summary>
 public class ChanceFloorTests
 {
@@ -65,9 +66,9 @@ public class ChanceFloorTests
 
     /// <summary>
     /// The key is the one the preferences file has always had. It is the same
-    /// setting — a threshold the search settled for, now a threshold the
-    /// search's answer is held to — so renaming it would leave an orphan in
-    /// every file on disk for a change of meaning the description states.
+    /// setting — the one confidence the search settled for, now the chance no
+    /// counter may go under — so renaming it would leave an orphan in every file
+    /// on disk for a change of meaning the description states.
     /// </summary>
     [Fact]
     public void The_key_is_the_one_the_file_already_holds()

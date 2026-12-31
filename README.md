@@ -18,12 +18,12 @@ up to. **Dumpy Dump.**
 ## What you get
 
 - **The top price, every time.** No more guessing. Dealcraft reads the game's own
-  odds for each customer and finds the highest price that still lands, at the
-  risk you choose.
+  odds for each customer and makes the offer that is worth the most, never one
+  below the chance you set.
 - **Shop prices that earn their keep.** It works out the listed price that makes
   the most money across all your customers. Tick one box and it keeps them there.
-- **Deals on your schedule.** Tick the hours you are around. Accepted deals land
-  in them, not in the middle of your night.
+- **Deals on your schedule.** Switch it to Automated and tick the hours you are
+  around. Accepted deals land in them, not in the middle of your night.
 - **Handovers that do themselves.** Talk to the customer and the goods are
   packed. Or switch it to *from anywhere* and finish deals from across the map
   while the money lands in your pocket.
@@ -40,15 +40,17 @@ up to. **Dumpy Dump.**
 the player whose copy runs it. With the mod on the host, that is the **host's**
 inventory, and the money goes to the host. So the host carries the goods.
 
-One page of switches on your in-game phone. Everything is off until you turn it
-on. Delete the two files and your save still loads in the plain game.
+One page of switches on your in-game phone. Every automation is off until you
+turn it on. Delete the two files and your save still loads in the plain game.
 
 And if you want to know what a handover is really worth, the numbers are
 [below](#what-a-handover-is-actually-worth): measured in play, and they will
 change what you put on your big contracts.
 
-Works with **Schedule I 0.4.7**, the normal Steam version, and **MelonLoader**.
-Played on Windows and on Linux, solo and in real multiplayer sessions.
+Works with **Schedule I 0.4.9f5**, the normal Steam version, and **MelonLoader**.
+On 0.4.7f12, keep Dealcraft 1.5.1.
+Played on 0.4.9f5 on Linux, solo. Earlier versions were played on Windows and on
+Linux, solo and in real multiplayer sessions.
 
 ---
 
@@ -178,13 +180,8 @@ your saves; you never have to open it to install this.
    library it needs, and MelonLoader loads libraries from `UserLibs`, which is
    what it is for.
 
-3. **Upgrading from an older version?** Open
-   `<game folder>\UserData\MelonPreferences.cfg`, copy it somewhere safe, and
-   delete the block that starts with `[Dealcraft]` — down to, but not including,
-   the next line starting with `[`. Leave the other mods' sections alone.
-   MelonLoader keeps your settings in that file and reads them back over the
-   defaults, so without this you carry your old switches into the new version,
-   along with keys that no longer exist. A first install has nothing to do here.
+3. **Upgrading from an older version?** Replacing the two files is all there is
+   to it. Your settings stay as they are.
 
 4. Start the game and let it reach the main menu.
 
@@ -215,9 +212,9 @@ Install the Schedule I mod "Dealcraft" on this machine for me.
 
 Rules. Do not break these, and do not work around them:
 - Never delete, move, rename or overwrite anything except the two mod files
-  named in step 4 and the one settings section named in step 5.
-- Write nothing anywhere except the game's `Mods` and `UserLibs` folders, the
-  one file named in step 5, and a temporary download folder.
+  named in step 4.
+- Write nothing anywhere except the game's `Mods` and `UserLibs` folders and a
+  temporary download folder.
 - Create no folders. Every folder you need already exists if the prerequisites
   are met; if one is missing, that is a finding to report, not a thing to fix.
 - Do not install, repair or configure MelonLoader, Steam, Proton or the game.
@@ -267,22 +264,9 @@ Rules. Do not break these, and do not work around them:
    delete that one copy — it is a library, MelonLoader tries to load anything in
    `Mods` as a mod, and a stale copy means two versions of it on disk.
 
-5. Put the settings back to their defaults, which are all off. Skip this whole
-   step if `<game folder>/UserData/MelonPreferences.cfg` does not exist, or has
-   no `[Dealcraft]` section: then the defaults already are the defaults.
-   Otherwise:
-   - Copy that file to `MelonPreferences.cfg.bak` next to it first. If a `.bak`
-     is already there, ask me before overwriting it.
-   - In the original, delete the lines from `[Dealcraft]` up to but NOT
-     including the next line that starts with `[`, or to the end of the file if
-     there is none. Leave every other section byte for byte as it was — other
-     mods keep their settings there and some of mine are customised.
-   - Tell me how many lines you removed.
-   Why this is part of installing: MelonLoader writes every setting into that
-   file the first time it sees it and reads the file from then on, so a default
-   in the code only ever reaches a machine that has never run the mod. Dropping
-   the section makes MelonLoader write it again from the code, with every
-   automation switch off, which is where a session should start.
+5. Leave `<game folder>/UserData/MelonPreferences.cfg` as it is. On an upgrade it
+   holds my settings and they stay; on a first install the mod writes its own
+   section there, with every automation off.
 
 6. Ask me to start Schedule I and to tell you when the main menu is up. Wait for
    my answer. Do not launch it yourself.
@@ -307,7 +291,7 @@ Rules. Do not break these, and do not work around them:
 | no `MelonLoader v0.7.3` banner, or no log at all | MelonLoader is not installed, or the game has not been launched since it was. Start over at the top. |
 | `Melon Assembly loaded: '.\Mods\Dealcraft.dll'` but no `Dealcraft loaded.` | `Dealcraft.Core.dll` — it is probably missing from `UserLibs`, or sitting in `Mods` instead. A working install logs `Melon Assembly loaded: '.\UserLibs\Dealcraft.Core.dll'` as well. |
 | neither DLL mentioned anywhere | The files are in the wrong folder, or in a `Mods` folder you created next to the real one rather than the real one. Check you are in the folder with `Schedule I.exe`. |
-| `Game Version:` says something other than `0.4.7f12` | This build targets 0.4.7f12 and has not been tried against anything else. On 0.4.6f13, use Dealcraft 1.4.1. |
+| `Game Version:` says something other than `0.4.9f5` | This build targets 0.4.9f5 and has not been tried against anything else. On 0.4.7f12, use Dealcraft 1.5.1; on 0.4.6f13, use Dealcraft 1.4.1. |
 
 The log rewrites itself on every launch; older ones are kept in
 `MelonLoader/Logs/`.
@@ -367,8 +351,9 @@ stock for you.
 
 # What it does
 
-- Finds the highest price a customer will still accept at the confidence you
-  ask for — exactly, from the game's own success chance, not from a model of it
+- Sends the counter-offer worth most by chance times price, and never one under
+  the chance you set. The chance is worked out from the rule the game itself
+  decides a counter-offer by
 - Works out, per product, the price that takes the most money across all your
   customers and — if you ask it to — writes it into the game through the game's
   own price call
@@ -382,12 +367,13 @@ stock for you.
 - If you tick it, opens a package when whole ones would overshoot, so a contract
   gets exactly what it asks for — see below, because it is the one thing here the
   game does not let you do by hand
-- Keeps a ledger of every handover it sees, including ones you did by hand, so
-  the numbers above can be checked rather than believed
+- Can keep a ledger of every handover it sees, including ones you did by hand, so
+  the numbers above can be checked rather than believed. Off in the released
+  files; set `HandoverLedger = true` in `UserData/MelonPreferences.cfg` for it
 - In a build made from source with `-p:DealcraftDebug=true`, writes every
   decision it makes, and every time it decided to do nothing, to
-  `UserData/Dealcraft/decisions.jsonl`. **The released files do not record
-  anything**; that switch is the build's, not a setting
+  `UserData/Dealcraft/decisions.jsonl`. **The released files never write that
+  record**; that switch is the build's, not a setting
 
 Every automation switch is **off by default**. Turn them on once you have
 looked.
@@ -419,15 +405,15 @@ other, instead of both jars.
   stack the same handover draws whole packages from is not used for it.
 - **The first cut of a product may need a free slot**, when you carry no baggies
   of it yet. Without one, the deal waits rather than going out as a whole
-  brick, and is picked up on the next pass once there is room. No contract is
-  spent by waiting.
+  brick. Once there is room it goes out: the next time you talk to the customer,
+  or by itself with *from anywhere*. No contract is spent by waiting.
 - Every cut says in the log what it opened, what it sent, what came back and
   how many slots that took.
 
 ## What its app shows, and what it does not
 
 One page of switches on the in-game phone: listed price, price negotiation, the
-four hours-of-the-day boxes, and handover. Nothing else — **no numbers, no
+schedule with its *Manual* / *Automated* answer and four windows, and handover. Nothing else — **no numbers, no
 lists, no status words.** The owner asked for the mod to be a set of decisions
 he makes once, not a screen he has to read.
 
@@ -435,12 +421,11 @@ So in particular, and worth knowing before you install it:
 
 - **There is no customer list and no product list in the app.** The game has
   both, and the mod's copies were deleted.
-- **The listed price it works out is not shown anywhere in the game.** With
-  `LISTED PRICE` on it writes the price and the game shows the result; the
-  figure the mod arrived at, and what it thought of the old one, are written
-  only to `decisions.jsonl` — which the released files do not keep. With the
-  released files, what the mod would have priced differently is not shown
-  anywhere.
+- **The app does not show the listed price it works out.** With `LISTED PRICE`
+  on it writes the price and the game shows the result. Every price it changes is
+  in the MelonLoader log (`MelonLoader/Latest.log`) with its old and its new
+  value, in the released files too. A price that is already right is not logged,
+  and with `LISTED PRICE` off no price is worked out at all.
 
 ## Multiplayer, in more detail
 
@@ -473,6 +458,19 @@ so there is nothing for a vanilla client to be missing.
 
 ## What has been tried
 
+- **On 0.4.9f5, solo, on Linux under Proton**, over three starts and two saves:
+  19 automatic handovers, both from anywhere and by talking to the customer, and
+  nine counter-offers. Eight of those were booked, each after the customer's
+  answer; the session ended before the ninth. All went out at a chance of 100%, so
+  a lower chance has still not been watched. The first
+  seven handovers took the cash on hand from $21 to $2,246, matching the $2,225.25
+  the handover ledger recorded. One order was cut out of a brick. The app was
+  looked at with the game in English and in German. No exception in the log.
+- **Not yet on 0.4.9f5: Windows and multiplayer.** Every session below was on an
+  earlier version.
+- **The counter-offer of a guest was not tried in a real session.** A deal is
+  meant to wait for the customer's answer there exactly as it does for the
+  host's.
 - Loads into Schedule I 0.4.7f12 under MelonLoader 0.7.3 with no exception,
   **on Linux under Proton**.
 - On 0.4.7f12, five automatic handovers in one solo session: the cash on hand
@@ -490,8 +488,8 @@ so there is nothing for a vanilla client to be missing.
 - `Automated handover when I talk to them` hangs on the game's own method for
   opening a dialogue, so the mod holds no distance of its own at all. It used
   to hold one, and that was the only number in the feature the game had not
-  supplied. The handover finishes before the game builds the choice list, so
-  `Complete Deal` is never offered.
+  supplied. The handover finishes as you press `E`. The game may still show
+  `Complete deal` in that dialogue; it does nothing any more, so just leave.
 
 ---
 

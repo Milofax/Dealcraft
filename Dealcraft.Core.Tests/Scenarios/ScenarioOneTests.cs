@@ -1,6 +1,6 @@
-using static Dealcraft.Core.Tests.Floors;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Xunit;
 
 namespace Dealcraft.Core.Tests.Scenarios;
@@ -15,9 +15,8 @@ namespace Dealcraft.Core.Tests.Scenarios;
 /// the ledger — the shipped code at every step, called and never copied.
 /// </para>
 /// <para>
-/// <b>Two of the scenario's lines do not survive the reading and one of them is
-/// the headline.</b> They are asserted as divergences rather than rewritten;
-/// which line should say what is in the report.
+/// What the app does not show, the log says: the sentence the scenario quotes is
+/// written on the far side of the seam, so it is read there.
 /// </para>
 /// </remarks>
 [Drives(1, "The best price, from the text message to the money")]
@@ -56,7 +55,7 @@ public class ScenarioOneTests
     /// <summary>
     /// The same sentence is true of this one too, and she is not a cliff: her
     /// chance falls away gently, so there is more money above $760 than there is
-    /// at it.
+    /// at it, at a chance the player's floor does not allow.
     /// </summary>
     private static Func<int, float, float> BethWithASlope() =>
         AnEveningOfPlay.ACustomerWhoFallsAway(
@@ -82,7 +81,7 @@ public class ScenarioOneTests
         // "without contacting her": every probe is a local read of the chance,
         // and the one thing spent is the counter-offer itself.
         Negotiation found = NegotiationSearch.For(
-            AnEveningOfPlay.TheCounterofferScreen, Order, ListedPrice, NoChanceFloor, BethWithACliff());
+            AnEveningOfPlay.TheCounterofferScreen, Order, ListedPrice, NinetyPerCent, BethWithACliff());
 
         Assert.Equal(Order, found.Planned.Quantity);
         Assert.Equal(Counter, found.Planned.TotalPrice);
@@ -107,45 +106,38 @@ public class ScenarioOneTests
     }
 
     /// <summary>
-    /// <b>And it only happens for one of the two Beths.</b> The scenario names a
-    /// single point on her curve — $760 at ninety percent — and the mod's search
-    /// ranks every confidence by <c>chance × price</c> over the whole of it. For
-    /// a customer who falls away gently, $880 at eighty percent is worth more,
-    /// the search picks that, and the ninety percent floor then refuses it: the
-    /// floor is applied to the winner and never reaches back for another rung
-    /// (<see cref="ChanceFloor"/>). Nothing is sent and the $640 stands.
+    /// <b>And it happens for both Beths.</b> The scenario names a single point on
+    /// her curve — $760 at ninety percent — and for a customer who falls away
+    /// gently there is more money above it at less confidence. The player's floor
+    /// goes into the search, so those rungs are skipped before the best is chosen
+    /// and what is left is the $760 the scenario names.
     /// </summary>
-    /// <remarks>
-    /// This is the finding, not a defect: <c>ConfidenceSearch</c> and
-    /// <c>ChanceFloor</c> both state the behaviour on purpose, and
-    /// <c>CounterofferGate.Send</c> carries the arithmetic showing why searching
-    /// at the player's own confidence loses money. The scenario's step 2 asserts
-    /// an outcome its own premise does not determine.
-    /// </remarks>
     [Fact]
-    public void The_same_sentence_about_Beth_can_leave_nothing_sent_at_all()
+    public void Both_Beths_are_sent_eight_at_seven_hundred_and_sixty()
     {
-        Func<int, float, float> slope = BethWithASlope();
+        TheScenarioFile.Says(Scenario, "*Never offer below this chance*: 90%, the default");
 
-        // The scenario's premise holds for her too, to the penny.
-        Assert.Equal(NinetyPerCent, slope(Order, Counter), 3);
+        Assert.Equal(NinetyPerCent, new AdvisorSettings().AcceptanceProbabilityThreshold);
 
-        Negotiation found = NegotiationSearch.For(
-            AnEveningOfPlay.TheCounterofferScreen, Order, ListedPrice, NoChanceFloor, slope);
+        foreach (Func<int, float, float> beth in new[] { BethWithACliff(), BethWithASlope() })
+        {
+            // The scenario's premise holds for each of them, to the penny.
+            Assert.Equal(NinetyPerCent, beth(Order, Counter), 3);
 
-        // The search does not find $760. It finds more money at less confidence.
-        Assert.True(found.Planned.TotalPrice > Counter);
-        Assert.True(found.Confidence < NinetyPerCent);
+            Negotiation found = NegotiationSearch.For(
+                AnEveningOfPlay.TheCounterofferScreen, Order, ListedPrice, NinetyPerCent, beth);
 
-        CounterofferDecision send = CounterofferGate.Send(
-            new ContractClaimRegistry().Claim(BethsContract),
-            found.Planned,
-            found.Chance,
-            Offered,
-            floor: NinetyPerCent);
+            CounterofferDecision send = CounterofferGate.Send(
+                new ContractClaimRegistry().Claim(BethsContract),
+                found.Planned,
+                found.Chance,
+                Offered,
+                floor: NinetyPerCent);
 
-        Assert.Equal(CounterofferOutcome.Skip, send.Outcome);
-        Assert.Contains("so the offer on the table stands", send.Reason, StringComparison.Ordinal);
+            Assert.Equal(CounterofferOutcome.Send, send.Outcome);
+            Assert.Equal(Order, send.Quantity);
+            Assert.Equal(Counter, send.TotalPrice);
+        }
     }
 
     /// <summary>
@@ -155,7 +147,9 @@ public class ScenarioOneTests
     [Fact]
     public void The_deal_is_set_for_the_next_allowed_window_the_game_is_offering()
     {
-        TheScenarioFile.Says(Scenario, "When: Morning ✅ Afternoon ✅ Night ☐ Late Night ☐");
+        TheScenarioFile.Says(
+            Scenario,
+            "*Automated accepting into the times I allow* — Morning ✅ Afternoon ✅ Night ☐ Late Night ☐");
         TheScenarioFile.Says(
             Scenario,
             "The deal is set for the **afternoon** — the next window I allow that the game\n   is offering. Not \"the one whose turn it was\": there is no turn.");
@@ -189,14 +183,19 @@ public class ScenarioOneTests
     }
 
     /// <summary>
-    /// Steps 5 and 6: at 4:30pm, with eight packaged OG Kush in his pockets, the
-    /// handover fills itself with the right eight and finishes.
+    /// Steps 5 and 6: at 4:30pm, with eight packaged OG Kush in his pockets, he
+    /// presses E on her and the right eight leave them.
     /// </summary>
+    /// <remarks>
+    /// That it happens before her dialogue opens is the patch being a prefix on
+    /// the method that opens it, which only the adapter's source can show here.
+    /// </remarks>
     [Fact]
     public void Eight_packaged_units_leave_the_pockets_and_the_handover_is_valid()
     {
         TheScenarioFile.Says(Scenario, "I walk to her with 8 packaged OG Kush in my pockets");
-        TheScenarioFile.Says(Scenario, "The handover screen opens, fills itself with the right 8, and finishes.");
+        TheScenarioFile.Says(Scenario, "I press E on her. The deal completes before her dialogue opens");
+        TheScenarioFile.Says(Scenario, "the right 8 leave my pockets");
 
         var request = new DeliveryRequest(
             "ogkush",
@@ -240,6 +239,11 @@ public class ScenarioOneTests
             TheyOpenedTheDialogue: true));
 
         Assert.Equal(HandoverAction.HandOver, decision.Action);
+
+        Assert.Contains(
+            "prefix: new HarmonyMethod(",
+            AdapterSource.Read("HandoverDialoguePatches.cs"),
+            StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -320,7 +324,7 @@ public class ScenarioOneTests
         });
 
         Negotiation found = NegotiationSearch.For(
-            AnEveningOfPlay.TheCounterofferScreen, Order, ListedPrice, NoChanceFloor, BethWithACliff());
+            AnEveningOfPlay.TheCounterofferScreen, Order, ListedPrice, NinetyPerCent, BethWithACliff());
 
         CounterofferDecision send = CounterofferGate.Send(
             new ContractClaimRegistry().Claim(BethsContract),
@@ -332,7 +336,7 @@ public class ScenarioOneTests
 
         recorder.Record(DebugRow.Scheduling(
             ScheduleOutcome.Schedule.ToString(), acted: true,
-            "Afternoon is the next window you allow", "Beth Penn", BethsContract,
+            "Afternoon is the next window you allow today", "Beth Penn", BethsContract,
             DealWindowName.Of(DealWindow.Afternoon)));
 
         recorder.Record(DebugRow.Handover(
@@ -357,39 +361,51 @@ public class ScenarioOneTests
     }
 
     /// <summary>
-    /// <b>Divergence.</b> "What I must be able to see" names three readings on
-    /// the app, and the app draws none of them. <c>AutomationForm</c> says so
-    /// itself — <i>"Nothing on this page is a reading"</i> — and the HANDOVER
-    /// block's per-contract rows were deleted with their reasons:
-    /// <i>"Ich werde doch nie da reingucken."</i>
+    /// "What I must be able to see" is one line of the log, and it carries the
+    /// figures the scenario names. Read as text because the line is written on
+    /// the far side of the seam.
     /// </summary>
-    /// <remarks>
-    /// Asserted as absence so that it goes red the day somebody builds it, which
-    /// is the day the scenario has to be read again rather than a day this test
-    /// should quietly keep passing.
-    /// </remarks>
     [Fact]
-    public void Nothing_on_the_app_says_running_or_how_far_away_I_am_or_carrying_zero_of_eight()
+    public void The_log_says_what_she_was_countered_with()
     {
-        TheScenarioFile.Says(Scenario, "On the Automation tab, the Negotiating block says `running`.");
-        TheScenarioFile.Says(Scenario, "Before I get there, Beth's row says how far away I am.");
-        TheScenarioFile.Says(Scenario, "her row says `carrying 0 of 8`");
+        TheScenarioFile.Says(
+            Scenario,
+            "The log says `Beth Penn: countered with 8 …`, with the price it sent, the $640 she offered "
+            + "and my listed price.");
 
+        string loop = AdapterSource.Read("CounterofferLoop.cs");
+
+        Assert.Contains(
+            "_log($\"{who}: countered with {decision.Quantity} of ", loop, StringComparison.Ordinal);
+        Assert.Contains("(offered {GameMoney.Rounded(offered.Payment)}", loop, StringComparison.Ordinal);
+        Assert.Contains("your listed price is {GameMoney.Rounded(", loop, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// The switches the scenario names are the page's own answers, by the words
+    /// the page draws them in.
+    /// </summary>
+    [Fact]
+    public void The_settings_are_named_the_way_the_page_names_them()
+    {
         AutomationForm page = AFullyConfiguredPage.Of(
             new AdvisorSettings { AutoCounterOffer = true, AutoHandover = true },
             AnEveningOfPlay.Allowing(DealWindow.Morning, DealWindow.Afternoon));
 
-        // There is no Negotiating block; the block is PRICE NEGOTIATION, and no
-        // row of it is a status.
-        Assert.DoesNotContain(page.Blocks, block => block.Title == "Negotiating");
-
-        foreach (AutomationBlock block in page.Blocks)
+        foreach (string answer in new[]
         {
-            Assert.DoesNotContain(block.Rows, row =>
-                row.Text.Contains("running", StringComparison.OrdinalIgnoreCase)
-                || row.Value.Contains("running", StringComparison.OrdinalIgnoreCase)
-                || row.Text.Contains("carrying", StringComparison.OrdinalIgnoreCase)
-                || row.Text.Contains("Beth", StringComparison.OrdinalIgnoreCase));
+            "Automated accepting into the times I allow",
+            "Automated handling of customer requests",
+            "Automated handover when I talk to them",
+        })
+        {
+            TheScenarioFile.Says(Scenario, $"*{answer}*");
+            Assert.Contains(page.Blocks, block => block.Rows.Any(row => row.Text == answer && row.Chosen));
         }
+
+        FormRow floor = Assert.Single(
+            page.Blocks.SelectMany(block => block.Rows), row => row.Kind == FormRowKind.Stepper);
+
+        TheScenarioFile.Says(Scenario, $"*{floor.Text}*: {floor.Value}, the default");
     }
 }

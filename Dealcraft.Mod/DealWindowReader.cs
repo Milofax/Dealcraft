@@ -139,8 +139,9 @@ internal sealed class DealWindowReader
 
     /// <summary>
     /// The windows the game is currently offering, which is exactly the set of
-    /// buttons a player would find enabled. An empty list means none of them —
-    /// which is a real answer late in a window, not a failure.
+    /// buttons a player would find enabled. An empty list means the game could not
+    /// be asked: it withholds a window only shortly before that window ends, so
+    /// the others are still on offer.
     /// </summary>
     public IReadOnlyList<DealWindow> OnOffer()
     {

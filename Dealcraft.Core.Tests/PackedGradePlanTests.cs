@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using Dealcraft.Core;
 using Xunit;
 
@@ -190,7 +191,8 @@ public class PackedGradePlanTests
 
         Assert.Equal(QualityTier.Poor, plan.ChosenQuality);
 
-        IReadOnlyList<string> lines = GradeChoice.Describe(plan, amount => amount.ToString("0.00"));
+        IReadOnlyList<string> lines = GradeChoice.Describe(
+            plan, amount => amount.ToString("0.00", CultureInfo.InvariantCulture));
 
         Assert.Contains(lines, line => line.Contains("Handing over 5 x Poor"));
 

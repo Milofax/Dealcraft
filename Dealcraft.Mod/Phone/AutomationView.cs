@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Dealcraft.Core;
+using Il2CppTMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
@@ -94,7 +95,7 @@ internal sealed class AutomationView
     /// <c>CLIENT MODE</c>. Not part of the form's stack — it sits in the app's
     /// own header band, beside the app's name, and does not scroll with the page.
     /// </summary>
-    private Text _mode;
+    private TextMeshProUGUI _mode;
 
     private ScrollRect _scroll;
     private float _rowHeight;
@@ -190,9 +191,9 @@ internal sealed class AutomationView
     /// this with it.
     /// </para>
     /// </remarks>
-    private Text TitleBarMode(Transform parent)
+    private TextMeshProUGUI TitleBarMode(Transform parent)
     {
-        Text template = _layout.Style.Heading != null ? _layout.Style.Heading : _layout.BodyTemplate;
+        TextMeshProUGUI template = _layout.Style.Heading != null ? _layout.Style.Heading : _layout.BodyTemplate;
         if (template == null || parent == null)
         {
             _warn("the app lends no label to set the title bar's word in, so the page does not "
@@ -200,10 +201,10 @@ internal sealed class AutomationView
             return null;
         }
 
-        Text label = Widgets.CloneText(template, parent, "Dealcraft_Mode", string.Empty);
-        label.alignment = TextAnchor.MiddleRight;
-        label.horizontalOverflow = HorizontalWrapMode.Overflow;
-        label.verticalOverflow = VerticalWrapMode.Overflow;
+        TextMeshProUGUI label = Widgets.CloneText(template, parent, "Dealcraft_Mode", string.Empty);
+        label.alignment = TextAlignmentOptions.Right;
+        label.enableWordWrapping = false;
+        label.overflowMode = TextOverflowModes.Overflow;
 
         RectTransform rect = label.rectTransform;
         Widgets.IgnoreLayout(rect);
@@ -709,12 +710,12 @@ internal sealed class AutomationView
     {
         if (figure.Length == 0)
         {
-            Text note = Widgets.CloneText(
+            TextMeshProUGUI note = Widgets.CloneText(
                 _layout.Style.Body, parent, "Note_" + id, bullet ? "· " + words : words);
             note.color = _layout.Style.Muted;
-            note.alignment = TextAnchor.MiddleLeft;
-            note.horizontalOverflow = HorizontalWrapMode.Wrap;
-            note.verticalOverflow = VerticalWrapMode.Overflow;
+            note.alignment = TextAlignmentOptions.Left;
+            note.enableWordWrapping = true;
+            note.overflowMode = TextOverflowModes.Overflow;
             Widgets.ContentSized(note.rectTransform);
             note.gameObject.SetActive(true);
             return;
@@ -773,7 +774,7 @@ internal sealed class AutomationView
     }
 
     /// <summary>Set a label in another label's type, keeping everything else.</summary>
-    private static void Typeset(Text label, Text like)
+    private static void Typeset(TextMeshProUGUI label, TextMeshProUGUI like)
     {
         if (label == null || like == null)
         {

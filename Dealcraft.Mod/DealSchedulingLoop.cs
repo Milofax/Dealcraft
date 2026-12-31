@@ -57,6 +57,7 @@ internal sealed class DealSchedulingLoop
     private readonly DealWindowReader _windows;
     private readonly LifecycleWatch _lifecycle;
     private readonly Func<SchedulingConfiguration> _configuration;
+    private readonly NegotiationTurn _negotiation;
     private readonly Action<string> _log;
     private readonly Action<string> _warn;
 
@@ -98,12 +99,14 @@ internal sealed class DealSchedulingLoop
         ContractClaimRegistry claims,
         LifecycleWatch lifecycle,
         Func<SchedulingConfiguration> configuration,
+        NegotiationTurn negotiation,
         Action<string> log,
         Action<string> warn)
     {
         _claims = claims;
         _lifecycle = lifecycle;
         _configuration = configuration;
+        _negotiation = negotiation;
         _log = log;
         _warn = warn;
         _windows = new DealWindowReader(warn);
@@ -246,8 +249,8 @@ internal sealed class DealSchedulingLoop
         DealWindow? now = _windows.CurrentWindow();
 
         // The window the clock is in is taken only while it has the game's own
-        // two hours of notice left. The game offers a started window to its last
-        // minute; a deal accepted into it at ten to the hour has ten minutes.
+        // two hours of notice left. The game counts them to the end of a window
+        // too, so this takes nothing off the list that it still offers.
         int? left = _windows.MinutesLeftInCurrent(now);
         IReadOnlyList<DealWindow> onOffer = CurrentWindowNotice.Offerable(offered, now, left);
 
@@ -259,9 +262,9 @@ internal sealed class DealSchedulingLoop
         // The mod had recorded which window it chose and not what it was choosing
         // between.
         //
-        // The game offers a window when its next start is more than two hours
-        // off, or once it has started; a deal taken into the window the clock is
-        // in runs until that window ends tonight.
+        // The game offers a window while more than two hours remain until it
+        // ends; a deal taken into the window the clock is in runs until that
+        // window ends.
         Once(
             "the windows",
             $"the clock is in {Spell(now)} and the game is offering {Spell(offered)}"
@@ -336,6 +339,15 @@ internal sealed class DealSchedulingLoop
             return;
         }
 
+        // Ask for a better price first, take the deal second.
+        if (_negotiation.ComesFirst(offer.ContractKey, Time.time))
+        {
+            const string notYet = "not negotiated yet, so the deal waits for that";
+            Once(Subject(offer), $"{offer.CustomerName}: {notYet}");
+            Record(offer, ScheduleDecision.Skip(notYet));
+            return;
+        }
+
         // Let the customer finish first. The reply is the player's turn in a
         // conversation someone may be reading, and taking it in a gap where the
         // game has no reply up throws and would cost the claim.
@@ -397,7 +409,7 @@ internal sealed class DealSchedulingLoop
                 acceptOffered: conversation.GetResponse(AcceptResponse) is not null,
                 countered: customer.OfferedContractInfo.IsCounterOffer,
                 playerSpokeLast: history.Count > 0
-                    && history[history.Count - 1].sender == Message.ESenderType.Player);
+                    && history[history.Count - 1].Sender == Message.ESenderType.Player);
         }
         catch (Exception)
         {
@@ -542,7 +554,7 @@ internal sealed class DealSchedulingLoop
         try
         {
             NPC npc = customer.NPC;
-            string name = npc == null ? string.Empty : npc.FullName ?? string.Empty;
+            string name = npc == null ? string.Empty : npc.LongDisplayName ?? string.Empty;
 
             return new PendingOffer(
                 OfferedContractKey.Of(customer),

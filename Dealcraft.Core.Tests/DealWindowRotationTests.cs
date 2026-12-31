@@ -485,11 +485,9 @@ public class DealWindowRotationTests
     /// even before this fix. <c>peggy_myers#32:1730</c> and
     /// <c>anna_chesterfield#32:1850</c> are the two that went wrong.
     /// <para>
-    /// The third row used to expect Night for the 18:50 offer, because the
-    /// current window was taken while the game still offered it. The owner has
-    /// since ruled the current window out altogether, so the same offer now
-    /// waits for Late Night. Nothing about the other two changes: their current
-    /// window was not on offer either way.
+    /// The third row expects Night for the 18:50 offer, because the current
+    /// window is taken while the game still offers it. The current window of the
+    /// other two was not on offer.
     /// </para>
     /// </summary>
     [Theory]

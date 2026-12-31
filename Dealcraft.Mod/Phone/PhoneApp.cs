@@ -4,10 +4,12 @@ using System.Collections.Generic;
 using Dealcraft.Core;
 using Il2CppFishNet.Object;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
+using Il2CppScheduleOne.Core.Localization;
 using Il2CppScheduleOne.DevUtilities;
 using Il2CppScheduleOne.Product;
 using Il2CppScheduleOne.UI.Phone;
 using Il2CppScheduleOne.UI.Phone.ProductManagerApp;
+using Il2CppTMPro;
 using MelonLoader;
 using UnityEngine;
 using UnityEngine.UI;
@@ -257,7 +259,7 @@ internal sealed class PhoneApp
             return SceneLook.Settled;
         }
 
-        var before = new DonorApp(donor, donor.AppName, donor.IconLabel, Count(donor));
+        var before = new DonorApp(donor, donor.AppName, Count(donor));
 
         if (!TryClone(donor))
         {
@@ -339,7 +341,7 @@ internal sealed class PhoneApp
         ClonedAppStart.Forget();
 
         RetargetHomeScreenIcon();
-        Reskin(before.Name, before.IconLabel);
+        Reskin(before.Name);
     }
 
     /// <summary>
@@ -505,7 +507,7 @@ internal sealed class PhoneApp
     /// <para>
     /// The order matters more than anything else about the clone. The home screen
     /// icon is built by <c>HomeScreen.GenerateAppIcon(App)</c>, which reads
-    /// <c>IconLabel</c> and <c>AppIcon</c> off the app and copies them into the
+    /// <c>AppName</c> and <c>AppIcon</c> off the app and copies them into the
     /// new icon's label and <c>Image.sprite</c> — a snapshot, taken once. Its only
     /// caller is <c>App&lt;T&gt;.GenerateHomeScreenIcon</c>, called from
     /// <c>App&lt;T&gt;.OnStartClient</c>, which <c>PlayerSingleton&lt;T&gt;.Awake</c>
@@ -547,8 +549,11 @@ internal sealed class PhoneApp
             }
 
             _ourIcon = AppIconArt.CreateMonogram(IconTint(_donorIcon));
-            app.AppName = AppName;
-            app.IconLabel = AppName;
+
+            // Written as fixed text: the game translates its own names, and this
+            // one reads the same in every language.
+            app._appName.SetNonLocalizedString(AppName);
+            app._appName.SetMode(LocalizableString.EMode.NonLocalized);
             app.AppIcon = _ourIcon;
 
             _clone = clone;
@@ -593,7 +598,7 @@ internal sealed class PhoneApp
     /// the donor's label and sprite for good. Nothing here guesses at the icon's
     /// hierarchy: the button is the app's own <c>appIconButton</c>, the sprite to
     /// replace is recognised by being the donor's very sprite, and the label is
-    /// every <see cref="Text"/> under that button other than the notification
+    /// every label under that button other than the notification
     /// count, which the app hands over by name. The count is the only other label
     /// an icon has.
     /// </remarks>
@@ -643,7 +648,7 @@ internal sealed class PhoneApp
 
         int relabelled = 0;
         int wrongLabels = 0;
-        foreach (Text label in Widgets.TextsOutside(
+        foreach (TextMeshProUGUI label in Widgets.TextsOutside(
             icon.gameObject,
             _app.notificationText,
             _app.notificationContainer))
@@ -654,9 +659,7 @@ internal sealed class PhoneApp
                 wrongLabels++;
             }
 
-            label.text = current == current.ToUpperInvariant() && current.Length > 0
-                ? AppName.ToUpperInvariant()
-                : AppName;
+            label.text = AppName;
             relabelled++;
         }
 
@@ -679,7 +682,7 @@ internal sealed class PhoneApp
             + "label(s) and its sprite already said so");
     }
 
-    private void Reskin(string donorAppName, string donorIconLabel)
+    private void Reskin(string donorAppName)
     {
         try
         {
@@ -688,9 +691,11 @@ internal sealed class PhoneApp
                 return;
             }
 
-            if (Retitle(layout, donorAppName, donorIconLabel) == 0)
+            // Before the page is built: until then the app's own title is the
+            // only label outside its list and its detail panel.
+            if (!Retitle(layout))
             {
-                _warn("the app's own header band was not found, so it may still read "
+                _warn("the app's own title was not found, so it may still read "
                     + $"'{donorAppName}'; every other label is Dealcraft's");
             }
 
@@ -785,38 +790,28 @@ internal sealed class PhoneApp
     }
 
     /// <summary>
-    /// Rename the header band by matching what it currently says against the
-    /// donor's own app name. Reading the label's value is exact where guessing its
-    /// place in the hierarchy would not be.
+    /// Rename the header band, whose label is the one left once the list, the
+    /// detail panel and the "nothing selected" line are taken out. Not found by
+    /// its words, because they are in the language the game is set to. False when
+    /// there is not exactly one such label, and then nothing is renamed.
     /// </summary>
-    private static int Retitle(AppLayout layout, string donorAppName, string donorIconLabel)
+    private static bool Retitle(AppLayout layout)
     {
-        int changed = 0;
+        TextMeshProUGUI[] titles = Widgets.TextsOutside(
+            layout.AppContainer.gameObject,
+            layout.ListScroll != null ? layout.ListScroll : layout.SectionParent,
+            layout.DetailContainer.transform.parent,
+            layout.NothingSelected != null ? layout.NothingSelected.transform : null);
 
-        foreach (Text label in Widgets.TextsOutside(layout.AppContainer.gameObject))
+        if (titles.Length != 1)
         {
-            string current = label.text;
-            if (string.IsNullOrEmpty(current))
-            {
-                continue;
-            }
-
-            string trimmed = current.Trim();
-            if (!Names(trimmed, donorAppName) && !Names(trimmed, donorIconLabel))
-            {
-                continue;
-            }
-
-            label.text = trimmed == trimmed.ToUpperInvariant() ? AppName.ToUpperInvariant() : AppName;
-            changed++;
+            return false;
         }
 
-        return changed;
+        Widgets.Unlocalize(titles[0]);
+        titles[0].text = AppName;
+        return true;
     }
-
-    private static bool Names(string label, string appName) =>
-        !string.IsNullOrEmpty(appName)
-        && string.Equals(label, appName.Trim(), StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// How many product rows an app holds. Read off the vanilla app before and
@@ -929,11 +924,10 @@ internal sealed class PhoneApp
     /// </summary>
     private readonly struct DonorApp
     {
-        public DonorApp(ProductManagerApp app, string name, string iconLabel, AppCounts counts)
+        public DonorApp(ProductManagerApp app, string name, AppCounts counts)
         {
             App = app;
             Name = name;
-            IconLabel = iconLabel;
             Counts = counts;
         }
 
@@ -943,11 +937,8 @@ internal sealed class PhoneApp
         /// </summary>
         public ProductManagerApp App { get; }
 
-        /// <summary>What the app called itself, so the copy can stop saying it.</summary>
+        /// <summary>What the app called itself, for the log to name it by.</summary>
         public string Name { get; }
-
-        /// <summary>What its home screen icon called it, for the same reason.</summary>
-        public string IconLabel { get; }
 
         /// <summary>
         /// What it and the game were holding in that same frame.

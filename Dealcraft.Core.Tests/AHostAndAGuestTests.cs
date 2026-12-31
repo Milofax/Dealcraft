@@ -382,7 +382,7 @@ public class AHostAndAGuestTests
 
         return AutomationForm.Build(
             AutomationCatalog.Describe(settings ?? new AdvisorSettings())
-                .Concat(DealWindowCatalog.Describe(allowed, Array.Empty<DealWindowHours>()))
+                .Concat(DealWindowCatalog.Describe(automated: true, allowed, Array.Empty<DealWindowHours>()))
                 .Concat(PriceMaintenanceCatalog.Describe(maintaining: true))
                 .ToArray(),
             authority);

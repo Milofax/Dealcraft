@@ -20,8 +20,9 @@ internal sealed class SchedulingConfiguration
     }
 
     /// <summary>
-    /// Whether scheduling may act at all, which is whether any window is
-    /// allowed. There is no switch above the four windows.
+    /// Whether scheduling may act at all: the schedule block's switch,
+    /// <c>Manual</c> or <c>Automated</c>. Which windows it may use is
+    /// <see cref="Windows"/>, asked before anything is claimed.
     /// </summary>
     public bool Enabled { get; }
 

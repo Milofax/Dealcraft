@@ -23,9 +23,10 @@ public static class DealScheduler
     /// <param name="offer">The standing offer, read off the customer.</param>
     /// <param name="authority">Whether this machine may act at all.</param>
     /// <param name="automationOn">
-    /// Whether scheduling may act at all, which is now whether the host allows
-    /// any window. There is no switch above the four windows: four ticked boxes
-    /// already say which windows are allowed, and none ticked says none.
+    /// Whether scheduling may act at all: the schedule block's own switch,
+    /// <c>Manual</c> or <c>Automated</c>. Which windows it may use is asked
+    /// later, before anything is claimed, so automated with no window ticked
+    /// claims nothing either.
     /// </param>
     public static ScheduleDecision Consider(
         in PendingOffer offer,

@@ -9,9 +9,9 @@ namespace Dealcraft.Core.Tests;
 /// <remarks>
 /// Taking the current window is what stops evening deals going into a Late
 /// Night the owner sleeps through — ten contracts expired at once on day 44.
-/// The game offers a started window to its last minute, so without a notice an
-/// offer at 17:50 would go into an Afternoon with ten minutes left. The notice is
-/// the game's own two hours.
+/// The game offers a window while more than two hours remain until it ends, so at
+/// 17:50 it no longer offers an Afternoon with ten minutes left. The notice is
+/// the same two hours, held against whatever list it is handed.
 /// </remarks>
 public class CurrentWindowNoticeTests
 {
@@ -115,8 +115,8 @@ public class CurrentWindowNoticeTests
 
         ScheduleDecision decision = new DealWindowRotation().Choose(allowed, onOffer, DealWindow.Afternoon);
 
-        // Night is not on offer at 17:50 — it starts in ten minutes, inside the
-        // game's own two hours — so the walk goes past it to Late Night.
+        // The list above leaves Night out, so the walk goes past it to Late
+        // Night. The game would offer Night at 17:50, with six hours to its end.
         Assert.Equal(ScheduleOutcome.Schedule, decision.Outcome);
         Assert.Equal(DealWindow.LateNight, decision.Window);
     }

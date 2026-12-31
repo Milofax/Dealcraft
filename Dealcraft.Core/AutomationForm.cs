@@ -437,44 +437,65 @@ public sealed class AutomationForm
     }
 
     /// <summary>
-    /// The scheduling block: four windows with the clock times the game reports
-    /// for them, and no switch above them.
+    /// The scheduling block: one question with two answers — whether offers are
+    /// accepted at all — and under the automated answer the four windows with
+    /// the clock times the game reports for them.
     /// </summary>
     /// <remarks>
-    /// <c>AutoScheduleDeals</c> was that switch and it is deleted: four ticked
-    /// boxes already say which windows are allowed, and a parent switch above
-    /// them can only contradict them. <em>"Vier angehakte Fenster sagen doch
-    /// schon, welche Fenster ich erlaube."</em>
-    ///
-    /// None of the four is ticked on a fresh install, and that had to be fixed
-    /// in the code rather than drawn: Late Night used to ship on, harmless only
-    /// while the parent switch was off above it.
+    /// <para>
+    /// The same shape as every other block. Off used to be four empty boxes, and
+    /// the page said by absence what the other blocks say in words; the switch
+    /// at the head answers <em>whether</em>, and the windows answer
+    /// <em>when</em>. While the answer is manual the windows are not drawn,
+    /// because a setting that cannot currently apply is not built — and they
+    /// are not written either, so the ones the player chose come back with the
+    /// automated answer.
+    /// </para>
+    /// <para>
+    /// The block stays independent of <c>PRICE NEGOTIATION</c>: scheduling acts
+    /// on any offer on the table, including one the player negotiated by hand.
+    /// What locks the automation out of a contract is opening it, not a setting.
+    /// </para>
+    /// <para>
+    /// A fresh install is manual with none of the four ticked, so neither half
+    /// alone can make it act.
+    /// </para>
     /// </remarks>
     private static AutomationBlock AcceptedSchedule(Catalogue shop)
     {
-        var rows = new List<FormRow>();
-        var claims = new List<string>();
+        var rows = new List<FormRow>(shop.Question(DealWindowCatalog.SwitchKey));
+        var claims = new List<string> { DealWindowCatalog.SwitchKey };
 
         foreach (DealWindow window in DealWindowSet.All)
         {
             claims.Add(DealWindowCatalog.KeyOf(window));
-            shop.Window(rows, DealWindowCatalog.KeyOf(window));
         }
 
-        // Under Late Night, whether it is ticked or not, because the time to know
-        // is before ticking it. Sleep goes straight from the evening to 07:00, so
-        // a deal in Late Night is a deal that expires while the player sleeps:
-        // on day 44 the owner woke to ten of them gone at once. The note is the
-        // only account of it the page gives, and the cost is a choice he makes
-        // here.
-        string lateNight = DealWindowCatalog.KeyOf(DealWindow.LateNight);
-        if (shop.Find(lateNight) is not null)
+        // Inside the answer that switches it on, one level further in: windows
+        // for a schedule that runs nothing are not settings that currently
+        // apply, and the page does not draw those.
+        if (shop.IsOn(DealWindowCatalog.SwitchKey))
         {
-            rows.Add(new FormRow(
-                lateNight + ":sleep",
-                FormRowKind.Notice,
-                "* sleep skips Late Night — its deals expire while you sleep",
-                indent: 2));
+            foreach (DealWindow window in DealWindowSet.All)
+            {
+                shop.Window(rows, DealWindowCatalog.KeyOf(window), indent: 2);
+            }
+
+            // Under Late Night, whether it is ticked or not, because the time to know
+            // is before ticking it. Sleep goes straight from the evening to 07:00, so
+            // a deal in Late Night is a deal that expires while the player sleeps:
+            // on day 44 the owner woke to ten of them gone at once. The note is the
+            // only account of it the page gives, and the cost is a choice he makes
+            // here.
+            string lateNight = DealWindowCatalog.KeyOf(DealWindow.LateNight);
+            if (shop.Find(lateNight) is not null)
+            {
+                rows.Add(new FormRow(
+                    lateNight + ":sleep",
+                    FormRowKind.Notice,
+                    "* sleep skips Late Night — its deals expire while you sleep",
+                    indent: 3));
+            }
         }
 
         return new AutomationBlock("ACCEPTED SCHEDULE", rows, claims, shop.HostOnly(claims));

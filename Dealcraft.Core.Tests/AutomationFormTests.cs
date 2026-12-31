@@ -17,10 +17,10 @@ namespace Dealcraft.Core.Tests;
 /// without the game.
 /// </para>
 /// <para>
-/// Three of the four blocks are one question with two answers rather than a tick
-/// box, because the off state is a policy: <em>use the game's own behaviour</em>,
-/// which a cleared checkbox does not say. The fourth is four windows and no
-/// switch above them.
+/// Every block opens with one question and its answers rather than a tick box,
+/// because the off state is a policy: <em>use the game's own behaviour</em>,
+/// which a cleared checkbox does not say. What only matters while a block is
+/// automated sits further in, and is not drawn while it is manual.
 /// </para>
 /// </remarks>
 public class AutomationFormTests
@@ -58,7 +58,7 @@ public class AutomationFormTests
             "SAFETY", "MY PRICES", "COUNTER-OFFERS", "ACCEPT OFFERS", "LAST HANDOVER",
         };
 
-        IEnumerable<string> titles = Form(AllOn(), Everything(), Hours(), maintainPrices: true)
+        IEnumerable<string> titles = Form(AllOn(), Everything(), Hours(), maintainPrices: true, scheduling: true)
             .Blocks.Select(block => block.Title);
 
         Assert.Empty(titles.Intersect(gone, StringComparer.Ordinal));
@@ -106,6 +106,7 @@ public class AutomationFormTests
                 "AllowNightWindow",
                 "AutoCounterOffer",
                 "AutoHandover",
+                "AutoScheduleDeals",
                 "CutPortions",
                 "HandoverFromAnywhere",
                 "MaintainListedPrices",
@@ -141,6 +142,7 @@ public class AutomationFormTests
     [Theory]
     [InlineData("LISTED PRICE", "MaintainListedPrices")]
     [InlineData("PRICE NEGOTIATION", "AutoCounterOffer")]
+    [InlineData("ACCEPTED SCHEDULE", "AutoScheduleDeals")]
     public void A_fresh_install_answers_every_question_with_the_games_own_behaviour(
         string title, string key)
     {
@@ -174,6 +176,9 @@ public class AutomationFormTests
         Assert.Equal(
             "Automated handover when I talk to them",
             Row(form, TwoAnswers.Yes("AutoHandover")).Text);
+        Assert.Equal(
+            "Automated accepting into the times I allow",
+            Row(form, TwoAnswers.Yes("AutoScheduleDeals")).Text);
     }
 
     /// <summary>
@@ -184,6 +189,7 @@ public class AutomationFormTests
     [Theory]
     [InlineData("MaintainListedPrices")]
     [InlineData("AutoCounterOffer")]
+    [InlineData("AutoScheduleDeals")]
     public void Pressing_either_answer_writes_the_entry_and_the_two_write_opposite_values(string key)
     {
         AutomationForm form = Form(new AdvisorSettings());
@@ -544,7 +550,7 @@ public class AutomationFormTests
     [Fact]
     public void No_other_row_takes_anything_typed_into_it()
     {
-        AutomationForm form = Form(AllOn(), Everything(), Hours(), maintainPrices: true);
+        AutomationForm form = Form(AllOn(), Everything(), Hours(), maintainPrices: true, scheduling: true);
 
         foreach (FormRow row in Rows(form).Where(row => row.Id != "AcceptanceProbabilityThreshold"))
         {
@@ -562,18 +568,24 @@ public class AutomationFormTests
     // --- the accepted schedule -----------------------------------------------
 
     /// <summary>
-    /// Story 20: four windows and no switch above them, because four ticked
-    /// boxes already say which windows are allowed. Their hours are the game's,
-    /// read at runtime and never written down here.
+    /// Story 20, as ticket 45 redrew it: the windows sit inside the automated
+    /// answer, one level further in, with the hours the game reports for them
+    /// — read at runtime and never written down here — and the sleep note one
+    /// level further again, under Late Night.
     /// </summary>
     [Fact]
-    public void The_schedule_is_four_windows_with_the_hours_the_game_reports_and_no_switch()
+    public void Under_automated_the_four_windows_sit_one_level_in_with_the_hours_the_game_reports()
     {
         var allowed = new DealWindowSet();
         allowed.Allow(DealWindow.Afternoon, true);
 
         AutomationBlock block = Block(
-            Form(new AdvisorSettings(), allowed, Hours()), "ACCEPTED SCHEDULE");
+            Form(new AdvisorSettings(), allowed, Hours(), scheduling: true), "ACCEPTED SCHEDULE");
+
+        Assert.Equal(
+            new[] { TwoAnswers.No("AutoScheduleDeals"), TwoAnswers.Yes("AutoScheduleDeals") },
+            block.Rows.Take(2).Select(row => row.Id));
+        Assert.True(block.Rows[1].Chosen);
 
         FormRow[] windows = block.Rows.Where(row => row.Kind == FormRowKind.Toggle).ToArray();
 
@@ -584,32 +596,130 @@ public class AutomationFormTests
             new[] { "06:00 to 12:00", "12:00 to 18:00", "18:00 to 24:00", "00:00 to 06:00" },
             windows.Select(row => row.Value));
         Assert.Equal(new[] { false, true, false, false }, windows.Select(row => row.Chosen));
+        Assert.All(windows, row => Assert.Equal(2, row.Indent));
 
         // And the one line under them, last, about Late Night and sleep.
-        Assert.Equal(FormRowKind.Notice, block.Rows.Last().Kind);
-        Assert.Contains("sleep skips Late Night", block.Rows.Last().Text);
+        FormRow sleep = block.Rows.Last();
+        Assert.Equal(FormRowKind.Notice, sleep.Kind);
+        Assert.Equal("AllowLateNightWindow:sleep", sleep.Id);
+        Assert.Contains("sleep skips Late Night", sleep.Text);
+        Assert.Equal(3, sleep.Indent);
     }
 
     /// <summary>
-    /// Story 3 for the schedule, and the one that was not true before this
-    /// ticket: a fresh install schedules nothing.
+    /// A setting that cannot currently apply is not built: while the answer is
+    /// manual the block is its two answers, whatever the windows say.
     /// </summary>
     [Fact]
-    public void A_fresh_install_allows_no_window_at_all()
+    public void Under_manual_no_window_is_drawn_even_where_one_is_ticked()
+    {
+        AutomationBlock block = Block(
+            Form(new AdvisorSettings(), Everything(), Hours(), scheduling: false), "ACCEPTED SCHEDULE");
+
+        Assert.Equal(
+            new[] { TwoAnswers.No("AutoScheduleDeals"), TwoAnswers.Yes("AutoScheduleDeals") },
+            block.Rows.Select(row => row.Id));
+        Assert.True(block.Rows[0].Chosen);
+
+        // Still the block's, and still the host's, while they are not drawn.
+        Assert.Equal(
+            new[]
+            {
+                "AutoScheduleDeals", "AllowMorningWindow", "AllowAfternoonWindow",
+                "AllowNightWindow", "AllowLateNightWindow",
+            },
+            block.Claims);
+        Assert.True(block.HostOnly);
+    }
+
+    /// <summary>
+    /// Story 3 for the schedule: a fresh install is manual, with none of the
+    /// four ticked, so neither half alone can make it act.
+    /// </summary>
+    [Fact]
+    public void A_fresh_install_draws_the_schedule_as_manual_with_no_window_under_it()
     {
         AutomationBlock block = Block(Form(new AdvisorSettings(), hours: Hours()), "ACCEPTED SCHEDULE");
 
-        Assert.Equal(4, block.Rows.Count(row => row.Kind == FormRowKind.Toggle));
-        Assert.All(block.Rows, row => Assert.False(row.Chosen, row.Id));
+        Assert.Equal(2, block.Rows.Count);
+        Assert.Equal("Manual (game's default)", block.Rows[0].Text);
+        Assert.True(block.Rows[0].Chosen);
+        Assert.False(block.Rows[1].Chosen);
+        Assert.DoesNotContain(block.Rows, row => row.Kind == FormRowKind.Toggle);
+    }
+
+    /// <summary>
+    /// Pausing the schedule costs the player nothing: manual writes the switch
+    /// and only the switch, so the windows last chosen are still in the file
+    /// when automated comes back and draws them again.
+    /// </summary>
+    [Fact]
+    public void Pressing_manual_writes_only_the_switch_so_the_windows_are_kept()
+    {
+        var chosen = new DealWindowSet();
+        chosen.Allow(DealWindow.Morning, true);
+        chosen.Allow(DealWindow.Afternoon, true);
+
+        SettingChange manual = Assert.Single(
+            Form(new AdvisorSettings(), chosen, Hours(), scheduling: true)
+                .Press(TwoAnswers.No("AutoScheduleDeals")));
+
+        Assert.Equal("AutoScheduleDeals", manual.Key);
+        Assert.Equal("Off", manual.Value);
+
+        SettingChange automated = Assert.Single(
+            Form(new AdvisorSettings(), chosen, Hours(), scheduling: false)
+                .Press(TwoAnswers.Yes("AutoScheduleDeals")));
+
+        Assert.Equal("AutoScheduleDeals", automated.Key);
+        Assert.Equal("On", automated.Value);
+
+        AutomationBlock back = Block(
+            Form(new AdvisorSettings(), chosen, Hours(), scheduling: true), "ACCEPTED SCHEDULE");
+
+        Assert.Equal(
+            new[] { true, true, false, false },
+            back.Rows.Where(row => row.Kind == FormRowKind.Toggle).Select(row => row.Chosen));
     }
 
     [Fact]
     public void Pressing_a_window_asks_for_the_other_state()
     {
         SettingChange change = Assert.Single(
-            Form(new AdvisorSettings(), new DealWindowSet(), Hours()).Press("AllowMorningWindow"));
+            Form(new AdvisorSettings(), new DealWindowSet(), Hours(), scheduling: true)
+                .Press("AllowMorningWindow"));
 
         Assert.Equal("On", change.Value);
+    }
+
+    /// <summary>
+    /// Ticket 45's first criterion: all four blocks are built the same way. Each
+    /// opens with <c>Manual (game's default)</c>, its answers sit one step in,
+    /// and everything that only matters while it is automated sits further in.
+    /// </summary>
+    [Fact]
+    public void Every_block_opens_with_manual_and_draws_its_settings_further_in()
+    {
+        AutomationForm form = Form(AllOn(), Everything(), Hours(), maintainPrices: true, scheduling: true);
+
+        Assert.Equal(4, form.Blocks.Count);
+
+        foreach (AutomationBlock block in form.Blocks)
+        {
+            FormRow first = block.Rows[0];
+
+            Assert.Equal(FormRowKind.Choice, first.Kind);
+            Assert.EndsWith(":manual", first.Id, StringComparison.Ordinal);
+            Assert.Equal(TwoAnswers.TheGamesOwnBehaviour, first.Text);
+            Assert.Equal(1, first.Indent);
+
+            Assert.True(
+                block.Rows.Count(row => row.Kind == FormRowKind.Choice && row.Indent == 1) >= 2,
+                $"{block.Title} has fewer than two answers");
+            Assert.All(
+                block.Rows.Where(row => row.Kind != FormRowKind.Choice),
+                row => Assert.True(row.Indent >= 2, $"{block.Title}: {row.Id} is not nested"));
+        }
     }
 
     // --- the handover block --------------------------------------------------
@@ -812,7 +922,7 @@ public class AutomationFormTests
     {
         const int column = 63;
 
-        foreach (FormRow row in Rows(Form(AllOn(), Everything(), Hours(), maintainPrices: true)))
+        foreach (FormRow row in Rows(Form(AllOn(), Everything(), Hours(), maintainPrices: true, scheduling: true)))
         {
             Assert.True(
                 row.Text.Length + row.Value.Length <= column,
@@ -830,7 +940,7 @@ public class AutomationFormTests
     {
         string[] banned = { "running", "waiting", "answered", "maintained", "last:" };
 
-        foreach (FormRow row in Rows(Form(AllOn(), Everything(), Hours(), maintainPrices: true)))
+        foreach (FormRow row in Rows(Form(AllOn(), Everything(), Hours(), maintainPrices: true, scheduling: true)))
         {
             string said = $"{row.Text} {row.Value} {row.Hint}";
 
@@ -879,9 +989,11 @@ public class AutomationFormTests
         AdvisorSettings settings,
         DealWindowSet? allowed = null,
         IReadOnlyList<DealWindowHours>? hours = null,
-        bool maintainPrices = false) =>
+        bool maintainPrices = false,
+        bool scheduling = false) =>
         AutomationCatalog.Describe(settings)
             .Concat(DealWindowCatalog.Describe(
+                scheduling,
                 allowed ?? new DealWindowSet(),
                 hours ?? Array.Empty<DealWindowHours>()))
             .Concat(PriceMaintenanceCatalog.Describe(maintainPrices))
@@ -895,9 +1007,10 @@ public class AutomationFormTests
         AdvisorSettings settings,
         DealWindowSet? allowed = null,
         IReadOnlyList<DealWindowHours>? hours = null,
-        bool maintainPrices = false) =>
+        bool maintainPrices = false,
+        bool scheduling = false) =>
         AutomationForm.Build(
-            AllSettings(settings, allowed, hours, maintainPrices), ServerAuthority.Held);
+            AllSettings(settings, allowed, hours, maintainPrices, scheduling), ServerAuthority.Held);
 
     private static AutomationBlock Block(AutomationForm form, string title) =>
         form.Blocks.Single(block => block.Title == title);
