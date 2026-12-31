@@ -151,20 +151,11 @@ public class ConfidenceSearchTests
     /// The player's floor steers the search instead of vetoing its answer.
     /// </summary>
     /// <remarks>
-    /// <para>
-    /// This is the owner's headline feature, and until 2026-09-19 it had never
-    /// once fired. The search maximised <c>chance × price</c> knowing nothing of
-    /// his floor, and expected value peaks in the middle of a probability curve,
-    /// so the winner sat at about half confidence every time — his session has
-    /// four of them at exactly 50%. The gate then held that winner against his
-    /// floor and refused it. Lowering the floor from 90% to 70% changed nothing,
-    /// because the winner was still at 50%.
-    /// </para>
-    /// <para>
-    /// <i>"Das war ja das Hauptfeature, diese Preisverhandlung, dass du den
-    /// optimalen Preis für 90% rausholst."</i> The optimal price <b>for</b> 90%:
-    /// a constraint, which is what it now is.
-    /// </para>
+    /// A search that maximises <c>chance × price</c> without knowing the floor
+    /// finds the middle of the probability curve, at about half confidence, and
+    /// the gate then holds that winner against the floor and refuses it.
+    /// Lowering the floor from 90% to 70% would change nothing. What the player
+    /// wants is the best price <b>for</b> 90%: a constraint, not a veto.
     /// </remarks>
     [Fact]
     public void The_floor_picks_the_best_rung_that_clears_it_rather_than_refusing_the_best_rung()
@@ -183,12 +174,11 @@ public class ConfidenceSearchTests
             (0.9f, 130f, 0.9f),
         };
 
-        // With no floor, the middle of the curve wins on expected value: this is
-        // the behaviour that was there before, and it is still right when the
-        // player has asked for nothing.
+        // With no floor, the middle of the curve wins on expected value, and
+        // that is right when the player has asked for nothing.
         Assert.Equal(0.5f, ConfidenceSearch.Best(Curve(curve), NoChanceFloor).Confidence);
 
-        // With his floor, the best rung that clears it — not nothing at all.
+        // With a floor, the best rung that clears it — not nothing at all.
         BestOffer atSeventy = ConfidenceSearch.Best(Curve(curve), 0.7f);
 
         Assert.True(atSeventy.Found);
@@ -197,8 +187,7 @@ public class ConfidenceSearchTests
     }
 
     /// <summary>
-    /// And a floor no rung reaches is still a refusal, which is the half of the
-    /// old behaviour that was never wrong.
+    /// And a floor no rung reaches is still a refusal.
     /// </summary>
     [Fact]
     public void A_floor_above_every_rung_still_refuses()
@@ -215,12 +204,10 @@ public class ConfidenceSearchTests
     /// reporting that price as one the customer would never take.
     /// </summary>
     /// <remarks>
-    /// The floor filtering rungs out routed real offers into the refusal, which
-    /// answered with the lowest rung's offer and a chance of zero bolted on. Six
-    /// of the owner's negotiations on 2026-09-19 then read "countering at $286
-    /// would be taken 0% of the time" about an offer the customer would have
-    /// taken half the time. The figure the player needs is the one the floor
-    /// cost them.
+    /// A refusal that answers with the lowest rung's offer and a chance of zero
+    /// bolted on reads "countering at $286 would be taken 0% of the time" about
+    /// an offer the customer would take half the time. The figure the player
+    /// needs is the one the floor cost them.
     /// </remarks>
     [Fact]
     public void A_refusal_names_the_offer_the_floor_took_away()

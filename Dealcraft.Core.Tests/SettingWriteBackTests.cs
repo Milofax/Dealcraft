@@ -8,9 +8,9 @@ using Xunit;
 namespace Dealcraft.Core.Tests;
 
 /// <summary>
-/// The other half of the spec's "both ways" rule, checked rather than promised:
-/// "a change made there writes straight back and flushes to
-/// <c>UserData/MelonPreferences.cfg</c> immediately".
+/// The other half of the same rule, checked rather than promised: a change made
+/// in the app writes straight back and flushes to
+/// <c>UserData/MelonPreferences.cfg</c> immediately.
 ///
 /// <see cref="AutomationCatalogTests"/> already proves the file's entries and
 /// the app's rows are the same list. This proves the way back: every entry the
@@ -61,8 +61,8 @@ public class SettingWriteBackTests
 
     /// <summary>
     /// Not just that a file can write something, but that it writes back every
-    /// entry it declared. The whole point of one owner per setting is that the
-    /// owner takes all of them.
+    /// entry it declared. The whole point of one feature per setting is that it
+    /// takes all of them.
     /// </summary>
     [Fact]
     public void Every_declared_setting_is_named_where_its_owner_writes_it_back()
@@ -92,8 +92,8 @@ public class SettingWriteBackTests
     }
 
     /// <summary>
-    /// A change is worth nothing if it only reaches memory: the spec asks for a
-    /// flush "immediately, so a crash cannot lose it". One place saves the
+    /// A change is worth nothing if it only reaches memory: it is flushed
+    /// immediately, so a crash cannot lose it. One place saves the
     /// category, which is the same place that owns it.
     /// </summary>
     [Fact]

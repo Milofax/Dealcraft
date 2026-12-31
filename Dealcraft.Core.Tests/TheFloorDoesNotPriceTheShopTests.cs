@@ -60,10 +60,9 @@ public class TheFloorDoesNotPriceTheShopTests
     }
 
     /// <summary>
-    /// The case that used to switch the feature off: at a floor of 100% every
-    /// probed ceiling came back as zero and nothing could be priced. The
-    /// ceilings are appeal cliffs now, which no floor touches, and the price is
-    /// still written.
+    /// At a floor of 100% every probed ceiling would come back as zero and
+    /// nothing could be priced. The ceilings are appeal cliffs, which no floor
+    /// touches, and the price is still written.
     /// </summary>
     [Fact]
     public void At_a_floor_of_100_percent_a_listed_price_is_still_recommended()

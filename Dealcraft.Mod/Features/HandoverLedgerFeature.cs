@@ -12,10 +12,10 @@ namespace Dealcraft;
 /// <remarks>
 /// <para>
 /// <b>Why it is not in the app.</b> Every other setting this mod has is in the
-/// file <em>and</em> in the app, and that rule is checked by a test. This one is
-/// the exception, and the exception was asked for: the owner wanted the bonuses
-/// tracked so they could be read afterwards, explicitly not made visible again.
-/// A row in the Automation section would make it a feature; it is an
+/// file <em>and</em> in the app, and that rule is checked by a test. This one
+/// is the exception: the bonuses are recorded so they can be read afterwards,
+/// not shown again. A row in the Automation section would make it a feature; it
+/// is an
 /// instrument. So <see cref="Describe"/> returns nothing, <see cref="Change"/>
 /// takes nothing, and <c>MelonPreferences.cfg</c> is the only way to turn it on.
 /// </para>

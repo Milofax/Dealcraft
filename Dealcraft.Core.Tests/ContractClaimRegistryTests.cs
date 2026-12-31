@@ -237,10 +237,9 @@ public class ContractClaimRegistryTests
     }
 
     /// <summary>
-    /// The acceptance criterion from the ticket, stated at the seam: six
-    /// observers of one customer's offer, one counter-offer sent. Calls arrive
-    /// one after another on the game's main thread, so counting grants in a
-    /// plain loop is the honest simulation.
+    /// Six observers of one customer's offer, one counter-offer sent. Calls
+    /// arrive one after another on the game's main thread, so counting grants
+    /// in a plain loop is the honest simulation.
     /// </summary>
     [Fact]
     public void Six_observers_of_one_contract_produce_one_claim()
@@ -260,8 +259,8 @@ public class ContractClaimRegistryTests
     }
 
     /// <summary>
-    /// The other half of that, verified rather than assumed, because the
-    /// handover stopped being host-only and somebody will ask.
+    /// The other half of that, checked rather than assumed, because a handover
+    /// also runs on a guest.
     /// </summary>
     /// <remarks>
     /// <para>

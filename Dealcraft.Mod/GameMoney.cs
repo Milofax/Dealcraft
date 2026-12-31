@@ -11,18 +11,16 @@ namespace Dealcraft;
 /// that stops being true the moment the game is localised.
 /// </summary>
 /// <remarks>
-/// Two callers wanted this and each grew its own copy, differing only in whether
-/// decimals are shown. They both still want what they wanted — a panel row reads
-/// better exact, a log line and an overlay read better rounded — so that is the
-/// argument rather than the reason for a second helper. Colour markup is off for
+/// Two spellings, differing only in whether decimals are shown: an exact figure
+/// where one is needed, a rounded one in a log line. Colour markup is off for
 /// both: it would arrive as literal tags in a plain <c>Text</c>.
 /// </remarks>
 internal static class GameMoney
 {
-    /// <summary>To the penny. What the insight panels show.</summary>
+    /// <summary>To the penny.</summary>
     public static string Exact(float amount) => Format(amount, showDecimals: true, fallback: "0.00");
 
-    /// <summary>To the pound. What the overlay and the log show.</summary>
+    /// <summary>To the pound. What the log shows.</summary>
     public static string Rounded(float amount) => Format(amount, showDecimals: false, fallback: "0.##");
 
     /// <summary>

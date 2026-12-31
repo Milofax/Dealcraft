@@ -10,12 +10,12 @@ namespace Dealcraft;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The owner is found by <see cref="MelonPreferences_Entry.Identifier"/> rather
-/// than by a second list of entry names written down somewhere. That matters:
-/// the spec's rule is that a setting is in the file and in the app and in
-/// neither place twice, and a lookup table of "which key is which field" would
-/// be exactly the third copy that rule exists to forbid. Whatever
-/// <c>Declare</c> created is what can be written, by construction.
+/// The entry is found by <see cref="MelonPreferences_Entry.Identifier"/> rather
+/// than by a second list of entry names written down somewhere. A setting is in
+/// the file and in the app and in neither place twice, and a lookup table of
+/// "which key is which field" would be exactly the third copy that rule exists
+/// to forbid. Whatever <c>Declare</c> created is what can be written, by
+/// construction.
 /// </para>
 /// <para>
 /// Nothing here flushes. Writing and flushing are separated so that one press

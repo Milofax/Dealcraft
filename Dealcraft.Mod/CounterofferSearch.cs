@@ -64,27 +64,21 @@ internal static class CounterofferSearch
 
         // The method that actually decides, worked out rather than probed.
         //
-        // The search has always run over Customer.GetOfferSuccessChance because
-        // Customer.EvaluateCounteroffer folds a roll into the bool it returns.
-        // That was true and it was the wrong conclusion: the roll is uniform, so
-        // the chance of clearing it is arithmetic, and it is the chance the
-        // player's confidence setting was always meant to be a floor on.
+        // Customer.EvaluateCounteroffer folds a roll into the bool it returns,
+        // so it cannot be probed. But the roll is uniform, so the chance of
+        // clearing it is arithmetic, and that is the chance the player's floor
+        // is held against.
         //
-        // The probe stays, asked once for whatever the search settles on, so the
-        // record carries both figures. Whether the two functions agree is the
-        // open question this leaves behind, and the next session answers it.
+        // Customer.GetOfferSuccessChance is asked once for whatever the search
+        // settles on, so the record carries both figures and shows whether the
+        // two agree.
         if (CounterofferFactsReader.TryRead(
                 customer, product, offered, out CounterofferFacts facts, out string trouble))
         {
-            // Every reckoning is written down, the way every probe used to be.
-            //
-            // Moving the search off the probe took the numbers out of the log
-            // with it: four of the owner's negotiations then read "no price at
-            // any quantity reached the confidence the search asked for" and
-            // nothing else, where the day before the same refusal had carried
-            // the price, the chance and the count. A refusal without figures
-            // cannot be argued with, and this whole feature is decided by
-            // arguing with refusals.
+            // Every reckoning is written down. "No price at any quantity
+            // reached the confidence the search asked for" says nothing without
+            // the price, the chance and the count: a refusal without figures
+            // cannot be argued with.
             float Reckon(int quantity, float totalPrice)
             {
                 float chance = CounterofferOdds.Of(facts, quantity, totalPrice);
@@ -120,7 +114,7 @@ internal static class CounterofferSearch
 
         // Nothing readable, so nothing is reckoned. The probe is not a fallback:
         // it answers a different question, and answering the wrong one quietly
-        // is what this change exists to stop.
+        // would look like a real answer.
         diagnosis.Failed(null, $"the counter-offer facts could not be read ({trouble})");
 
         return Negotiation.Nothing($"the counter-offer facts could not be read ({trouble})");

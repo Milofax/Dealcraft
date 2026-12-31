@@ -37,8 +37,7 @@ public enum PackageFillOutcome
     Covered,
 
     /// <summary>
-    /// The bag does not hold enough of it. The owner's own case: <i>"der will
-    /// 20, ich habe aber nur 18"</i>.
+    /// The bag does not hold enough of it: an order of 20 against 18 carried.
     /// </summary>
     NotEnoughCarried,
 
@@ -56,11 +55,10 @@ public enum PackageFillOutcome
 /// </summary>
 /// <remarks>
 /// <para>
-/// The player's answer to <i>Exactly the grade that was ordered</i>, and the one
-/// behaviour <c>app.md</c> adds rather than takes away. Walking upward can spend
-/// the owner's best product at the price a lower grade was ordered at — a jar of
-/// Heavenly going out on a contract that asked for Poor — and
-/// <see cref="Exactly"/> rules that out. A fresh install is set to
+/// The player's answer to <i>Exactly the grade that was ordered</i>. Walking
+/// upward can spend the player's best product at the price a lower grade was
+/// ordered at — a jar of Heavenly going out on a contract that asked for Poor —
+/// and <see cref="Exactly"/> rules that out. A fresh install is set to
 /// <see cref="MayUseAHigherGrade"/> all the same, because with only better stock
 /// in the bag the strict answer hands over nothing at all.
 /// </para>
@@ -81,7 +79,7 @@ public enum GradeReach
 
     /// <summary>
     /// The lowest grade at or above the contract's whose packages reach the
-    /// order — what shipped before the question was asked.
+    /// order, which is what a fresh install does.
     /// </summary>
     MayUseAHigherGrade,
 }
@@ -91,8 +89,8 @@ public enum GradeReach
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>Smallest package first is not least overshoot, and shipping it as though
-/// it were cost real product.</b> Taking small packages first piles them on
+/// <b>Smallest package first is not least overshoot, and taking it for that
+/// costs real product.</b> Taking small packages first piles them on
 /// while the large one is still needed afterwards, and the small ones then
 /// become pure giveaway. Measured against a bag of two baggies, one jar of five
 /// and one brick of twenty, 22 of 25 orders gave away more than they had to; at
@@ -101,9 +99,9 @@ public enum GradeReach
 /// required. The answer at eight is the brick, alone.
 /// </para>
 /// <para>
-/// So the combinations are enumerated rather than walked in an order somebody
-/// hoped was right. A player carries at most nine slots and may fill at most
-/// four handover positions, so there are a few hundred of them.
+/// So the combinations are enumerated rather than walked in some order. A
+/// player carries at most nine slots and may fill at most four handover
+/// positions, so there are a few hundred of them.
 /// </para>
 /// <para>
 /// The order of preference, and it is the whole of the rule:
@@ -132,20 +130,15 @@ public static class PackagePlan
     /// </summary>
     /// <remarks>
     /// <para>
-    /// <b>Positions, not packages, and the difference cost the owner a
-    /// contract.</b> A handover position holds an item stack, so five baggies
-    /// out of one inventory slot cross as one position rather than five. This
-    /// counted packages, deliberately, because the ticket was explicit and the
-    /// remark here said so — while also saying what it would cost. On
-    /// 2026-09-19 it cost exactly that: Marco Barone asked for five units, the
-    /// owner had thirteen Heavenly in reach, and the mod refused with <i>"no 4
-    /// packages of it come to the 5 the contract asks for"</i> while a player
-    /// could have handed the stack over by hand.
+    /// <b>Positions, not packages, and the difference decides contracts.</b> A
+    /// handover position holds an item stack, so five baggies out of one
+    /// inventory slot cross as one position rather than five. Counting packages
+    /// would refuse an order of five with a stack of thirteen in reach, which a
+    /// player could hand over by hand.
     /// </para>
     /// <para>
-    /// Packages are still counted, because fewer of them is still the tie-break
-    /// between two fills that cover the order equally — it is only the bound
-    /// that moved.
+    /// Packages are still counted, because fewer of them is the tie-break
+    /// between two fills that cover the order equally.
     /// </para>
     /// </remarks>
     public const int MostPositions = 4;
@@ -181,7 +174,7 @@ public static class PackagePlan
     /// </para>
     /// <para>
     /// <b>The order is never rounded up to the packaging.</b> A package holding
-    /// more than the order is opened alone, as it always was. Where none does, as
+    /// more than the order is opened alone. Where none does, as
     /// with six against two jars, whole packages cover the largest part they can
     /// and one more is opened for what is left: one jar, and one unit out of the
     /// other.
@@ -267,15 +260,13 @@ public static class PackagePlan
         Search(0, 0, 0, 0);
 
         // Overshoot, and only overshoot. A brick against an order of six covers
-        // it perfectly well and sends twenty units; that is what the owner was
-        // complaining about — "ich komme gar nicht mehr mit den Tüten hinterher"
-        // — and it is the whole of what cutting is for.
+        // it perfectly well and sends twenty units, and that is the whole of
+        // what cutting is for.
         //
-        // Shortage was in this condition too, and it was unreachable: a cut sends
-        // less than the packages it draws on hold, so those same packages whole
-        // are a fill the search above has already found. Cutting can never rescue
-        // a bag that cannot cover the order, and a branch that reads as though it
-        // might is a claim about this code that is not true.
+        // Shortage is not in this condition, because it would be unreachable: a
+        // cut sends less than the packages it draws on hold, so those same
+        // packages whole are a fill the search above has already found. Cutting
+        // can never rescue a bag that cannot cover the order.
         if (mayCut && found && bestUnits > order)
         {
             // The smallest package that holds more than the order, opened. Its
@@ -435,9 +426,8 @@ public static class PackagePlan
     /// </summary>
     /// <remarks>
     /// <para>
-    /// <b>The grade and the packaging are one decision.</b> The owner put it
-    /// exactly — <i>"Qualitätsstufe, aber auch Menge zu vorhandenen
-    /// Verpackungen"</i> — and deciding them in turn loses contracts. Five
+    /// <b>The grade and the packaging are one decision.</b> Deciding them in
+    /// turn loses contracts. Five
     /// baggies of Standard against an order of five Poor has the units and
     /// cannot deliver them, because a handover holds
     /// <see cref="MostPositions"/> positions; a jar of Heavenly in the same bag
@@ -702,7 +692,7 @@ public static class PackagePlan
 
     /// <summary>
     /// What <see cref="Fill"/> makes of one grade, said in the whole bag's index
-    /// space. <see cref="PackageFill.Carrying"/> stays what it has always been:
+    /// space. <see cref="PackageFill.Carrying"/> is
     /// the units of <em>that</em> grade in reach, which is what the contract row
     /// means by "carrying 18 of 20".
     /// </summary>

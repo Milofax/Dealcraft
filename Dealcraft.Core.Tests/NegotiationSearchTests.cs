@@ -7,10 +7,10 @@ using Xunit;
 namespace Dealcraft.Core.Tests;
 
 /// <summary>
-/// Ticket 53: four customers who had offered a contract themselves came back
-/// with a chance of zero at every price, and each refusal read "no price at any
-/// quantity reached the confidence the search asked for" — which reads as a
-/// threshold set too high. It was not. A chance of zero and a chance that never
+/// A chance of zero at every price, for a customer who offered the contract
+/// themselves, must not read "no price at any quantity reached the confidence
+/// the search asked for": that reads as a threshold set too high. A chance of
+/// zero and a chance that never
 /// reaches the lowest rung are different failures, and the player has to be
 /// able to tell them apart from the reason alone.
 /// </summary>
@@ -73,9 +73,8 @@ public class NegotiationSearchTests
     }
 
     /// <summary>
-    /// A chance that is there but never reaches the lowest rung keeps the
-    /// sentence it always had: that one was never wrong. 0.44 is the ticket's
-    /// own example of a curve that rises and never clears a rung.
+    /// A chance that is there but never reaches the lowest rung keeps that
+    /// sentence. 0.44 is a curve that rises and never clears a rung.
     /// </summary>
     [Fact]
     public void A_chance_under_the_lowest_rung_keeps_the_confidence_sentence()

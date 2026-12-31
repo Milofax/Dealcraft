@@ -12,12 +12,10 @@ namespace Dealcraft.Phone;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The app draws two quite different things out of this one widget — a row in
-/// the master list, and a control on the settings page — and they want the same
-/// pieces for opposite reasons. A list row wants the frame and the selection
-/// outline and no tick; a switch wants the tick and no outline. Taking the tile
-/// apart is the same work either way, and it was written twice before this
-/// existed.
+/// The app draws headings, controls and two-column notes out of this one
+/// widget, and they want different pieces: a switch wants the tick and no
+/// outline, a heading wants neither. Taking the tile apart is the same work
+/// either way.
 /// </para>
 /// <para>
 /// Every piece is the game's own. Nothing here creates a sprite, a font or a
@@ -55,9 +53,6 @@ internal sealed class ProductRowParts
     /// </summary>
     public Button Alternate;
 
-    /// <summary>Whether anything on this row answers a press at all.</summary>
-    public bool Pressable => Button != null || Alternate != null;
-
     /// <summary>
     /// Take a cloned row apart.
     /// </summary>
@@ -70,8 +65,8 @@ internal sealed class ProductRowParts
     /// <para>
     /// The frame, the outline and the buttons are shaped for a square, because a
     /// product is an icon. In a row they have to cover the row: a selection
-    /// outline drawn as a small box in the middle of a wide line is the giveaway
-    /// that this used to be something else.
+    /// outline drawn as a small box in the middle of a wide line gives away
+    /// that the tile was made for something else.
     /// </para>
     /// <para>
     /// The frame and the outline are moved up to the row and put behind

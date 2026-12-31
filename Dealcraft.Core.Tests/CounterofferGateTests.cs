@@ -34,7 +34,7 @@ public class CounterofferGateTests
     }
 
     /// <summary>
-    /// Off by default is the spec's rule for every automation switch, and the
+    /// Off by default is the rule for every automation switch, and the
     /// switch is read before anything else so that a host who never turned it
     /// on gets a quiet log rather than a running commentary.
     /// </summary>
@@ -134,11 +134,11 @@ public class CounterofferGateTests
     }
 
     /// <summary>
-    /// The defect this rule exists for, at the shipped defaults. A standing
-    /// offer of $100, a curve that finds $110 at 0.9 confidence. The old rule
-    /// compared the $10 gain against MinimumCounterGain's $1 bar and sent it.
-    /// Its expected value is $99 — and sending clears the standing offer's
-    /// responses, so there is no way back to the $100 that was certain.
+    /// The case this rule exists for, at the shipped defaults: a standing offer
+    /// of $100 and a curve that finds $110 at 0.9 confidence. The $10 gain
+    /// looks good, but its expected value is $99 — and sending clears the
+    /// standing offer's responses, so there is no way back to the $100 that was
+    /// certain.
     /// </summary>
     [Fact]
     public void The_counter_that_used_to_lose_a_dollar_is_now_refused()
@@ -167,8 +167,8 @@ public class CounterofferGateTests
     }
 
     /// <summary>
-    /// A bigger ask does not make up for a worse chance. This is the whole of
-    /// why the gain comparison was wrong: it could not see the second number.
+    /// A bigger ask does not make up for a worse chance, and a comparison of
+    /// the gain alone cannot see the second number.
     /// </summary>
     [Fact]
     public void A_much_bigger_counter_at_a_much_worse_chance_is_refused()
@@ -355,8 +355,7 @@ public class CounterofferGateTests
     }
 
     /// <summary>
-    /// The mechanical consequence the review found, and the reason neither side
-    /// of the comparison may go through <c>Figures.Fraction</c> or
+    /// Neither side of the comparison may go through <c>Figures.Fraction</c> or
     /// <c>Figures.Percent</c>: the game's own figure can exceed 1, and a chance
     /// of 101% satisfies a floor of 100%. Clamped, the best offers of all would
     /// be refused for exceeding the top of the control.

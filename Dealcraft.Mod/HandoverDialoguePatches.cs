@@ -13,14 +13,12 @@ namespace Dealcraft;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>Why a patch and not a finer scan.</b> The owner's own session settles it.
-/// <c>decisions.jsonl</c> has Dealcraft waiting on Peter File at 20:39:05Z
-/// because the game answered <c>IsReadyForHandover(true)</c> false, and at
-/// 20:39:07Z still false; by the time it was true he had pressed <c>E</c>, seen
-/// nothing happen, and finished the deal by hand — which locks the automation out
-/// of that contract for the rest of the session. The gap between the game
-/// offering <i>Complete Deal</i> and the player pressing it is shorter than any
-/// sweep interval worth running. It is an event, so it is listened for.
+/// <b>Why a patch and not a finer scan.</b> The gap between the game offering
+/// <i>Complete Deal</i> and the player pressing it is shorter than any sweep
+/// interval worth running. A player who presses <c>E</c> in that gap sees
+/// nothing happen and finishes the deal by hand — which locks the automation
+/// out of that contract for the rest of the session. It is an event, so it is
+/// listened for.
 /// </para>
 /// <para>
 /// <b><see cref="Interacted"/> —
@@ -46,14 +44,13 @@ namespace Dealcraft;
 /// </para>
 /// <para>
 /// <b>Prefix, not postfix, and returning <c>void</c>.</b> Handing over before
-/// the original runs means <c>Customer.ProcessHandover</c> has already lowered
-/// <c>IsAwaitingDelivery</c> by the time <c>GetActiveChoices()</c> is called,
-/// so
-/// <i>Complete Deal</i> is not on the list the player is shown and there is
-/// nothing left for him to click. That is the ticket's acceptance criterion
-/// rather than a race against his hand. Returning <c>void</c> means this cannot
-/// skip the original however badly it goes wrong, and every line of it is
-/// wrapped.
+/// the original runs means <see cref="AutomaticHandover"/> has already lowered
+/// the game's flag for goods still to come when <c>GetActiveChoices()</c> is
+/// called. The game itself lowers it only when the contract ends, which is
+/// later. So <i>Complete Deal</i> is not on the list the player is shown, and
+/// with no other choice left the customer only greets. Returning <c>void</c>
+/// means this cannot skip the original however badly it goes wrong, and every
+/// line of it is wrapped.
 /// </para>
 /// <para>
 /// <b>Nothing new is sent and no game state is touched here.</b> The prefix reads
@@ -136,12 +133,8 @@ internal static class HandoverDialoguePatches
     /// The customer this NPC is, or null for an NPC who is not one.
     /// </summary>
     /// <remarks>
-    /// <b>The roster rather than the components.</b> <c>Customer.SetUpDialogue</c>
-    /// does call <c>Component::GetComponent()</c>, which
-    /// suggests <c>Customer</c> and <c>DialogueController</c> share a GameObject,
-    /// but the generic argument is not named in the reading and nothing here
-    /// needs to assume a component layout. <c>Customer.UnlockedCustomers</c> is
-    /// the same list <see cref="AutomaticHandover"/>'s sweep walks, so the two
+    /// <b>The roster rather than the components</b>, so nothing here assumes how
+    /// the game lays them out. <c>Customer.UnlockedCustomers</c> is the same list <see cref="AutomaticHandover"/>'s sweep walks, so the two
     /// cannot come to disagree about which customers exist — and it is walked
     /// once per <c>E</c> press rather than once per frame.
     /// </remarks>

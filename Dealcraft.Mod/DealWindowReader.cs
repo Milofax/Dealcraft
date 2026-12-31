@@ -92,13 +92,10 @@ internal sealed class DealWindowReader
     {
         try
         {
-            // The clock rides with the shape, because the shape alone has never
-            // settled an argument and the clock has settled several. Every deal
-            // is placed by counting from the window the clock is in, and that
-            // window was being reported only in the sentence that names it —
-            // never the time it was read from. The owner and the mod disagreed
-            // about the time of day for an hour with no way to tell who was
-            // right.
+            // The clock rides with the shape, because every deal is placed by
+            // counting from the window the clock is in. Without the time it was
+            // read from, nobody can tell afterwards whether the mod or the
+            // player had the time of day wrong.
             return $"{DealWindowInfo.WINDOW_COUNT} windows of "
                 + $"{DealWindowInfo.WINDOW_DURATION_MINS} minutes each, and it is now "
                 + $"{Clock()}";
@@ -270,10 +267,9 @@ internal sealed class DealWindowReader
             DealWindow? ours = Containing(clock);
 
             // Said once per pair, so a disagreement is loud and an agreement is
-            // silent. The owner met the disagreement before this line existed:
-            // on 2026-09-19 three deals taken in the afternoon were all recorded
-            // as "Afternoon is the next window you allow today", which is what
-            // the walk says when it believes the clock is still in the morning.
+            // silent. Without it a deal taken in the afternoon and recorded as
+            // "Afternoon is the next window you allow today" would be the only
+            // trace of a clock the walk still believes to be in the morning.
             if (theirs != ours)
             {
                 Complain(

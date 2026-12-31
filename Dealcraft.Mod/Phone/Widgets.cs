@@ -309,27 +309,6 @@ internal static class Widgets
     }
 
     /// <summary>
-    /// The same for a bar: everything the prefab brought switched off, and one
-    /// handler of ours put on.
-    /// </summary>
-    /// <remarks>
-    /// A donor scrollbar arrives wired to whatever it showed where it came from
-    /// — an addiction, in this app's case — and <c>RemoveAllListeners</c> leaves
-    /// the serialized ones behind, which is the whole reason this pair exists.
-    /// </remarks>
-    public static void RewireBar(Scrollbar bar, Action<float> moved)
-    {
-        if (bar == null)
-        {
-            return;
-        }
-
-        Scrollbar.ScrollEvent changed = bar.onValueChanged;
-        Silence(changed);
-        changed.AddListener(moved);
-    }
-
-    /// <summary>
     /// Everything a prefab brought with an event, switched off: the managed
     /// listeners removed and the serialized ones turned off, which
     /// <c>RemoveAllListeners</c> leaves behind.
@@ -419,13 +398,6 @@ internal static class Widgets
         return kept.ToArray();
     }
 
-    /// <summary>The first of <see cref="TextsOutside"/>, or null.</summary>
-    public static TextMeshProUGUI FindLabelOutside(GameObject root, params Component[] excluded)
-    {
-        TextMeshProUGUI[] candidates = TextsOutside(root, excluded);
-        return candidates.Length > 0 ? candidates[0] : null;
-    }
-
     /// <summary>
     /// Make a container stack its children top to bottom, each as tall as it says
     /// it needs to be. Answers whether it does now — which is false only when it
@@ -437,17 +409,16 @@ internal static class Widgets
     /// at all. With it off, <c>VerticalLayoutGroup</c> takes each child's height
     /// from its <c>sizeDelta</c> — which for a stretched child is nearly zero, and
     /// for a child sized by a <see cref="ContentSizeFitter"/> is whatever it was
-    /// before the fitter last ran. That is how the first build came to draw a
-    /// wrapped paragraph and the block after it in the same place. With it on, the
-    /// group asks each child what height it needs and gives it that.
+    /// before the fitter last ran, so a wrapped paragraph and the block after
+    /// it land in the same place. With it on, the group asks each child what
+    /// height it needs and gives it that.
     /// </para>
     /// <para>
     /// So it is set whether the group is one we added or one the copied container
-    /// brought with it. The earlier version answered "yes, it lays its children
-    /// out" for <em>any</em> layout group already attached — including a grid,
-    /// which would put our rows side by side, and including a vertical group with
-    /// <c>childControlHeight</c> off, which stacks rows by a size nothing set.
-    /// Both would have been reported as a stack in place.
+    /// brought with it. A layout group that is already attached proves nothing:
+    /// it may be a grid, which would put our rows side by side, or a vertical
+    /// group with <c>childControlHeight</c> off, which stacks rows by a size
+    /// nothing set.
     /// </para>
     /// <para>
     /// A group that was already there keeps its own spacing, padding and
@@ -640,13 +611,19 @@ internal static class Widgets
     /// other: the figure keeps the right-hand end at exactly the width it needs,
     /// and the name has everything to the left of it.
     /// </summary>
+    /// <param name="leftInset">What the name keeps from the row's left edge.</param>
+    /// <param name="rightInset">
+    /// What the figure keeps from the row's right edge, a control put there
+    /// included. Apart from the left one, so a wide control does not push the
+    /// name.
+    /// </param>
     /// <remarks>
-    /// The first build stretched both labels across the whole tile and let them
-    /// draw over one another — "Sam Thomp $210.50". Anchoring the figure to the
-    /// right at its own preferred width is what makes the overlap impossible
-    /// rather than unlikely.
+    /// Two labels stretched across the whole tile would draw over one another.
+    /// Anchoring the figure to the right at its own preferred width is what makes
+    /// the overlap impossible rather than unlikely.
     /// </remarks>
-    public static void PlaceColumns(TextMeshProUGUI name, TextMeshProUGUI figure, float pad, float gap)
+    public static void PlaceColumns(
+        TextMeshProUGUI name, TextMeshProUGUI figure, float leftInset, float rightInset, float gap)
     {
         float figureWidth = figure != null ? Mathf.Ceil(figure.preferredWidth) : 0f;
 
@@ -657,7 +634,7 @@ internal static class Widgets
             rect.anchorMax = new Vector2(1f, 1f);
             rect.pivot = new Vector2(1f, 0.5f);
             rect.sizeDelta = new Vector2(figureWidth, 0f);
-            rect.anchoredPosition = new Vector2(-pad, 0f);
+            rect.anchoredPosition = new Vector2(-rightInset, 0f);
             figure.alignment = TextAlignmentOptions.Right;
             figure.enableWordWrapping = false;
 
@@ -675,23 +652,13 @@ internal static class Widgets
         left.anchorMin = new Vector2(0f, 0f);
         left.anchorMax = new Vector2(1f, 1f);
         left.pivot = new Vector2(0.5f, 0.5f);
-        left.offsetMin = new Vector2(pad, 0f);
-        left.offsetMax = new Vector2(-(figureWidth + gap + pad), 0f);
+        left.offsetMin = new Vector2(leftInset, 0f);
+        left.offsetMax = new Vector2(-(figureWidth + gap + rightInset), 0f);
         name.alignment = TextAlignmentOptions.Left;
         name.enableWordWrapping = true;
         name.overflowMode = TextOverflowModes.Truncate;
     }
 
-    /// <summary>
-    /// The ancestor of <paramref name="node"/> that is a direct child of
-    /// <paramref name="root"/>, or null when it is not under the root at all.
-    /// </summary>
-    /// <remarks>
-    /// Which branch of the screen something is in. Two widgets that share a
-    /// branch are moved by moving the branch once; two that do not have to be
-    /// moved apart — and telling those cases apart is what this is for, because
-    /// moving one branch twice would move it twice as far.
-    /// </remarks>
     /// <summary>
     /// A transform's <c>RectTransform</c>, or null where it has none.
     /// </summary>
@@ -705,24 +672,6 @@ internal static class Widgets
     /// </remarks>
     public static RectTransform RectOf(Transform node) =>
         node == null ? null : node.GetComponent<RectTransform>();
-
-    public static RectTransform BranchUnder(Transform root, Transform node)
-    {
-        if (root == null || node == null)
-        {
-            return null;
-        }
-
-        for (Transform step = node; step != null; step = step.parent)
-        {
-            if (step.parent != null && step.parent.Pointer == root.Pointer)
-            {
-                return RectOf(step);
-            }
-        }
-
-        return null;
-    }
 
     /// <summary>
     /// How far the top edge of <paramref name="rect"/> is below the top edge of

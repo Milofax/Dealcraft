@@ -34,9 +34,9 @@ namespace Dealcraft;
 /// than losing a row is losing a handover to keep one.
 /// </para>
 /// <para>
-/// <b>It is on, and there is no setting.</b> <c>app.md</c> deletes every control
-/// the page does not draw and this is not one of them; a preferences key with no
-/// row is what <c>CLAUDE.md</c> calls a defect. Off is therefore only ever a
+/// <b>It is on in a build that records, and there is no setting.</b> The page
+/// draws no control for it, and a preferences key the interface cannot account
+/// for is a defect. Off is therefore only ever a
 /// mod running without <see cref="DebugRecordFeature"/> having started, and a
 /// pass that finds no record open simply says nothing.
 /// </para>
@@ -127,9 +127,9 @@ internal static class DecisionRecord
             contractPayment));
 
     /// <summary>
-    /// What one product's listed price came to. With the <c>Products</c> tab
-    /// deleted, a price Dealcraft wrote is visible nowhere in the game — this is
-    /// the only record that it moved.
+    /// What one product's listed price came to. A price Dealcraft wrote is
+    /// marked as such nowhere in the game — this is the only record that it
+    /// moved.
     /// </summary>
     public static void ListedPrice(
         ListedPriceOutcome outcome,

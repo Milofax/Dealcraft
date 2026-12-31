@@ -8,7 +8,7 @@ namespace Dealcraft.Core.Tests;
 /// </summary>
 /// <remarks>
 /// Taking the current window is what stops evening deals going into a Late
-/// Night the owner sleeps through — ten contracts expired at once on day 44.
+/// Night the player sleeps through, where they all expire at once.
 /// The game offers a window while more than two hours remain until it ends, so at
 /// 17:50 it no longer offers an Afternoon with ten minutes left. The notice is
 /// the same two hours, held against whatever list it is handed.
@@ -57,7 +57,8 @@ public class CurrentWindowNoticeTests
     }
 
     /// <summary>
-    /// The owner's evening: 18:19, Night with nearly six hours left, stays on offer.
+    /// An evening case: 18:19, Night with nearly six hours left, stays on
+    /// offer.
     /// </summary>
     [Fact]
     public void A_window_with_hours_left_stays_on_offer()

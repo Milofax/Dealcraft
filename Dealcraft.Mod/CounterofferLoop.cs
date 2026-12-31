@@ -27,7 +27,7 @@ namespace Dealcraft;
 /// conversation, clears the responses and then performs — inlined —
 /// <c>ProcessCounterOfferServerSide(productID, quantity, price)</c> — the same
 /// RPC writer, which nothing else in the game calls. So the automation reaches
-/// the ticket's RPC by the one route a player
+/// that RPC by the one route a player
 /// reaches it, and the conversation is left in the state a player's press leaves
 /// it in. The server's own <c>RpcLogic</c> answers through the vanilla
 /// <c>SetContractIsCounterOffer</c> observer RPC and the customer's SMS reply,
@@ -36,9 +36,8 @@ namespace Dealcraft;
 /// </para>
 /// <para>
 /// The offer sent is <see cref="CounterofferSearch"/>'s planned offer, built
-/// from the screen's own limits by the same call a player's hand would have gone
-/// through. (The advisor overlay's Apply button was the other caller of that
-/// path, and is deleted.)
+/// from the screen's own limits by the same call a player's hand would have
+/// gone through.
 /// </para>
 /// </remarks>
 internal sealed class CounterofferLoop
@@ -331,10 +330,8 @@ internal sealed class CounterofferLoop
             offered,
             out ProbeDiagnosis probe);
 
-        // The chance goes in, and that is the whole of the money fix: countering
-        // spends the offer on the table, so a counter has to be worth more than
-        // the certain money. CounterofferSearch computes this figure today and
-        // the loop used to throw it away.
+        // The chance goes in, because countering spends the offer on the table,
+        // so a counter has to be worth more than the certain money.
         //
         // The floor goes in beside it, and it is the player's own: the search
         // has already skipped the rungs under it, and the gate checks the winner
@@ -418,8 +415,8 @@ internal sealed class CounterofferLoop
 
     /// <summary>
     /// One line of the log about an offer, with the probe's account on the end
-    /// where there is one. The record is what gets read back, but the owner is
-    /// playing while this happens and the log is what he can see.
+    /// where there is one. The record is what gets read back later; the log is
+    /// what the player can see while playing.
     /// </summary>
     private static string Line(in PendingOffer offer, string reason, ProbeDiagnosis probe)
     {
@@ -468,12 +465,9 @@ internal sealed class CounterofferLoop
         // when the registry starts empty again.
         _claims.Release(offered.Offer.ContractKey);
 
-        // The two figures every price question in this mod turns on, on the
-        // line the owner actually reads. They were written down only when a
-        // counter was refused, so a counter that went out could not be checked
-        // against the floor it is supposed to respect — he asked whether the
-        // listed price had stayed above the market value and the log could not
-        // say.
+        // The two figures every price question in this mod turns on. A counter
+        // that went out can then be checked against the floor it has to
+        // respect: whether the listed price stayed above the market value.
         _log($"{who}: countered with {decision.Quantity} of {offered.ProductId} at "
             + $"{GameMoney.Rounded(decision.TotalPrice)} (offered {GameMoney.Rounded(offered.Payment)}"
             + $"; the market value is {GameMoney.Rounded(offered.Product.MarketValue)} a unit and "
@@ -490,13 +484,13 @@ internal sealed class CounterofferLoop
     {
         try
         {
-            CounterofferLookup lookup = CounterofferScreen.Look();
-            if (lookup.State != CounterofferState.Open)
+            Customer customer = CounterofferScreen.Look();
+            if (customer == null)
             {
                 return;
             }
 
-            string key = OfferedContractKey.Of(lookup.Counteroffer.Customer);
+            string key = OfferedContractKey.Of(customer);
             if (string.IsNullOrWhiteSpace(key))
             {
                 return;

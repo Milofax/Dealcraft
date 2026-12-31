@@ -8,37 +8,32 @@ using Xunit;
 namespace Dealcraft.Core.Tests;
 
 /// <summary>
-/// The instrument the counteroffer investigation turns on.
+/// What the record says about a search that came back with nothing.
 ///
 /// <para>
-/// Ticket 53: four negotiations in the owner's session, four skips, and a best
-/// chance of <b>zero</b> at every price and every quantity for four customers
-/// who had offered the contract themselves. The reason recorded was "no price at
-/// any quantity reached the confidence the search asked for", which reads as a
-/// threshold set too high and is not what happened. Nothing in the file could
-/// tell a customer who says no from a probe that threw, because
-/// <c>OfferChanceProbe.Chance</c> answered zero to both.
+/// A best chance of <b>zero</b> at every price and every quantity, for a
+/// customer who offered the contract themselves, must not read as a threshold
+/// set too high. A customer who says no and a probe that threw both answer
+/// zero, so the record has to tell them apart.
 /// </para>
 ///
 /// <para>
-/// So these tests are about one question: does the record now say <em>which</em>
-/// zero it was. Nothing here fixes anything, and that is the point — a repair
-/// with no measurement behind it is how this has already been wrong twice.
+/// So these tests are about one question: does the record say <em>which</em>
+/// zero it was.
 /// </para>
 /// </summary>
 public class ProbeDiagnosisTests
 {
     /// <summary>
-    /// The mixed product from the owner's own session, spelled as the game
-    /// spells it, because a diagnosis read back with an unfamiliar name in it is
-    /// a diagnosis of something else.
+    /// A mixed product, spelled as a player spells it, because a name with an
+    /// umlaut has to survive the way into the record and back.
     /// </summary>
     private const string Product = "triomit4fäusten";
 
     /// <summary>
-    /// A whole sentence, pinned. Everything the ticket asks to be recorded is in
-    /// this one line: what was handed in, what came back at the first price and
-    /// the last, and whether anything threw.
+    /// A whole sentence, pinned. Everything worth recording is in this one
+    /// line: what was handed in, what came back at the first price and the
+    /// last, and whether anything threw.
     /// </summary>
     [Fact]
     public void One_search_comes_to_one_sentence_carrying_all_three_halves()
@@ -59,7 +54,7 @@ public class ProbeDiagnosisTests
     // ---- what was handed in ------------------------------------------------
 
     /// <summary>
-    /// The ticket's lead, and the reason this field exists at all.
+    /// The reason this field exists at all.
     /// <c>GetOfferSuccessChance</c> reads
     /// <c>ProductItemInstance.get_AppliedPackaging</c> itself, so an instance
     /// handed over without one is a candidate answer — and it must be legible as
@@ -116,7 +111,7 @@ public class ProbeDiagnosisTests
 
     /// <summary>
     /// The quality is written as the game's name and as its number, the way the
-    /// handover row writes it: the file is read without the binary to hand.
+    /// handover row writes it: the file is read without the game to hand.
     /// </summary>
     [Theory]
     [InlineData(QualityTier.Trash, "Trash (0)")]
@@ -228,9 +223,8 @@ public class ProbeDiagnosisTests
     // ---- what went wrong ---------------------------------------------------
 
     /// <summary>
-    /// The hypothesis the ticket names, and what the record would say if it were
-    /// right: every probe threw, so every chance was zero, and the type and
-    /// message are now in the file instead of nowhere.
+    /// Every probe threw, so every chance was zero, and the type and message
+    /// are in the file instead of nowhere.
     /// </summary>
     [Fact]
     public void Every_probe_throwing_is_recorded_with_its_type_and_message()
@@ -391,7 +385,7 @@ public class ProbeDiagnosisTests
     // ---- it reaches the file -----------------------------------------------
 
     /// <summary>
-    /// The whole point: it lands in <c>decisions.jsonl</c>, on the negotiation
+    /// The whole point: it lands in the decision record, on the negotiation
     /// row that already records the skip, and it parses.
     /// </summary>
     [Fact]
@@ -438,8 +432,8 @@ public class ProbeDiagnosisTests
     }
 
     /// <summary>
-    /// A machine whose decimal separator is a comma writes the same figures.
-    /// The owner's is one, and the file he sends back has to parse here.
+    /// A machine whose decimal separator is a comma writes the same figures,
+    /// and the file it writes has to parse here.
     /// </summary>
     [Fact]
     public void A_machine_with_a_comma_for_a_decimal_point_writes_the_same_line()
@@ -495,11 +489,12 @@ public class ProbeDiagnosisTests
     /// <summary>
     /// The call itself is in the Il2Cpp adapter where no test may follow it, so
     /// the rule is checked where it can be: the probe's catch still answers
-    /// zero, and it no longer answers it in silence.
+    /// zero, and does not answer it in silence.
     /// </summary>
     /// <remarks>
-    /// Both halves matter. Writing the exception down is what this ticket is
-    /// for; still answering zero is what stops it becoming a repair — the search
+    /// Both halves matter. Writing the exception down makes the failure
+    /// visible; still answering zero keeps it a report and not a repair — the
+    /// search
     /// must not be handed a special value to reason about, and a probe that
     /// threw is not evidence the customer would have said yes.
     /// </remarks>
@@ -510,7 +505,7 @@ public class ProbeDiagnosisTests
 
         Assert.Contains("catch (Exception error)", source);
 
-        // The message alone was not enough to read the owner's session by: an
+        // The message alone is not enough to read a session by: an
         // interop failure says "Object reference not set to an instance of an
         // object" and nothing about which call it was. Said() walks to the
         // innermost exception and appends the frame that threw.

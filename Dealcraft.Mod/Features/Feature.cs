@@ -11,19 +11,17 @@ namespace Dealcraft;
 /// </summary>
 /// <remarks>
 /// <para>
-/// This exists because of what integration kept costing. Every feature used to
-/// register itself by editing the same three places — one constructor, one
-/// <c>OnUpdate</c> and one settings class — so three waves running in parallel
-/// produced three conflicts in the same two files, every time, whatever the
-/// features actually did. A feature now says what it is in a file of its own and
-/// appears in <see cref="Features.All"/>, which is a list rather than a
-/// procedure: two features adding a line to a list is a conflict git resolves.
+/// A feature says what it is in a file of its own and appears in
+/// <see cref="Features.All"/>, which is a list rather than a procedure. If
+/// every feature registered itself by editing one constructor, one
+/// <c>OnUpdate</c> and one settings class, features written at the same time
+/// would conflict in the same two files whatever they actually did; two
+/// features adding a line to a list is a conflict git resolves.
 /// </para>
 /// <para>
 /// It is deliberately not a plugin system. There is no discovery, no manifest
-/// and no load order beyond the order of that list. Everything here is either
-/// something <see cref="DealcraftMod"/> used to do inline or something the spec
-/// requires of every feature.
+/// and no load order beyond the order of that list. Everything here is
+/// something every feature needs.
 /// </para>
 /// </remarks>
 internal abstract class Feature
@@ -44,8 +42,8 @@ internal abstract class Feature
     /// </param>
     /// <remarks>
     /// Whatever is created here must also be described by
-    /// <see cref="Describe"/>. That is the spec's rule — "if it can be
-    /// configured, it is in the file and it is in the app" — and
+    /// <see cref="Describe"/>. If it can be configured, it is in the file and
+    /// it is in the app, and
     /// <c>AutomationCatalogTests</c> checks it by reading this project's source,
     /// so an entry declared here and not described is a failing test rather than
     /// a setting a player cannot find.

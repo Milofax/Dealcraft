@@ -183,8 +183,8 @@ public class ScenarioOneTests
     }
 
     /// <summary>
-    /// Steps 5 and 6: at 4:30pm, with eight packaged OG Kush in his pockets, he
-    /// presses E on her and the right eight leave them.
+    /// Steps 5 and 6: at 4:30pm, with eight packaged OG Kush in their pockets, the
+    /// player presses E on her and the right eight leave them.
     /// </summary>
     /// <remarks>
     /// That it happens before her dialogue opens is the patch being a prefix on
@@ -310,8 +310,8 @@ public class ScenarioOneTests
     }
 
     /// <summary>
-    /// The record the scenario would have written. Stage 2 reads these lines out
-    /// of a real session, so their shape is part of the interface.
+    /// The record the scenario would have written. A played scenario is checked
+    /// against these lines, so their shape is part of the interface.
     /// </summary>
     [Fact]
     public void The_record_carries_the_counter_and_the_window_and_the_handover()

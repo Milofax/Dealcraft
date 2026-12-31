@@ -8,12 +8,7 @@ namespace Dealcraft.Core;
 /// </summary>
 /// <remarks>
 /// <para>
-/// One path, and it is now the only one. The counteroffer overlay's Apply
-/// button came through here too, so the offer a player took by hand and the
-/// offer the host sent on its own were the same pair of numbers by construction
-/// rather than by two implementations agreeing. The overlay was deleted with
-/// ticket 27; the reason the shared path was worth having is in the history, and
-/// what is left is the host-side automation alone.
+/// One path, for the host-side automation alone.
 /// </para>
 /// <para>
 /// Pure, like everything else in this assembly: it knows the screen's limits as
@@ -28,10 +23,9 @@ public static class CounterofferPlan
     /// <remarks>
     /// There is one goal, the most money, and price optimisation is how it is
     /// reached — so the advisor prices the deal in front of it and never talks
-    /// the customer into a different size to chase a bigger total. The switch
-    /// that used to search every quantity the screen allows, and the target
-    /// quantity that capped it, are both gone: a second goal the player could
-    /// not see was the only thing they served.
+    /// the customer into a different size to chase a bigger total. There is no
+    /// switch to search every quantity and no target quantity: either would be
+    /// a second goal the player could not see.
     /// </remarks>
     /// <param name="limits">What the screen will hold.</param>
     /// <param name="quantityOnScreen">The quantity currently offered.</param>

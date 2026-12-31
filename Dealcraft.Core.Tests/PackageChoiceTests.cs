@@ -5,9 +5,8 @@ using Xunit;
 namespace Dealcraft.Core.Tests;
 
 /// <summary>
-/// The grade and the packaging as one question. The owner put it that way —
-/// <i>"Qualitätsstufe, aber auch Menge zu vorhandenen Verpackungen"</i> — and
-/// deciding them in turn refuses contracts the bag could fill.
+/// The grade and the packaging as one question, because deciding them in turn
+/// refuses contracts the bag could fill.
 /// </summary>
 public class PackageChoiceTests
 {

@@ -7,8 +7,8 @@ using Xunit;
 namespace Dealcraft.Core.Tests;
 
 /// <summary>
-/// The bag the owner's scenarios were played through with, and the table the
-/// ticket made out of it. Two baggies, one jar, one brick: 27 units.
+/// One bag, and the table made out of it. Two baggies, one jar, one brick: 27
+/// units.
 /// </summary>
 public class PackagePlanTests
 {
@@ -24,8 +24,8 @@ public class PackagePlanTests
     };
 
     /// <summary>
-    /// The whole of ticket 14, as a table. Every order from 1 to 25 against that
-    /// bag, and the least total that covers it. Worked by hand from the packages
+    /// The rule as a table. Every order from 1 to 25 against that bag, and the
+    /// least total that covers it. Worked by hand from the packages
     /// available: nothing between 7 (jar and both baggies) and 20 (the brick)
     /// exists, which is what makes order 8 the case that mattered.
     /// </summary>
@@ -54,10 +54,10 @@ public class PackagePlanTests
     }
 
     /// <summary>
-    /// The case that made the ticket. Smallest-package-first put both baggies
-    /// and the jar in, still needed the brick, and emptied a 27-unit bag into a
-    /// contract for 8 — about $1,000 of product at a listed $52, for $190 of
-    /// bonus. The brick alone is the answer.
+    /// Smallest package first would put both baggies and the jar in, still need
+    /// the brick, and empty a 27-unit bag into a contract for 8 — about $1,000
+    /// of product at a listed $52, for $190 of bonus. The brick alone is the
+    /// answer.
     /// </summary>
     [Fact]
     public void An_order_of_eight_hands_over_the_brick_alone()
@@ -89,7 +89,7 @@ public class PackagePlanTests
     }
 
     /// <summary>
-    /// The owner's example, and the reason a limit must never block: an order of
+    /// The reason a limit must never block: an order of
     /// six against two jars of five. One jar is short, two are four over, and
     /// nothing between them exists. Ten goes over, and the row says why.
     /// </summary>
@@ -104,7 +104,7 @@ public class PackagePlanTests
     }
 
     /// <summary>
-    /// The other owner case: <i>"der will 20, ich habe aber nur 18"</i>. Nothing
+    /// An order of 20 against 18 carried. Nothing
     /// is handed over, and it is the shortfall that is reported rather than a
     /// packaging problem.
     /// </summary>
@@ -126,11 +126,9 @@ public class PackagePlanTests
     /// stock.
     /// </summary>
     /// <remarks>
-    /// This used to put twenty-five baggies in one lot and expect a refusal,
-    /// because the bound was on packages. A lot is one inventory slot and a
-    /// position takes the whole stack, so twenty-five baggies in one slot are
-    /// one position and go across fine. Five slots holding one baggie each are
-    /// what five positions look like.
+    /// A lot is one inventory slot and a position takes the whole stack, so
+    /// twenty-five baggies in one slot are one position and go across fine.
+    /// Five slots holding one baggie each are what five positions look like.
     /// </remarks>
     [Fact]
     public void Enough_product_in_too_many_slots_is_a_different_answer_from_too_little()
@@ -152,8 +150,8 @@ public class PackagePlanTests
     }
 
     /// <summary>
-    /// And the case the owner actually met: five units asked for, thirteen
-    /// baggies in one slot. One position, and it goes.
+    /// And the other side of it: five units asked for, thirteen baggies in one
+    /// slot. One position, and it goes.
     /// </summary>
     [Fact]
     public void A_whole_stack_out_of_one_slot_is_one_position()
@@ -170,10 +168,8 @@ public class PackagePlanTests
     /// nineteen baggies stay in the pocket.
     /// </summary>
     /// <remarks>
-    /// The owner asked it as a question — <i>"wenn ich ein Glas habe und 20
-    /// Tüten, und der andere möchte sechs haben, nimmst du dann wirklich das
-    /// Glas und nicht alle Tüten?"</i> — and it is the whole of what the plan is
-    /// for. Six baggies also cover the order exactly, out of one inventory slot
+    /// It is the whole of what the plan is for. Six baggies also cover the
+    /// order exactly, out of one inventory slot
     /// and so one position. What decides it is the second rule: least overshoot
     /// first, then fewest packages. Both fills come to six units, and two
     /// packages beat six.
@@ -229,12 +225,12 @@ public class PackagePlanTests
     }
 
     /// <summary>
-    /// Whatever the bag and whatever the order, the answer beats the old rule or
-    /// matches it. Smallest-package-first is walked here as it was written, and
-    /// its total is never the smaller of the two.
+    /// Whatever the bag and whatever the order, the answer beats smallest
+    /// package first or matches it. That rule is walked here, and its total is
+    /// never the smaller of the two.
     /// </summary>
     /// <remarks>
-    /// Compared only where the old rule stayed inside four packages too. It did
+    /// Compared only where that rule stays inside four packages too. It does
     /// not always: three baggies, a jar and two bricks against an order of 28
     /// makes 28 out of five packages, where four packages cannot do better than
     /// 40. That is the four-package cap costing units, not this rule — see the

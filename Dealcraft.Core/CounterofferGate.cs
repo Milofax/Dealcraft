@@ -74,13 +74,12 @@ public static class CounterofferGate
             return CounterofferDecision.Skip($"{Who(offer)}'s offer has already been countered once");
         }
 
-        // There is no exclusion list any more, and it is not a regression: the
-        // game has a per-customer opt-out of its own. Assigning the customer to
+        // There is no exclusion list, because the game has a per-customer
+        // opt-out of its own. Assigning the customer to
         // a dealer makes the game's own pass route the offer to the dealer
         // instead of notifying the player, so no offer from that customer ever
-        // reaches this gate. Ticket 37 read that out; app.md records the caveat,
-        // which is that the game's control reads as "give this customer away"
-        // rather than "leave them alone".
+        // reaches this gate. The game's control reads as "give this customer
+        // away" rather than "leave them alone", though.
         if (string.IsNullOrWhiteSpace(offer.ContractKey))
         {
             return CounterofferDecision.Skip(
@@ -121,17 +120,14 @@ public static class CounterofferGate
     /// <c>Customer.SendCounteroffer</c> calls <c>MSGConversation.ClearResponses</c>,
     /// so the buttons that would have accepted the standing offer are gone —
     /// there is exactly one counteroffer and no way back. And the answer carries
-    /// a uniform random term, so no price guarantees a yes. Both readings are in
-    /// the project notes.
+    /// a uniform random term, so no price guarantees a yes.
     /// </para>
     /// <para>
-    /// So the comparison is not "is the counter bigger". It is
-    /// <c>chance × counter</c> against what is certain. The rule this replaced
-    /// asked whether the gain cleared a fraction of the offered price and threw
-    /// the chance away — and at the shipped defaults it lost money: a standing
-    /// offer of $100 countered at $110 with 0.9 confidence is an expected $99,
-    /// against $100 that was already held. That is not a display defect; the
-    /// gate was built out of the wrong quantity.
+    /// So the comparison is not "is the counter bigger". It is <c>chance ×
+    /// counter</c> against what is certain. Asking only whether the gain clears
+    /// a fraction of the offered price would throw the chance away and lose
+    /// money: a standing offer of $100 countered at $110 with 0.9 confidence is
+    /// an expected $99, against $100 already held.
     /// </para>
     /// <para>
     /// <b>One assumption, named.</b> This treats a refused counter as worth

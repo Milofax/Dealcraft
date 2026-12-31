@@ -22,17 +22,13 @@ internal sealed class CounterofferConfiguration
     /// <summary>
     /// The host's <c>AutoCounterOffer</c> switch. Off on a fresh install, and
     /// then nothing negotiates: the player answers their customers by hand,
-    /// which is what <c>Manual (game's default)</c> says on the page. It used to
-    /// say the Apply button on the advisor overlay was the whole feature; the
-    /// overlay was deleted with ticket 27.
+    /// which is what <c>Manual (game's default)</c> says on the page.
     /// </summary>
     public bool Enabled { get; }
 
     /// <summary>
-    /// The host's wider configuration, which after the rebuild is the chance
-    /// floor and nothing else. The goal, the price bounds, the counter-gain
-    /// threshold and the exclusion list were all deleted with the page that
-    /// showed them, and this sentence named all four for a while after.
+    /// The host's wider configuration, which is the chance floor and nothing
+    /// else.
     /// </summary>
     public AdvisorSettings Settings { get; }
 }

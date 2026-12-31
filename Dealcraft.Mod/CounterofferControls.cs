@@ -13,11 +13,9 @@ namespace Dealcraft;
 /// </summary>
 /// <remarks>
 /// <para>
-/// One place. There were two callers once — the advisor overlay's Apply button
-/// drove the controls directly — and the overlay was deleted with ticket 27.
-/// The host-side automation is what is left, and it never opens a screen at all,
-/// but still has to know what the screen would have allowed: an offer the player
-/// could not have dialled in by hand is not an offer this mod sends.
+/// One place. The host-side automation never opens a screen at all, but still
+/// has to know what the screen would have allowed: an offer the player could
+/// not have dialled in by hand is not an offer this mod sends.
 /// </para>
 /// <para>
 /// The limits come off the live screen object whether or not it is open — they
@@ -39,9 +37,7 @@ internal static class CounterofferControls
     /// </summary>
     /// <remarks>
     /// The price range is the selector's own where it has one, and the screen's
-    /// configured constants where it has not — the same precedence
-    /// <see cref="CounterofferScreen"/> uses for an open screen, so the two
-    /// readings cannot disagree about the same screen.
+    /// configured constants where it has not.
     /// </remarks>
     public static bool TryReadLimits(out CounterofferLimits limits, out string problem)
     {
@@ -108,10 +104,9 @@ internal static class CounterofferControls
     /// <c>CounterofferInterface.ChangeQuantity(float)</c> is the
     /// plus/minus button handler: it <em>adds</em> its argument to the quantity
     /// and then clamps. Handing it the wanted quantity outright would double
-    /// the deal on the first press and double it again on the second, which is
-    /// exactly the compounding the ticket forbids. Handing it the difference
-    /// leaves the screen holding the plan, and a second press asks it for a
-    /// step of zero.
+    /// the deal on the first press and double it again on the second. Handing
+    /// it the difference leaves the screen holding the plan, and a second press
+    /// asks it for a step of zero.
     /// </para>
     /// <para>
     /// Its sibling <c>ChangeQuantity(string)</c> is the input field's own

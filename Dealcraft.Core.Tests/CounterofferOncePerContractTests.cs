@@ -5,7 +5,8 @@ using Xunit;
 namespace Dealcraft.Core.Tests;
 
 /// <summary>
-/// The rule ticket 06 is about, stated as a session rather than as a call: one
+/// One counter-offer per contract, stated as a session rather than as a call:
+/// one
 /// contract, several machines and several passes, and exactly one counter-offer
 /// comes out of it.
 /// </summary>

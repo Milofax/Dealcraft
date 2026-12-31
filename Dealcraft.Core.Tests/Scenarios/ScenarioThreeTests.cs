@@ -161,7 +161,8 @@ public class ScenarioThreeTests
     }
 
     /// <summary>
-    /// And it survives into the record, which is where stage 2 looks for it.
+    /// And it survives into the record, which is where a played scenario is
+    /// checked.
     /// </summary>
     [Fact]
     public void The_record_carries_that_reason_with_the_chance_that_argued_it()

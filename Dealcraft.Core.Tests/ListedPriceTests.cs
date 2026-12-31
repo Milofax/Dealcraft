@@ -198,18 +198,17 @@ public class ListedPriceTests
         Assert.True(PriceMaintenanceCatalog.Describe(maintaining: true).Single().HostOnly);
     }
 
-    // ---- ticket 51: what a failed reading is able to say -------------------
+    // ---- what a failed reading is able to say -------------------
 
     /// <summary>
     /// A reading the game broke off still names its product.
     /// </summary>
     /// <remarks>
-    /// It did not, and that is why four of the owner's sessions each recorded a
-    /// single line reading "<c>: the game broke off the reading …</c>" with
-    /// nothing before the colon, for a failure that happened on every product of
-    /// every pass. <c>DebugRecorder</c> keys a listed-price row on the product
-    /// id (<c>DebugRow.Subject</c>), so four anonymous products were one subject
-    /// and three of the four rows were dropped as "not news".
+    /// Without it the line reads "<c>: the game broke off the reading …</c>"
+    /// with nothing before the colon, for every product of every pass.
+    /// <c>DebugRecorder</c> keys a listed-price row on the product id
+    /// (<c>DebugRow.Subject</c>), so four anonymous products would be one
+    /// subject and three of the four rows would be dropped as "not news".
     /// </remarks>
     [Fact]
     public void A_reading_the_game_broke_off_still_names_its_product()
@@ -244,7 +243,7 @@ public class ListedPriceTests
     /// <summary>
     /// A whole roster refused for the same reason is one fact repeated forty
     /// times. Three of them go in the sentence and the rest are counted, so the
-    /// log line and the <c>decisions.jsonl</c> row stay ones a person finishes.
+    /// log line and the record's row stay ones a person finishes.
     /// </summary>
     [Fact]
     public void A_roster_refused_for_the_same_reason_is_counted_rather_than_listed()

@@ -12,20 +12,17 @@ namespace Dealcraft.Core.Tests;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The owner was shown the interface whole for the first time and deleted most
-/// of it in one sitting: <i>"Reiter 1 und 2 brauche ich erst einmal gar nicht.
-/// Aber 1 und 2 werde ich mir niemals angucken."</i> The game has a customer
-/// list and a product list of its own, and a mod that lists them again is a
-/// second place to read the same thing.
+/// The game has a customer list and a product list of its own, and a mod that
+/// lists them again is a second place to read the same thing.
 /// </para>
 /// <para>
 /// A deletion stays deleted only if something fails when it comes back, which is
 /// <see cref="OnePlaceDrawsTests"/>'s pattern and the reason this is a test
-/// rather than a note. The renderers are named by file and by type, because a
-/// worker who thinks the page looks unfinished would restore a file and a worker
-/// reading a stack trace would restore a class — and the two are not the same
-/// name here: the master list's bar recipe lived in <c>DetailStrip</c>, inside a
-/// file called <c>Gauges.cs</c>.
+/// rather than a note. The renderers are named by file and by type, because
+/// somebody who thinks the page looks unfinished would restore a file and
+/// somebody reading a stack trace would restore a class — and the two are not
+/// always the same name: <c>DetailStrip</c> belongs to a file called
+/// <c>Gauges.cs</c>.
 /// </para>
 /// <para>
 /// Checked against the adapter's source because every one of them reached into
@@ -94,10 +91,8 @@ public class TheTwoTabsAreGoneTests
     /// line would be the deletion half-made.
     /// </summary>
     /// <remarks>
-    /// Doc comments are passed over, because the comment that explains a
-    /// deletion necessarily says what was deleted — <c>DonorControls.Bar</c>
-    /// records where the scrollbar-clone recipe went and why, which is the point
-    /// of writing it down.
+    /// Comments are passed over: a comment that names a deleted class does not
+    /// bring it back.
     /// </remarks>
     [Fact]
     public void Nothing_in_the_adapter_still_names_them()
@@ -161,18 +156,16 @@ public class TheTwoTabsAreGoneTests
     }
 
     /// <summary>
-    /// And the README does not still sell them. It is the release-facing
-    /// document — the one a friend installing the mod reads first and last — and
-    /// it promised the customer and product numbers in the app, and a best price
-    /// "shown", for the whole of the night that deleted both.
+    /// And the README does not sell them. It is the document a player
+    /// installing the mod reads first, so it must not promise customer and
+    /// product numbers in the app or a best price "shown".
     /// </summary>
     /// <remarks>
     /// <para>
     /// Held by phrases rather than by a whole paragraph, because the point is
-    /// that a sentence describing a screen that is gone must fail something. The
-    /// phrases are the ones that were there; a rewrite that reintroduces the
-    /// claim in other words is beyond what a test can catch, and the first
-    /// section of the README now says plainly what the app does not show.
+    /// that a sentence describing a screen that is not there must fail
+    /// something. A claim in other words is beyond what a test can catch, and
+    /// the first section of the README says plainly what the app does not show.
     /// </para>
     /// </remarks>
     [Fact]

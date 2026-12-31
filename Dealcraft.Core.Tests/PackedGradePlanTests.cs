@@ -133,8 +133,8 @@ public class PackedGradePlanTests
     }
 
     /// <summary>
-    /// And where the product is simply not there, the reason is the one it
-    /// always was — the owner's <i>"der will 20, ich habe aber nur 18"</i>.
+    /// And where the product is simply not there, the reason is the shortage:
+    /// an order of 20 against 18 carried.
     /// </summary>
     [Fact]
     public void Not_enough_product_is_still_said_as_itself()
@@ -151,9 +151,7 @@ public class PackedGradePlanTests
         Assert.Equal(18, fill.Carrying);
         Assert.Contains("no single grade covers", plan.Reason);
 
-        // What was short, and by how much. This used to be asserted through the
-        // contract row's sentence; the row is gone and the fill is the thing the
-        // test was about either way.
+        // What was short, and by how much, read off the fill.
         Assert.Equal(2, 20 - fill.Carrying);
     }
 
@@ -196,8 +194,8 @@ public class PackedGradePlanTests
 
         Assert.Contains(lines, line => line.Contains("Handing over 5 x Poor"));
 
-        // Three tiers on a payment of 950 is 427.50, uncapped, as the evening's
-        // ledger settled it.
+        // Three tiers on a payment of 950 is 427.50, uncapped, as measured
+        // handovers show.
         Assert.Contains(lines, line => line.Contains("Heavenly") && line.Contains("427.50"));
     }
 

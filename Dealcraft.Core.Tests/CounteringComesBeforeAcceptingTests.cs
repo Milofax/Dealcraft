@@ -11,14 +11,12 @@ namespace Dealcraft.Core.Tests;
 /// <para>
 /// This is a source guard rather than a behaviour test because the thing being
 /// pinned is a line in an Il2Cpp adapter that no test can run. What it pins is
-/// not a style preference. On 2026-09-19 the owner had counter-offers and deal
-/// scheduling both switched on, and every deal went through at exactly the
-/// price the customer had named. <c>decisions.jsonl</c> recorded no negotiation
-/// at all — not a refusal, not a skip, nothing — because scheduling ticked
-/// first, accepted the standing offer into an allowed window, and left the
+/// not a style preference. With both switches on and scheduling first, every
+/// deal goes through at exactly the price the customer named: scheduling
+/// accepts the standing offer into an allowed window and leaves the
 /// counteroffer pass looking at a customer with nothing on the table. That pass
-/// treats such a customer as not news and says nothing, so the feature that had
-/// never worked also never complained.
+/// treats such a customer as not news and says nothing, so the fault would not
+/// even show in the record.
 /// </para>
 /// <para>
 /// Countering first is also the order a person would use: ask for a better

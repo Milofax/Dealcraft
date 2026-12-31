@@ -5,17 +5,15 @@ using Xunit;
 namespace Dealcraft.Core.Tests;
 
 /// <summary>
-/// <c>Exactly the grade that was ordered</c>: the one behaviour <c>app.md</c>
-/// adds rather than deletes. The player picks it; a fresh install may use a
-/// higher grade.
+/// <c>Exactly the grade that was ordered</c>. The player picks it; a fresh
+/// install may use a higher grade.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The packing search used to start at the contract's grade and walk upward,
-/// taking the lowest grade that covered the order. So a jar of Heavenly went out
-/// on a contract that asked for Poor whenever that was the only thing that
-/// covered it — the owner's best product spent at a Poor price, and nobody chose
-/// it. A player who does not want that turns the higher grade off.
+/// A search that walks upward from the contract's grade takes the lowest grade
+/// that covers the order. So a jar of Heavenly goes out on a contract that asks
+/// for Poor whenever that is the only thing that covers it. A player who does
+/// not want that turns the higher grade off.
 /// </para>
 /// <para>
 /// It is about the grade and nothing else. Packages cannot be split, so a
@@ -217,19 +215,16 @@ public class ExactlyTheGradeOrderedTests
     }
 
     /// <summary>
-    /// A fresh install may use a higher grade, which is the filled circle
-    /// <c>app.md</c> draws in the HANDOVER block — on the host page and on the
-    /// guest page both. The preferences file is seeded from this object, so this
-    /// is the default in the file and in the app at once.
+    /// A fresh install may use a higher grade, on the host page and on the
+    /// guest page both. The preferences file is seeded from this object, so
+    /// this is the default in the file and in the app at once.
     /// </summary>
     /// <remarks>
-    /// This asserted the opposite, from a user story that the drawing had
-    /// already outgrown. The owner's session of 2026-09-18 is what decided it:
-    /// with the strict default, every contract he had asked for Standard or Poor
-    /// while his stock was Heavenly, so every handover was refused with <i>"it
-    /// stays in the bag"</i> and the feature did nothing whatsoever. The strict
-    /// rule is still there for whoever wants it; it is not what a player meets
-    /// first.
+    /// With the strict default, a player whose contracts ask for Standard or
+    /// Poor while the stock is Heavenly would have every handover refused with
+    /// <i>"it stays in the bag"</i>, and the feature would do nothing
+    /// whatsoever. The strict rule is there for whoever wants it; it is not
+    /// what a player meets first.
     /// </remarks>
     [Fact]
     public void A_fresh_install_may_use_a_higher_grade()

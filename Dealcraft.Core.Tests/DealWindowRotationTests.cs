@@ -60,11 +60,10 @@ public class DealWindowRotationTests
     }
 
     /// <summary>
-    /// The difference from the original that the ticket asks for: with several
-    /// windows allowed, every deal goes into the soonest one from now that the
-    /// game is offering. The owner threw out the spreading this class used to
-    /// do: the game does not say which region a deal is in, so travel cannot be
-    /// planned and scattering deals buys nothing.
+    /// With several windows allowed, every deal goes into the soonest one from
+    /// now that the game is offering. Deals are not spread: the game does not
+    /// say which region a deal is in, so travel cannot be planned and
+    /// scattering deals buys nothing.
     /// </summary>
     [Fact]
     public void With_several_allowed_every_deal_takes_the_soonest_of_them()
@@ -248,16 +247,12 @@ public class DealWindowRotationTests
         Assert.Contains("Late Night", decision.Reason);
     }
 
-    // ---------------------------------------------------------------- ticket 48
+    // ---------------------------------------------------------------- the walk's start
 
     /// <summary>
-    /// Ticket 48, the defect as the owner met it: <i>"Obwohl ich alle vier
-    /// Tageszeiten eingestellt habe, wird der nächste Deal dann doch erst
-    /// morgens gemacht."</i> His own
-    /// <c>UserData/Dealcraft/decisions.jsonl</c> has it three times —
-    /// <c>anna_chesterfield#32:1850</c>, an offer made at 18:50, scheduled into
-    /// Morning with the reason "Morning is the next window you allow". The walk
-    /// began at index 0, so Morning won whatever the clock said.
+    /// With all four windows allowed, an offer made at 18:50 must not go into
+    /// the next morning. A walk that begins at index 0 lets Morning win
+    /// whatever the clock says.
     /// </summary>
     [Fact]
     public void An_evening_offer_with_all_four_allowed_goes_into_Night_not_next_morning()
@@ -269,9 +264,7 @@ public class DealWindowRotationTests
         ScheduleDecision decision = rotation.Choose(allowed, AnyWindow, DealWindow.Night);
 
         // Night, the window the clock is in, because the game is still offering
-        // it. The name of this test is the owner's complaint of 2026-09-27 word
-        // for word: standing at 18:00 with six hours of Night ahead and all four
-        // ticked, everything went to tomorrow morning.
+        // it, with six hours of Night ahead.
         Assert.Equal(ScheduleOutcome.Schedule, decision.Outcome);
         Assert.Equal(DealWindow.Night, decision.Window);
         Assert.Equal(
@@ -280,9 +273,9 @@ public class DealWindowRotationTests
     }
 
     /// <summary>
-    /// Ticket 48's second acceptance criterion. Only Morning ticked and the
-    /// clock in the evening: Morning is still the answer, it is still correct,
-    /// and the reason has to say which Morning it means.
+    /// Only Morning ticked and the clock in the evening: Morning is still the
+    /// answer, it is still correct, and the reason has to say which Morning it
+    /// means.
     /// </summary>
     [Fact]
     public void An_evening_offer_with_only_Morning_allowed_says_the_Morning_is_tomorrows()
@@ -302,16 +295,14 @@ public class DealWindowRotationTests
     /// </summary>
     /// <remarks>
     /// <para>
-    /// This asserted the opposite for eight days, on a reading of
-    /// <c>DealWindowSelector.IsWindowValid</c> that took "on offer while the clock
-    /// is inside it" to mean tomorrow's occurrence. The running game disproved
-    /// it: a deal accepted into Night at 18:19 on day 43 got a contract for
+    /// "On offer while the clock is inside it" means today and not tomorrow's
+    /// occurrence: a deal accepted into Night at 18:19 gets a contract for
     /// 18:00 to 24:00 that same night.
     /// </para>
     /// <para>
-    /// Skipping had put every evening offer into Late Night, and the owner slept
-    /// through Late Night: ten contracts expired at once. So the mod clicks what
-    /// the player could click, and the game decides what is on offer.
+    /// Skipping the current window would put every evening offer into Late
+    /// Night, where it expires while the player sleeps. The mod clicks what the
+    /// player could click, and the game decides what is on offer.
     /// </para>
     /// </remarks>
     [Theory]
@@ -478,12 +469,9 @@ public class DealWindowRotationTests
     }
 
     /// <summary>
-    /// The three answered offers in the owner's own session, replayed from
-    /// their contract keys. <c>elizabeth_homley#32:1020</c> is an offer at
-    /// 10:20, which is Morning with 100 minutes of it left — under the game's
-    /// 120-minute cutoff, so Morning was not on offer and Afternoon was right
-    /// even before this fix. <c>peggy_myers#32:1730</c> and
-    /// <c>anna_chesterfield#32:1850</c> are the two that went wrong.
+    /// Three offers at real times of day. At 10:20 Morning has 100 minutes left
+    /// — under the game's 120-minute cutoff, so Morning is not on offer and
+    /// Afternoon is right. The other two are at 17:30 and at 18:50.
     /// <para>
     /// The third row expects Night for the 18:50 offer, because the current
     /// window is taken while the game still offers it. The current window of the
@@ -510,8 +498,8 @@ public class DealWindowRotationTests
 
     /// <summary>
     /// A clock the game could not be asked about is a real answer. The walk
-    /// falls back to the top of the day — what it did before ticket 48 — and
-    /// the reason stops claiming to know what "next" is, because it does not.
+    /// falls back to the top of the day, and the reason stops claiming to know
+    /// what "next" is, because it does not.
     /// </summary>
     [Fact]
     public void Without_a_clock_the_walk_starts_at_the_top_of_the_day_and_says_so()

@@ -6,21 +6,19 @@ namespace Dealcraft.Core;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Every MelonPreferences entry gets one of these and nothing else does. The
-/// spec's rule is that a setting lives in the file and in the app or it does not
+/// Every MelonPreferences entry gets one of these and nothing else does. A
+/// setting lives in the file and in the app or it does not
 /// exist, so this is not a summary of the interesting settings — it is the whole
 /// list, and the catalogues are the one place that says what the list is. A
 /// switch is not a separate kind of thing here: it is a setting whose
 /// <see cref="Value"/> reads On or Off.
 /// </para>
 /// <para>
-/// There used to be two paragraphs on every row — what it does, and what it will
-/// never do — printed beside the control in the app. The owner's verdict on that
-/// was that it "may as well be Klingon", and he was right: the paragraphs were
-/// there because the control did not explain itself. The control now does, so
-/// what is left is <see cref="Summary"/>, one short line, held to its length by
-/// a test. Where a control needs a paragraph the control is wrong, and the
-/// answer is to fix the control rather than to write a better paragraph.
+/// There is no paragraph on a row about what the setting does and what it will
+/// never do. The control explains itself, and what is left is
+/// <see cref="Summary"/>, one short line, held to its length by a test. Where a
+/// control needs a paragraph the control is wrong, and the answer is to fix the
+/// control rather than to write a better paragraph.
 /// </para>
 /// </remarks>
 public sealed class AutomationSetting
@@ -70,10 +68,6 @@ public sealed class AutomationSetting
     /// answer are the two that are not: a handover is one player's goods leaving
     /// one player's pockets, so a guest's own machine does it and a guest's own
     /// copy of those settings decides how.
-    ///
-    /// It used to say the opposite, naming the settings that shaped what the
-    /// advisor overlay showed. The overlay was deleted with ticket 27 and every
-    /// setting it read went with it.
     /// </summary>
     public bool HostOnly { get; }
 

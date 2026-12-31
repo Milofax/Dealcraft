@@ -16,8 +16,8 @@ namespace Dealcraft;
 /// grade answers, and the acceptance threshold. A
 /// setting that belongs to a single feature is declared by that feature, in its
 /// own file, into this same category: see <see cref="Feature.Declare"/>. So
-/// there is still one category and one owner, and adding a feature's setting no
-/// longer means editing this class.
+/// there is one category and one owner, and adding a feature's setting does not
+/// mean editing this class.
 /// </para>
 /// <para>
 /// <see cref="Describe"/> is the other half of that: the app's Automation
@@ -137,11 +137,8 @@ internal sealed class ModSettings
         category.SaveToFile(false);
 
         // Keys an older install left behind are not read, not rewritten and not
-        // warned about. That is now most of what an old file holds — the two
-        // tabs' settings, the backlog's two, the save guard, the price ceiling,
-        // the counter-gain floor, the probe budget, the exclusion list and the
-        // overlay key — and a file carrying every one of them loads exactly as
-        // a fresh one does.
+        // warned about: a file carrying every one of them loads exactly as a
+        // fresh one does.
     }
 
     /// <summary>
@@ -149,10 +146,9 @@ internal sealed class ModSettings
     /// then each feature's own, in registration order.
     /// </summary>
     /// <remarks>
-    /// This is where the spec's rule is kept whole — "there is no second store,
-    /// no in-memory-only setting and no setting that exists in one place but not
-    /// the other" — now that a feature may declare an entry without touching
-    /// this class. Whatever <see cref="Load"/> created, this describes, because
+    /// This is where one rule is kept whole: there is no second store, no
+    /// in-memory-only setting and no setting that exists in one place but not
+    /// the other. Whatever <see cref="Load"/> created, this describes, because
     /// both walk the same list of features.
     /// </remarks>
     public IReadOnlyList<AutomationSetting> Describe(IReadOnlyList<Feature> features)
@@ -185,10 +181,8 @@ internal sealed class ModSettings
     /// <remarks>
     /// <para>
     /// Flushed immediately, and that is the point rather than an optimisation
-    /// left undone: the spec says a change "writes straight back and flushes to
-    /// <c>UserData/MelonPreferences.cfg</c> immediately, so a crash cannot lose
-    /// it". A game that dies an hour later must still come back up with the
-    /// switch the player set.
+    /// left undone: a game that dies an hour later must still come back up with
+    /// the switch the player set.
     /// </para>
     /// <para>
     /// The other direction needs nothing from us. MelonLoader puts a

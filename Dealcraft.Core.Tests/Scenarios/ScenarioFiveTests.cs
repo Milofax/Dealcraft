@@ -43,7 +43,8 @@ public class ScenarioFiveTests
 
     /// <summary>
     /// Steps 2 and 3: not into the night, but into tomorrow morning, which is the
-    /// next window he allows. The log names the window and the record the reason.
+    /// next window the player allows. The log names the window and the record
+    /// the reason.
     /// </summary>
     [Fact]
     public void It_goes_into_tomorrow_morning_and_not_into_the_night()

@@ -47,7 +47,7 @@ internal readonly struct DeliveryPlan
 /// <remarks>
 /// Read after <c>HandoverGoods.Take</c> rather than off the plan, because the
 /// two differ whenever packaging forces an overshoot — packages cannot be split
-/// (<c>PackagePlan.cs:23-24</c>) — and the record is supposed to say what left
+/// — and the record is supposed to say what left
 /// the player's pockets.
 /// </remarks>
 internal readonly struct DeliveredGrade
@@ -95,8 +95,7 @@ internal readonly struct DeliveredGrade
 /// RPC directly would mean reimplementing the game's five-bonus payment
 /// arithmetic — and would skip <c>Contract.SubmitPayment</c>, which is where the
 /// money actually reaches the player, so every automated deal would be done for
-/// free. See the project notes for the reading this rests
-/// on.</para>
+/// free.</para>
 ///
 /// <para>No new network type, no prefab, no asset. An unmodified client sees an
 /// ordinary handover arrive through <c>ProcessHandoverClient</c>.</para>
@@ -110,12 +109,11 @@ internal sealed class AutomaticHandover
     /// </summary>
     /// <remarks>
     /// <b>And it is not what completes a handover under <i>when I talk to
-    /// them</i>.</b> The owner's own session says why: at 20:39:05Z the sweep had
-    /// him inside the range the game reported and the game still answered
-    /// <c>IsReadyForHandover(true)</c> false two seconds later; by the time it
-    /// was true he had pressed <c>E</c>, and the next sweep was up to two seconds
-    /// away. No smaller interval closes that gap — the dialogue opening does.
-    /// See <see cref="WhenTheyAreTalkedTo"/>.
+    /// them</i>.</b> The game may start answering
+    /// <c>IsReadyForHandover(true)</c> with true just after a sweep, and the
+    /// player presses <c>E</c> before the next one. No smaller interval closes
+    /// that gap — the dialogue opening does. See
+    /// <see cref="WhenTheyAreTalkedTo"/>.
     /// </remarks>
     private const float ScanSeconds = 2f;
 
@@ -136,8 +134,8 @@ internal sealed class AutomaticHandover
     /// <summary>
     /// The same, for everything that belongs to the scan rather than to a
     /// contract: the standing conditions the lifecycle gate reports — no save
-    /// loaded, a save being written, this machine not being the host — and what
-    /// goes wrong with the scan itself. Kept apart from <see cref="_said"/>
+    /// loaded, a save being written — and what goes wrong with the scan itself.
+    /// Kept apart from <see cref="_said"/>
     /// because that one is forgotten along with the contracts, and these must
     /// not be: a scan that fails fails whether or not any contract is live, and
     /// a line repeated every two seconds for a whole session is how the lines
@@ -174,14 +172,6 @@ internal sealed class AutomaticHandover
     /// Look at every customer once a scan interval. Never throws into the
     /// game's update loop.
     /// </summary>
-    /// <remarks>
-    /// There used to be a <c>Verdict()</c> beside this, which asked the gate
-    /// without acting on it so that the Automation tab's block header could
-    /// print the answer shortened. There is no block header: <c>app.md</c>
-    /// deletes every status word — <i>"Ich gehe davon aus, wenn ich es gesetzt
-    /// habe, dann läuft es."</i> — and nothing called it. What the gate says now
-    /// goes to the debug record and nowhere else.
-    /// </remarks>
     public void Tick()
     {
         try
@@ -194,11 +184,11 @@ internal sealed class AutomaticHandover
 
             _nextScan = now + ScanSeconds;
 
-            // May this machine act at all right now? The switch, the save, the
-            // load and the server, in one place. The handover gate states the
-            // switch and the server again for every customer; this is so that a
-            // client, or a host with the switch off, does no work at all — and
-            // so that nothing is handed over while the game is writing a save.
+            // May this machine act at all right now? The switch, the save and
+            // the load, in one place. The handover gate states the switch again
+            // for every customer; this is so that a player with the switch off
+            // does no work at all — and so that nothing is handed over while
+            // the game is writing a save.
             LifecycleVerdict verdict = LifecycleWatch.Ask(
                 _lifecycle, LifecyclePass.Handover, _enabled());
 
@@ -217,8 +207,8 @@ internal sealed class AutomaticHandover
         catch (Exception error)
         {
             // Said once. A scan that fails for a standing reason fails again in
-            // two seconds and every two seconds after that, and the host needs
-            // to read it once, not for the rest of the evening.
+            // two seconds and every two seconds after that, and the player
+            // needs to read it once.
             AboutTheScan(
                 "scan",
                 $"Dealcraft could not scan for handovers: {error.Message}",
@@ -232,23 +222,20 @@ internal sealed class AutomaticHandover
     /// </summary>
     /// <remarks>
     /// <para>
-    /// <b>This is the whole of ticket 52.</b> The owner watched two handovers
-    /// complete by themselves and the third fail because he beat the sweep by six
-    /// seconds: he pressed <c>E</c>, nothing happened, and he finished the deal
-    /// by hand — which is what takes Dealcraft off that contract for good
+    /// <b>The sweep alone is not enough here.</b> A player who presses <c>E</c>
+    /// between two sweeps sees nothing happen and finishes the deal by hand —
+    /// which is what takes Dealcraft off that contract for good
     /// (<see cref="NoteAnyOpenScreen"/> and
-    /// <see cref="ContractClaimRegistry.NoteHumanInteraction"/>). Polling is what
-    /// made the other two luck.
+    /// <see cref="ContractClaimRegistry.NoteHumanInteraction"/>).
     /// </para>
     /// <para>
     /// <b>Called from a Harmony prefix</b> on
     /// <c>DialogueController.Interacted()</c> — see
     /// <see cref="HandoverDialoguePatches"/> — so it runs before the game has
-    /// built the choice list the player will be shown. When it hands over,
-    /// <c>Customer.ProcessHandover</c> lowers <c>IsAwaitingDelivery</c> on the
-    /// way through, so <c>GetActiveChoices()</c> straight after does not offer
-    /// <i>Complete Deal</i> at all and there is nothing left for the player to
-    /// click.
+    /// built the choice list the player will be shown. <see cref="Attempt"/>
+    /// lowers the game's flag for goods still to come right after the handover,
+    /// so <c>GetActiveChoices()</c> straight after does not offer <i>Complete
+    /// Deal</i> and the greeting does not ask for the goods.
     /// </para>
     /// <para>
     /// <b>It asks the lifecycle guard exactly as the sweep does.</b> A handover
@@ -300,6 +287,10 @@ internal sealed class AutomaticHandover
         }
     }
 
+    /// <summary>
+    /// One sweep: let go of contracts that are gone, then ask about every unlocked
+    /// customer once. While a handover screen is open it only notes whose it is.
+    /// </summary>
     private void Scan()
     {
         Reconcile();
@@ -319,8 +310,8 @@ internal sealed class AutomaticHandover
 
         // Read once for the whole pass, and passed to the gate rather than
         // assumed: the gate is where the rule lives, so it gets the real values
-        // even though Tick has already looked at them. The server is no longer
-        // among them — a handover belongs to whoever is carrying the goods.
+        // even though Tick has already looked at them. The server is not among
+        // them — a handover belongs to whoever is carrying the goods.
         AdvisorSettings settings = _settings();
         bool enabled = _enabled();
 
@@ -427,6 +418,10 @@ internal sealed class AutomaticHandover
         _said.Forget(live);
     }
 
+    /// <summary>
+    /// Put one customer's contract before the gate, and hand over, say why not or
+    /// only record the answer.
+    /// </summary>
     /// <param name="theyOpenedTheDialogue">
     /// Whether this call was caused by the player opening the dialogue with this
     /// customer. The sweep passes false; <see cref="WhenTheyAreTalkedTo"/> passes
@@ -496,6 +491,11 @@ internal sealed class AutomaticHandover
         }
     }
 
+    /// <summary>
+    /// Hand one contract over: plan the goods, claim the contract, take the goods
+    /// out of the bag and make the game's own call. Whatever fails after the
+    /// goods have left the bag puts them back.
+    /// </summary>
     /// <param name="place">
     /// Which of the two answers let this through. Recorded with the handover so
     /// that a session can be read back without knowing what the preferences file
@@ -596,9 +596,9 @@ internal sealed class AutomaticHandover
                 if (cut is not null)
                 {
                     // The order met exactly, with one package opened for it. Said
-                    // with every figure in it, because how many places in the bag a
-                    // cut costs is the thing the owner is counting and no reckoning
-                    // about it should have to guess at the numbers.
+                    // with every figure in it, because how many places in the
+                    // bag a cut costs is what the player counts, and nobody
+                    // should have to guess at the numbers.
                     _log($"[{Named(name)}] {unitsTaken} units of "
                         + $"{plan.Request.ProductId} exactly, cut: {cut}.");
                 }
@@ -631,6 +631,11 @@ internal sealed class AutomaticHandover
                 handoverByPlayer: true,
                 giveBonuses: true);
 
+            // The game lowers this flag only when the contract ends, which is
+            // later. Until then it would still offer Complete Deal and greet the
+            // player by asking for goods they have just handed over.
+            customer.SetIsAwaitingDelivery(false);
+
             _log($"Dealcraft completed the handover to {Named(name)}.");
 
             // One row per line of the contract, because a contract with two
@@ -652,7 +657,7 @@ internal sealed class AutomaticHandover
         }
         catch (Exception error)
         {
-            // The goods left the host's inventory before the call. Whatever
+            // The goods left the player's inventory before the call. Whatever
             // went wrong, they go back rather than vanish.
             string gone = HandoverGoods.Return(items);
             string putBack = gone is null
@@ -812,14 +817,12 @@ internal sealed class AutomaticHandover
             }
 
             // A plan that cuts is only a plan if the bag can carry the cut out.
-            // Asked here and not at the taking, and that is the owner's point:
-            // "Das muss doch genauso funktionieren, wie wenn mein Inventory leer
-            // wäre." It does now. Nothing below this line has claimed the
-            // contract yet, so a cut with no room for the remainder leaves the
-            // deal standing exactly as an empty inventory does - he sees it is not
-            // going out, empties a slot, and the next sweep completes it. A
-            // contract is not served the instant it appears; there are hours in
-            // the window.
+            // Asked here and not at the taking, so that a cut with no room for
+            // the remainder behaves like an empty inventory: nothing below this
+            // line has claimed the contract yet, so the deal is left standing.
+            // The player sees it is not going out, empties a slot, and the next
+            // sweep completes it. A contract is not served the instant it
+            // appears; there are hours in the window.
             // Only a cut that could still happen is waited for. One that never
             // can - no packaging takes the portion in a single stack - is not a
             // reason to hold the deal until it expires; the whole packages go,
@@ -859,7 +862,7 @@ internal sealed class AutomaticHandover
     /// <summary>
     /// <c>Customer.ProcessHandover</c> reaches for the handover screen and the
     /// completion popup on the way through, and throws if either is missing.
-    /// Better to find that out before the goods have left the host's hands.
+    /// Better to find that out before the goods have left the player's hands.
     /// </summary>
     private static bool Screens(out string missing)
     {

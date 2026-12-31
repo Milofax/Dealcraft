@@ -10,9 +10,9 @@ public class ScheduledDealReportTests
         softStartTime: 1800, hardStartTime: 1810, endTime: 2400);
 
     /// <summary>
-    /// User story 7: the host wants the real clock time a scheduled deal starts
-    /// and ends, so they can plan a route rather than guess a window. The window
-    /// name alone is not that.
+    /// The host wants the real clock time a scheduled deal starts and ends, so
+    /// they can plan a route rather than guess a window. The window name alone
+    /// is not that.
     /// </summary>
     [Fact]
     public void The_report_gives_the_clock_times_and_not_just_the_window_name()

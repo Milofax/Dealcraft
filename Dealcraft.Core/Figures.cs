@@ -7,9 +7,6 @@ namespace Dealcraft.Core;
 /// How a figure is spelled. One place, so every percentage the mod writes —
 /// on the settings page, in the log, in the debug record — reads the same, and
 /// so none of them depends on the machine's locale.
-///
-/// It used to name the customer panel, the product panel and the advisor
-/// overlay. All three are deleted.
 /// </summary>
 internal static class Figures
 {

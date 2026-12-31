@@ -11,10 +11,10 @@ using Il2CppScheduleOne.Product.Packaging;
 namespace Dealcraft;
 
 /// <summary>
-/// The goods themselves: what is in reach, and taking it out of the host's
+/// The goods themselves: what is in reach, and taking it out of the player's
 /// hands so it can be handed over.
 ///
-/// "In reach" is read narrowly and deliberately — the host player's own
+/// "In reach" is read narrowly and deliberately — the local player's own
 /// inventory slots, which is what a player standing in front of a customer can
 /// actually give them. Storage, vehicles and the rest are not swept.
 ///
@@ -24,8 +24,9 @@ namespace Dealcraft;
 internal static class HandoverGoods
 {
     /// <summary>
-    /// How many units of each grade of <paramref name="productId"/> the host is
-    /// carrying. Only packaged product counts: the game's own handover screen
+    /// How many units of each grade of <paramref name="productId"/> the player
+    /// is carrying. Only packaged product counts: the game's own handover
+    /// screen
     /// refuses loose product, so offering it would be offering something the
     /// game will not take.
     /// </summary>
@@ -134,14 +135,14 @@ internal static class HandoverGoods
 
     /// <summary>
     /// Take the least product of <paramref name="quality"/> that covers
-    /// <paramref name="units"/> out of the host's inventory, and hand it back as
-    /// the items to give the customer.
+    /// <paramref name="units"/> out of the player's inventory, and hand it back
+    /// as the items to give the customer.
     /// </summary>
     /// <remarks>
     /// <para>
-    /// Which packages that is, <see cref="PackagePlan"/> decides. This used to
-    /// walk the slots smallest-package-first and call it least overshoot; it is
-    /// not, and it cost real product — the arithmetic is on that type.
+    /// Which packages that is, <see cref="PackagePlan"/> decides. Walking the
+    /// slots smallest package first is not least overshoot and costs real
+    /// product; the arithmetic is on that type.
     /// </para>
     /// <para>
     /// Nothing is taken at all when the order cannot be covered. A short
@@ -150,7 +151,7 @@ internal static class HandoverGoods
     /// </para>
     /// <para>
     /// The caller owns the result. If the handover does not happen it must put
-    /// them back with <see cref="Return"/>, or the host has given away goods
+    /// them back with <see cref="Return"/>, or the player has given away goods
     /// for a deal that never occurred.
     /// </para>
     /// </remarks>
@@ -170,9 +171,9 @@ internal static class HandoverGoods
     /// What the cut came to, said in packagings and places, or null when no package
     /// was opened. Null covers both "it did not need to be" and "it could not be";
     /// <paramref name="whyNotCut"/> tells those apart.
-    /// <b>It names the figures rather than summarising them</b>, because how many
-    /// places in the bag a cut costs is the thing the owner is counting and the
-    /// slot limit is a number nobody here should be guessing at.
+    /// <b>It names the figures rather than summarising them</b>, because how
+    /// many places in the bag a cut costs is what the player counts, and the
+    /// slot limit is a number nobody should have to guess at.
     /// </param>
     /// <param name="whyNotCut">
     /// Why a cut worth making did not happen, or null when none was wanted. There
@@ -377,9 +378,10 @@ internal static class HandoverGoods
         // keep.
         //
         // ItemSlot.ChangeQuantity works out the new count from what the slot holds
-        // locally. The player's own slots apply it there and then, but a slot with
-        // an owner only asks the owner to set it, and this code does not lean on
-        // which kind it has. On one that has not caught up, a slot decremented and
+        // locally. The player's own slots apply it there and then, but a slot
+        // with an owner only asks that owner to set it, and this code does not
+        // lean on which kind it has. On one that has not caught up, a slot
+        // decremented and
         // then written again in the same breath would still read as holding the
         // package that just left: "one brick, plus seventeen" would become eighteen
         // bricks, three hundred and forty units that never existed.
@@ -393,9 +395,9 @@ internal static class HandoverGoods
         // And the slot the opened package came out of, when no other package stays
         // in it and the remainder goes back there. That slot is not decremented and
         // then refilled; it is given the remainder in a single write, which replaces
-        // all it held. SetStoredItem replacing a slot's contents is exactly the
-        // behaviour that destroyed nineteen jars once — and it is safe here and only
-        // here, because the plan offers this slot only when everything in it is
+        // all it held. SetStoredItem replaces a slot's contents, which would
+        // destroy whatever else lay there — it is safe here and only here,
+        // because the plan offers this slot only when everything in it is
         // leaving.
         int back = -1;
         for (int i = 0; i < plan.Rooms.Count; i++)
@@ -495,9 +497,8 @@ internal static class HandoverGoods
     /// </summary>
     /// <remarks>
     /// The slot limit is in there deliberately. Every reckoning about how many
-    /// places a cut costs turns on it, this code has never assumed it, and a
-    /// session that prints it settles it — which is cheaper than another evening
-    /// of anybody's arithmetic.
+    /// places a cut costs turns on it and this code does not assume it, so the
+    /// log prints it.
     /// </remarks>
     private static string Said(PlannedCut plan, List<CarriedProduct> candidates)
     {
@@ -555,17 +556,16 @@ internal static class HandoverGoods
     /// <b>This is asked before the contract is claimed, and that is the whole
     /// reason it exists.</b> A claim is never given back while the contract lives,
     /// so everything that can refuse a handover has to refuse it before the claim
-    /// or the contract is spent on one attempt. An empty inventory has always
-    /// worked that way — the plan says it cannot deliver, nothing is claimed, and
-    /// the next sweep tries again once the player has been home.
+    /// or the contract is spent on one attempt. An empty inventory works that
+    /// way — the plan says it cannot deliver, nothing is claimed, and the next
+    /// sweep tries again once the player has been home.
     /// </para>
     /// <para>
-    /// A cut with no room for the remainder is the same kind of problem and the
-    /// owner said so: <i>"Das muss doch genauso funktionieren, wie wenn mein
-    /// Inventory leer wäre."</i> He is right. The deal sits there, he sees it is
-    /// not going out, he empties a slot, and the next sweep completes it — with
-    /// hours of the window left, because a contract is not served the instant it
-    /// appears.
+    /// A cut with no room for the remainder is the same kind of problem and
+    /// works the same way. The deal is left standing, the player sees it is not
+    /// going out and empties a slot, and the next sweep completes it — with
+    /// hours of the window left, because a contract is not served the instant
+    /// it appears.
     /// </para>
     /// </remarks>
     /// <param name="worthWaiting">
@@ -678,9 +678,9 @@ internal static class HandoverGoods
             limit,
 
             // How much room there already is beside the player's own stacks of
-            // this very product, one figure per packaging. Without it the choice
-            // of packaging is made blind, and the owner counted what that costs
-            // before the code did: "Ich brauche pro Produkt immer drei Plätze."
+            // this very product, one figure per packaging. Without it the
+            // choice of packaging is made blind and spreads one product over
+            // three places.
             RoomBeside(chosen.Product, packagings, drawn));
 
         if (!split.Possible)
@@ -702,15 +702,12 @@ internal static class HandoverGoods
         // Where every stack of the remainder goes, settled before the package
         // moves.
         //
-        // The first version put it back into the source slot unconditionally and
-        // used SetStoredItem to do it. That replaces a slot's contents rather than
-        // adding to them, so a slot holding more of the same lost all of it:
-        // twenty jars against an order of three left one jar and ninety-five units
-        // stopped existing. The rollback written to undo a failed cut did the same
-        // thing, in exactly the case where it mattered. There is no rollback now,
-        // because nothing is replaced — a slot is only ever written when it is
-        // known to be empty, and the source slot is only ever reduced by the
-        // packages the fill says leave it.
+        // Never into a slot that still holds something: SetStoredItem replaces
+        // a slot's contents rather than adding to them, so a slot holding more
+        // of the same would lose all of it. A slot is only ever written when it
+        // is known to be empty, and the source slot is only ever reduced by the
+        // packages the fill says leave it. There is no rollback, because
+        // nothing is replaced.
         var rooms = new List<ItemSlot>(split.Leftover.Count);
 
         // Nothing stays in the opened package's slot, so that slot empties itself
@@ -741,17 +738,12 @@ internal static class HandoverGoods
     /// <remarks>
     /// <para>
     /// <b>Onto what is already there first, and an empty slot only if nothing
-    /// matches.</b> This asked for an empty slot and nothing else, and the owner's
-    /// session of 2026-09-26 showed what that costs: two cuts succeeded and ate
-    /// his two free slots, and the next three contracts — for 2, 2 and 6 units —
-    /// each took a whole brick, sixty units for ten. He carries six product slots
-    /// and two for a bat and a skateboard, so there is no spare one to keep free.
-    /// </para>
-    /// <para>
-    /// And the room was there all along. The first cut had put jars of that exact
-    /// product and grade in his bag; the second cut's jars would have stacked onto
-    /// them and needed nothing new. So the game's own
-    /// <c>ItemInstance.CanStackWith</c> is asked before any slot is taken, and a
+    /// matches.</b> Asking for an empty slot every time would use up the free
+    /// ones after a cut or two, and the contracts after that would each take a
+    /// whole brick. The room is usually there already: jars of the same product
+    /// and grade, left by an earlier cut, take more of their kind and need
+    /// nothing new. So the game's own <c>ItemInstance.CanStackWith</c> is asked
+    /// before any slot is taken, and a
     /// stack that fits beside its own kind costs no slot at all.
     /// </para>
     /// <para>
@@ -944,8 +936,8 @@ internal static class HandoverGoods
     /// <remarks>
     /// <para>
     /// <b>The figure that decides whether a cut costs a place in the bag.</b> A
-    /// remainder that fits beside its own kind costs none; one that does not costs
-    /// a slot, and the owner has nine of them with a bat and a skateboard in two.
+    /// remainder that fits beside its own kind costs none; one that does not
+    /// costs a slot, and the bag has nine of them.
     /// </para>
     /// <para>
     /// The game's own two questions, asked rather than reimplemented:
@@ -1374,8 +1366,9 @@ internal static class HandoverGoods
     }
 
     /// <summary>
-    /// Every packaged instance of this product the host is carrying. Empty when
-    /// there is no local player, which is the ordinary state at the main menu.
+    /// Every packaged instance of this product the player is carrying. Empty
+    /// when there is no local player, which is the ordinary state at the main
+    /// menu.
     /// </summary>
     /// <param name="productId">
     /// The product to look for, or null for every product in the inventory —

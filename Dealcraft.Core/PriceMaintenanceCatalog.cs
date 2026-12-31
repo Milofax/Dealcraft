@@ -8,11 +8,9 @@ namespace Dealcraft.Core;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The owner asked for this by name: <i>"ich möchte einstellen können in den
-/// Einstellungen, ob du das auch in Products explizit überall anpasst, die
-/// Preise […] Da soll kein Schalter im Products App selber sein."</i> So it is
-/// one decision on Dealcraft's own settings page covering every listed product,
-/// and Schedule I's Products app is not touched: the price lives in
+/// One decision on Dealcraft's own settings page covering every listed product.
+/// Schedule I's Products app is not touched and gets no switch of its own: the
+/// price lives in
 /// <c>ProductManager</c>, which both of the game's own controls reach through
 /// their RPCs, so nothing in the game's UI has to change for the number to.
 /// </para>
@@ -57,8 +55,6 @@ public static class PriceMaintenanceCatalog
     /// the only store.
     /// </summary>
     /// <remarks>
-    /// This was the only block drawn this way and is now one of three, and the
-    /// handover opens with three answers built the same way.
     /// <see cref="TwoAnswers"/> is the same shape, generalised, and this stays
     /// as the listed price's own name for it.
     /// </remarks>

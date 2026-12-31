@@ -52,8 +52,7 @@ internal sealed class LedgerFile
 
     /// <summary>
     /// The debug record, beside the ledger. Named for what is in it rather than
-    /// for what it is for: the owner never opens it, and whoever does is looking
-    /// for a decision.
+    /// for what it is for: whoever opens it is looking for a decision.
     /// </summary>
     public const string DecisionsFileName = "decisions.jsonl";
 

@@ -18,17 +18,15 @@ namespace Dealcraft;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The owner is sure the Generosity Bonus paid him far more than ten dollars a
-/// unit. The reading says <c>(delivered - requested) x 10</c>. Rather than
-/// argue, this records what the game shows and puts our prediction beside it,
-/// labelled as ours — so one evening of play settles it either way. That is why
-/// nothing here computes a payment: the arithmetic is the thing under test, so
-/// it must not be what produces the measurement.
+/// It answers what a bonus really pays, the Generosity Bonus above all: this
+/// records what the game shows and puts Dealcraft's prediction beside it,
+/// labelled as such. That is why nothing here computes a payment: the
+/// arithmetic is the thing under test, so it must not be what produces the
+/// measurement.
 /// </para>
 /// <para>
 /// Two observations make a row, and the row says which ones it got. See
-/// <see cref="HandoverLedgerPatches"/> for why those two seams and not the ones
-/// the spec first named.
+/// <see cref="HandoverLedgerPatches"/> for why those two seams.
 /// </para>
 /// <para>
 /// Nothing here may throw: every entry point is called from inside a Harmony
@@ -91,8 +89,7 @@ internal sealed class HandoverLedger
     /// A popup that is never claimed — because the handover's server RPC never
     /// reached this machine — is written out on its own rather than dropped when
     /// the next one arrives. What the player saw is the most valuable thing the
-    /// ledger has; losing it silently would waste the evening the ledger exists
-    /// to make count.
+    /// ledger has.
     /// </remarks>
     public void Shown(
         Customer customer,

@@ -9,15 +9,14 @@ namespace Dealcraft;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Two conditions, not one. <c>IsServer</c> is the ownership rule: six players
+/// Two conditions, not one. <c>IsServer</c> is the authority rule: six players
 /// may each have Dealcraft installed and each see the same replicated customer
 /// state, and without the gate six machines act on one contract. The client half
 /// matters too, because the vanilla calls the mod drives are written by the
 /// client and are dropped without one.
 /// </para>
 /// <para>
-/// One reading, here, because three passes used to carry a copy of it and a
-/// fourth carried a slightly different copy. A reading that throws answers
+/// One reading, here, because every pass asks it. A reading that throws answers
 /// <see cref="ServerAuthority.NotTheServer"/>: the safe end, where nothing acts.
 /// </para>
 /// </remarks>

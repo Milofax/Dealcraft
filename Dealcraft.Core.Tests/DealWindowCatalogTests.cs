@@ -125,12 +125,6 @@ public class DealWindowCatalogTests
     /// the windows: the block's head is <c>Manual</c> or <c>Automated</c>, like
     /// every other block's.
     /// </summary>
-    /// <remarks>
-    /// There used to be a <c>NothingAllowed</c> constant here, and a test that
-    /// asserted it contained a substring of itself. No production code ever read
-    /// it, and both are deleted. The gap it pretended to close was ticket 45,
-    /// which gave the block its two answers.
-    /// </remarks>
     [Fact]
     public void Nothing_in_the_catalogue_claims_to_say_what_all_four_off_means()
     {

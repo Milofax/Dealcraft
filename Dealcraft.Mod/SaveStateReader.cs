@@ -12,11 +12,10 @@ namespace Dealcraft;
 /// <remarks>
 /// <para>
 /// Both come from the game, not from a guess about the game.
-/// <c>LoadManager.IsGameLoaded</c> is what says the world exists at all — the
-/// spec's "the mod does nothing while no save is loaded" — and
-/// <c>SaveManager.IsSaving</c> is the one the original learned to respect the
-/// hard way: it gates its auto-responses on it and waits, because acting into
-/// the middle of a save is how a deal ends up half-written into the file.
+/// <c>LoadManager.IsGameLoaded</c> is what says the world exists at all, and
+/// the mod does nothing while no save is loaded. <c>SaveManager.IsSaving</c> is
+/// what the game's own auto-responses wait for, because acting into the middle
+/// of a save is how a deal ends up half-written into the file.
 /// </para>
 /// <para>
 /// Both managers are <c>PersistentSingleton&lt;T&gt;</c>, which inherits

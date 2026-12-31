@@ -1,7 +1,7 @@
 namespace Dealcraft.Core;
 
 /// <summary>
-/// The knobs a host can turn. Mirrors the MelonPreferences entries; the core
+/// The knobs a player can turn. Mirrors the MelonPreferences entries; the core
 /// never reads configuration itself.
 /// </summary>
 /// <remarks>
@@ -13,23 +13,21 @@ namespace Dealcraft.Core;
 /// than as a setting somebody could turn off or type over.
 /// </para>
 /// <para>
-/// One settings object, holding every entry the file holds — including the
-/// automation switches, which used to have a mirror type of their own. The spec
-/// requires that a setting exist in the file and in the app and in neither place
-/// twice; two settings types is how that promise gets quietly broken, because a
-/// knob added to one is not added to the other. <see cref="AutomationCatalog"/>
-/// describes this type, the adapter fills it from MelonPreferences, and there is
-/// no third copy.
+/// One settings object, holding every entry the file holds, the automation
+/// switches included. A setting exists in the file and in the app and in
+/// neither place twice; two settings types is how that promise gets quietly
+/// broken, because a knob added to one is not added to the other.
+/// <see cref="AutomationCatalog"/> describes this type, the adapter fills it
+/// from MelonPreferences, and there is no third copy.
 /// </para>
 /// <para>
-/// <b>It is short now, and that is the ticket rather than an accident.</b> The
-/// deal-scheduling switch is not here because the scheduling feature declares
-/// it itself, beside its four windows; the price ceiling, the counter-gain
-/// floor and the probe budget went because the page never drew them and a key
-/// the interface cannot account for is a defect; and the exclusion list went
-/// because the game has a per-customer opt-out of its own — assigning the
-/// customer to a dealer routes the offer away before any of the mod's gates
-/// see it.
+/// <b>It is short on purpose.</b> The deal-scheduling switch is not here
+/// because the scheduling feature declares it itself, beside its four windows.
+/// There is no price ceiling, counter-gain floor or probe budget, because the
+/// page draws none and a key the interface cannot account for is a defect. And
+/// there is no exclusion list, because the game has a per-customer opt-out of
+/// its own: assigning the customer to a dealer routes the offer away before any
+/// of the mod's gates see it.
 /// </para>
 /// </remarks>
 public sealed class AdvisorSettings
@@ -60,19 +58,16 @@ public sealed class AdvisorSettings
 
     /// <summary>
     /// Whether a handover may go out in a better grade than the contract asked
-    /// for. <b>On</b>, which is what <c>app.md</c> draws as the filled circle in
-    /// the HANDOVER block.
+    /// for. <b>On</b>, which is the filled circle in the HANDOVER block of a
+    /// fresh install.
     /// </summary>
     /// <remarks>
     /// <para>
-    /// It defaulted off, on the reasoning that a fresh install should never spend
-    /// the player's best product at a lower grade's price. The owner's session of
-    /// 2026-09-18 settled it against that: his stock was Heavenly and his
-    /// contracts asked for Standard and Poor, so every handover he had was
-    /// refused with <i>"it stays in the bag"</i> and the automation did nothing
-    /// at all. A default that makes the feature do nothing is the wrong default
-    /// however well argued; the player who wants the strict rule can pick it, and
-    /// the drawing has said so all along.
+    /// On although it can spend the player's best product at a lower grade's
+    /// price: a player whose stock is all Heavenly and whose contracts ask for
+    /// Standard and Poor would otherwise have every handover refused, and a
+    /// default that makes the feature do nothing is the wrong default. The
+    /// player who wants the strict rule can pick it.
     /// </para>
     /// <para>
     /// The one setting in this file that is about goods rather than about
@@ -92,9 +87,8 @@ public sealed class AdvisorSettings
     /// <b>The one thing in this mod the game does not let a player do.</b>
     /// Repackaging exists only at a packaging station, with its own slots and
     /// its own empty packaging; there is nothing in a pocket that turns a brick
-    /// into baggies. Everywhere else the rule has held that the mod does what a
-    /// player could do by hand, and this is the owner's deliberate exception to
-    /// it, asked for twice and with the cost put to him first.
+    /// into baggies. Everywhere else the mod does what a player could do by
+    /// hand, and this is the one deliberate exception to that rule.
     /// </para>
     /// <para>
     /// Off by default for that reason, and never quiet: what was cut is said in

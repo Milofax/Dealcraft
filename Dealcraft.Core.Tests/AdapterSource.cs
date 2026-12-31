@@ -12,9 +12,9 @@ namespace Dealcraft.Core.Tests;
 /// Two rules the project holds cannot be checked any other way. "The probe is
 /// GetOfferSuccessChance, never EvaluateCounteroffer" and "every setting is in
 /// the file and in the app" are both about code that calls into the running
-/// game, and no test here may reference an Il2Cpp type — if a test needs one,
-/// the spec says, the seam is in the wrong place. The seam is in the right
-/// place; the rule is simply about the far side of it. So the far side is read
+/// game, and no test here may reference an Il2Cpp type. The seam is in the
+/// right place; the rule is simply about the far side of it. So the far side is
+/// read
 /// as text.
 /// </summary>
 internal static class AdapterSource

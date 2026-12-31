@@ -14,8 +14,8 @@ namespace Dealcraft;
 /// <b>Two ways in, and only one of them is a timer.</b> <see cref="Tick"/> is the
 /// sweep; the Harmony prefix in <see cref="HandoverDialoguePatches"/> is the
 /// player opening a customer's dialogue, which is what <i>when I talk to them</i>
-/// acts on. The sweep cannot serve that answer — the owner's session has him
-/// beating it by six seconds — and the prefix cannot serve <i>from anywhere</i>,
+/// acts on. The sweep cannot serve that answer — a player presses <c>E</c>
+/// between two sweeps — and the prefix cannot serve <i>from anywhere</i>,
 /// which is about a customer nobody is standing in front of. Both exist because
 /// both answers do.
 /// </para>

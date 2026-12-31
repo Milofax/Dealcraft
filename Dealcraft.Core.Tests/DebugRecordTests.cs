@@ -21,8 +21,8 @@ namespace Dealcraft.Core.Tests;
 /// </para>
 ///
 /// <para>
-/// The unhappy rows get the most of the attention here, because they are the
-/// ones the ticket is about: a session where nothing happened, a refusal that
+/// The unhappy rows get the most of the attention here: a session where nothing
+/// happened, a refusal that
 /// arrives with no reason, and a sink that has nothing to write to yet.
 /// </para>
 /// </summary>
@@ -64,9 +64,8 @@ public class DebugRecordTests
     // ---- the happy rows ----------------------------------------------------
 
     /// <summary>
-    /// A counter-offer that went out, with everything the ticket asks a
-    /// negotiation row to carry: customer, product, quantity, price, chance and
-    /// what was sent.
+    /// A counter-offer that went out, with everything a negotiation row has to
+    /// carry: customer, product, quantity, price, chance and what was sent.
     /// </summary>
     [Fact]
     public void A_counteroffer_that_was_sent_carries_what_was_sent_and_why()
@@ -127,7 +126,7 @@ public class DebugRecordTests
     /// <summary>
     /// A completed handover: grade, packages, units and the money it is for.
     /// The grade is written twice — as the game's number and as the game's
-    /// name — because the file is read without the binary to hand.
+    /// name — because the file is read without the game to hand.
     /// </summary>
     [Fact]
     public void A_completed_handover_carries_the_grade_the_packages_the_units_and_the_money()
@@ -157,10 +156,8 @@ public class DebugRecordTests
     }
 
     /// <summary>
-    /// The listed price is the one the app no longer shows anywhere:
-    /// <c>app.md</c> records that deleting the <c>Products</c> tab leaves a
-    /// price Dealcraft wrote visible nowhere in the game. So the row carries
-    /// both sides of the move.
+    /// A price Dealcraft wrote is marked as such nowhere in the game, so the
+    /// row carries both sides of the move.
     /// </summary>
     [Fact]
     public void A_listed_price_write_carries_the_old_price_and_the_new_one()
@@ -186,7 +183,7 @@ public class DebugRecordTests
     // ---- the unhappy rows, which are the ones that matter ------------------
 
     /// <summary>
-    /// The ticket's first demand: a refusal is recorded as fully as an action.
+    /// A refusal is recorded as fully as an action.
     /// The same keys, in the same order, with <c>null</c> where there is
     /// nothing — so a reader filtering on <c>acted == false</c> gets rows that
     /// look finished rather than rows that look half-written.
@@ -247,7 +244,7 @@ public class DebugRecordTests
     }
 
     /// <summary>
-    /// Each of the three silences the spec names, carried as the sentence its
+    /// Each of the three silences, carried as the sentence its
     /// own search wrote. Nothing here re-words them and nothing here counts
     /// them: the reason is the gate's and the reader reads it.
     /// </summary>
@@ -577,8 +574,8 @@ public class DebugRecordTests
     }
 
     /// <summary>
-    /// A chance above 1 stays above 1. The game shows chances over 100% and
-    /// <c>app.md</c> turns on being able to tell 101% from 100%; the one file
+    /// A chance above 1 stays above 1. The game shows chances over 100%, and
+    /// 101% and 100% are different answers to a floor of 100%; the one file
     /// that records what the search found must not be where that is lost.
     /// </summary>
     [Fact]

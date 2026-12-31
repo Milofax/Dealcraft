@@ -81,7 +81,7 @@ public readonly struct ProbeOffering
     /// </summary>
     /// <param name="packaging">
     /// The applied packaging, or null where the instance has none. Null is the
-    /// case the ticket is about, so it is said out loud rather than left blank.
+    /// case to look for, so it is said out loud rather than left blank.
     /// </param>
     public static ProbeOffering Of(
         string? productName,
@@ -121,13 +121,10 @@ public readonly struct ProbeOffering
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>Why this exists.</b> The probe's answer used to leave the game as a single
-/// float, and a failure left it as the same float: <c>GetOfferSuccessChance</c>
-/// throwing for an interop reason returned zero, at every price, with nothing
-/// written anywhere. Four negotiations in the owner's session found a best
-/// chance of zero for four customers who had offered the contract themselves,
-/// and from the file there was no way to tell a customer who says no from a call
-/// that never arrived. This is the instrument that tells them apart.
+/// <b>Why this exists.</b> A single float cannot tell a customer who says no
+/// from a call that never arrived: <c>GetOfferSuccessChance</c> throwing for an
+/// interop reason comes back as zero, at every price, and so does a real
+/// refusal. This is the instrument that tells them apart.
 /// </para>
 /// <para>
 /// <b>Once per attempt, never once per call.</b> A curve is drawn at every

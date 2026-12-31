@@ -34,10 +34,9 @@ public static class PriceCurvePolicy
                 bestAvailable = point;
             }
 
-            // There is no ceiling any more. MaximumPricePerUnit was file-only,
-            // defaulted to off, and only ever asked less than the game said the
-            // customer would pay — so it strictly reduced income, and one set
-            // under the listed price killed counter-offers in silence.
+            // There is no ceiling: it could only ever ask less than the game
+            // says the customer would pay, and one set under the listed price
+            // would stop every counter-offer in silence.
             float ask = point.TotalPrice;
             if (floorPerUnit > 0f && ask / point.Quantity < floorPerUnit)
             {
@@ -64,13 +63,14 @@ public static class PriceCurvePolicy
                 // The silence this sentence has to survive: the player may have
                 // taken this customer's whole week already, and would then want
                 // to wait rather than to drop the price. The curve cannot tell
-                // him which it is. `GetOfferSuccessChance` weighs an offer
+                // them which it is. `GetOfferSuccessChance` weighs an offer
                 // against `GetAdjustedWeeklySpend`, a weekly *capacity* that
                 // reads no purchase history and does not fall as the week is
-                // spent (docs/counteroffer-truth.md). So the sentence reports
+                // spent. So the sentence reports
                 // what was asked and what came back, names the figure that is
-                // not in the answer, and sends him to the one place that does
-                // carry it — "Spent this week", on the customer's own card.
+                // not in the answer, and sends the player to the one place that
+                // does carry it — "Spent this week", on the customer's own
+                // card.
                 return CurveChoice.Abstain(
                     "no price at any quantity reached the confidence the search asked for; "
                     + "what this customer has already spent this week is not part of that "

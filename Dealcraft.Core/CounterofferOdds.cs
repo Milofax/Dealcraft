@@ -59,17 +59,15 @@ public readonly struct CounterofferFacts
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>This is the method that actually decides.</b> The mod has always searched
-/// over <c>Customer.GetOfferSuccessChance</c>, on the reasoning that
-/// <c>EvaluateCounteroffer</c> folds a <c>UnityEngine.Random.Range</c> into the
-/// bool it returns and so cannot be bisected. That reasoning was sound and the
-/// conclusion was not checked: nobody ever established that the two agree, so
-/// the player's confidence setting has been a floor on a different number from
-/// the one that decides their deal.
+/// <b>This is the method that actually decides.</b> <c>EvaluateCounteroffer</c>
+/// folds a <c>UnityEngine.Random.Range</c> into the bool it returns and so
+/// cannot be bisected, and <c>Customer.GetOfferSuccessChance</c> need not agree
+/// with it: a floor held against that figure would be a floor on a different
+/// number from the one that decides the deal.
 /// </para>
 /// <para>
-/// The roll can be bisected after all, because it is uniform. The game's
-/// steps, in the order it takes them:
+/// But the roll is uniform, so its chance can be worked out. The game's steps,
+/// in the order it takes them:
 /// </para>
 /// <list type="number">
 /// <item>total at or above <c>3 x budgetPerOrder</c> — refused before anything
@@ -171,16 +169,11 @@ public static class CounterofferOdds
             return 0f;
         }
 
-        // Asking nothing is the best offer there is, and it has to say so.
-        //
-        // This answered zero, together with a guard in Of that refused a total
-        // of zero outright. Both were meant against nonsense input and both made
-        // the whole function non-monotone: the search bisects between its bounds
-        // and takes a zero at each end as proof there is nothing between them.
-        // The owner's session of 2026-09-19 shows the cost exactly - "first 3
-        // for $1000000 answered 0, last 3 for $0 answered 0, best anywhere 0" -
-        // for a customer who had offered $260 a unit against a listed price of
-        // $250 and would have taken the counter for certain.
+        // Asking nothing is the best offer there is, and it has to say so. An
+        // answer of zero, here or for a total of zero, would make the whole
+        // function non-monotone: the search bisects between its bounds and
+        // takes a zero at each end as proof there is nothing between them, so a
+        // customer who would take the counter for certain would get none.
         if (pricePerUnit <= 0f)
         {
             return 2f;

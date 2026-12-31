@@ -8,8 +8,8 @@ namespace Dealcraft.Core.Tests;
 /// and one package opened for what is left.
 /// </summary>
 /// <remarks>
-/// The owner's decision, against an order of six and two jars of five: the
-/// negotiated quantity is never rounded up, it is met at the handover. One whole
+/// An order of six against two jars of five: the negotiated quantity is never
+/// rounded up, it is met at the handover. One whole
 /// jar, one unit cut out of the other, and the other four back in the bag.
 /// </remarks>
 public class CuttingTheRemainderTests
@@ -280,10 +280,10 @@ public class CuttingTheRemainderTests
     }
 
     /// <summary>
-    /// <b>The grade path has to carry the cut across.</b> It rebuilds the fill in
-    /// the whole bag's index space and used to leave the cut behind, so the
-    /// question the handover asks before it claims a contract was never asked. A
-    /// lot of another grade in front of the jars is what proves the index moved.
+    /// <b>The grade path has to carry the cut across.</b> It rebuilds the fill
+    /// in the whole bag's index space, and without the cut the question the
+    /// handover asks before it claims a contract would never be asked. A lot of
+    /// another grade in front of the jars is what proves the index moved.
     /// </summary>
     [Fact]
     public void The_grade_path_keeps_the_cut_and_says_it_in_the_whole_bag()
@@ -328,8 +328,8 @@ public class CuttingTheRemainderTests
     /// <b>A cut that fails halfway loses nothing.</b> Stop it after any number of
     /// writes: what is in the bag plus what is out of it is what there was, so
     /// putting the goods that are out back restores the bag exactly. Two jars in
-    /// two slots with the rest going to a third is the case that used to lose all
-    /// ten units.
+    /// two slots with the rest going to a third is the case that is easiest to
+    /// lose.
     /// </summary>
     [Theory]
     [InlineData(6, -1, 1, 1)]

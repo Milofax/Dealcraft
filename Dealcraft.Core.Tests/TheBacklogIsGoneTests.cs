@@ -11,19 +11,16 @@ namespace Dealcraft.Core.Tests;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The control was <c>Also accept the offers that were waiting</c>, and the
-/// owner's verdict on it was <i>"Was ist denn das für ein Bullshit?"</i> —
-/// followed by <i>"ich weiß gar nicht, was das ist"</i>. It was the feature's
-/// only switch, so deleting the control would have left nine files and about a
-/// thousand lines that nothing could ever reach again.
+/// A switch called <c>Also accept the offers that were waiting</c> says nothing
+/// to a player, and it would be the feature's only one: without it the pass is
+/// code that nothing can ever reach.
 /// </para>
 /// <para>
-/// <c>CLAUDE.md</c> calls a key the interface cannot account for a defect. A
-/// whole feature the interface cannot account for is that defect in large, so
-/// the faithful reading of his words is the feature and not the switch. If the
-/// intent was ever to keep the behaviour and lose the choice, the pass comes
-/// back running unconditionally under scheduling — but it comes back on a
-/// decision, which is why this is a test.
+/// A key the interface cannot account for is a defect, and a whole feature the
+/// interface cannot account for is that defect in large. So the feature is gone
+/// and not only its switch. If the behaviour is ever wanted without the choice,
+/// it comes back running unconditionally under scheduling — but it comes back
+/// on a decision, which is why this is a test.
 /// </para>
 /// </remarks>
 public class TheBacklogIsGoneTests
@@ -43,9 +40,9 @@ public class TheBacklogIsGoneTests
     }
 
     /// <summary>
-    /// And the pass, its feature and its configuration, by file — because a
-    /// worker reading a stack trace restores a class and a worker who thinks the
-    /// page looks thin restores a file.
+    /// And the pass, its feature and its configuration, by file — because
+    /// somebody reading a stack trace restores a class and somebody who thinks
+    /// the page looks thin restores a file.
     /// </summary>
     [Fact]
     public void No_file_of_the_backlog_pass_is_in_the_adapter()
@@ -73,9 +70,9 @@ public class TheBacklogIsGoneTests
     }
 
     /// <summary>
-    /// And the preferences file holds neither of its two entries. A save the
-    /// owner has played is a file with both lines in it; they are not read, not
-    /// rewritten and not warned about.
+    /// And the preferences file holds neither of its two entries. A file from
+    /// an older install may hold both lines; they are not read, not rewritten
+    /// and not warned about.
     /// </summary>
     [Fact]
     public void Neither_of_its_two_entries_is_in_the_preferences_file()

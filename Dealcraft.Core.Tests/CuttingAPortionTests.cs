@@ -8,16 +8,15 @@ namespace Dealcraft.Core.Tests;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The first attempt put cutting into the moment the goods are taken out of the
-/// inventory, and it could never run: the handover asks whether the order can
-/// be covered <em>before</em> it claims the contract, and a plan that says no
-/// ends the matter there. The owner found it by asking why restocking had
-/// always worked — it works because a plan that cannot deliver never claims,
-/// which is the same gate.
+/// Cutting only at the moment the goods are taken out of the inventory could
+/// never run: the handover asks whether the order can be covered
+/// <em>before</em> it claims the contract, and a plan that says no ends the
+/// matter there. Restocking works for the same reason: a plan that cannot
+/// deliver never claims.
 /// </para>
 /// <para>
 /// So these hold the decision where it is made. A brick against an order of six
-/// is the case he described.
+/// is the plainest case.
 /// </para>
 /// </remarks>
 public class CuttingAPortionTests

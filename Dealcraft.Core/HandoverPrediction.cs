@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace Dealcraft.Core;
 
 /// <summary>
-/// What the project notes says a handover should have paid.
+/// What a handover should have paid, by Dealcraft's own reckoning.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -21,25 +21,12 @@ namespace Dealcraft.Core;
 /// rounded or tuned.
 /// </para>
 /// <para>
-/// <b>Bonus row 3 was read two ways and the ledger settled it on its first
-/// evening.</b> One reading made it <c>Payment x 0.15 x tiers</c>; a later
-/// "correction" made it <c>Payment x 0.15 x 0.20 x tiers</c>, five times
-/// smaller. This type shipped stating the second, because that is what the
-/// documentation held, and said a single measured row would decide it.
-/// </para>
-/// <para>
-/// It did, twice over. Peter File, a contract asking Poor delivered as Heavenly
-/// — three tiers — on a payment of <c>495.00</c>, was paid an
-/// <em>Exceeded Quality Bonus</em> of <c>222.75</c>, which is
-/// <c>0.15 x 3</c> exactly. Louis Fourier, two tiers inside the quick window on
-/// <c>595.00</c>, was paid <c>238.00</c>, which is <c>0.15 x 2 + 0.10</c>
-/// exactly. **The first reading was right and the correction was wrong**, so the
-/// tier scale is gone from the money and lives only in the gate.
-/// </para>
-/// <para>
-/// Worth keeping in view: an independent reviewer re-derived the same
-/// instructions and reproduced the wrong figure. Two careful static readings
-/// agreed and both were wrong; two evenings' handovers decided it in two lines.
+/// <b>Bonus row 3 is <c>Payment x 0.15 x tiers</c>, and measured handovers say
+/// so.</b> Three tiers on a payment of <c>495.00</c> were paid an <em>Exceeded
+/// Quality Bonus</em> of <c>222.75</c>, which is <c>0.15 x 3</c> exactly. Two
+/// tiers inside the quick window on <c>595.00</c> were paid <c>238.00</c>,
+/// which is <c>0.15 x 2 + 0.10</c> exactly. The tier scale of <c>0.20</c>
+/// therefore belongs to the gate only and never to the money.
 /// </para>
 /// </remarks>
 public sealed class HandoverPrediction
@@ -64,9 +51,9 @@ public sealed class HandoverPrediction
 
     /// <summary>
     /// What the tier difference is scaled by <b>on the gate's side of the
-    /// comparison only</b>. It was once believed to scale the payout as well,
-    /// which would have made row 3 worth three percent of the payment a tier.
-    /// Measured handovers show fifteen, so this never touches the money.
+    /// comparison only</b>. Applied to the payout as well it would make row 3
+    /// worth three percent of the payment a tier. Measured handovers show
+    /// fifteen, so this never touches the money.
     /// </summary>
     public const float QualityTierGateScale = 0.20f;
 
@@ -101,8 +88,8 @@ public sealed class HandoverPrediction
     /// <c>(delivered - requested) x 10</c>, never negative.
     /// </summary>
     /// <remarks>
-    /// This is the spec's formula and the owner's question, so it is computed
-    /// from the units that were actually handed over. The game compares against
+    /// Computed from the units that were actually handed over. The game
+    /// compares against
     /// <c>matchedProductCount</c> instead — units whose similarity is exactly
     /// 1.0 — and that count is not observable at any seam we patch. The two
     /// agree whenever the delivery is the right product at or above the
@@ -256,7 +243,7 @@ public sealed class HandoverPrediction
     /// is. Every figure is labelled <c>predicted_</c> for the same reason.
     /// </summary>
     public JsonObject ToJson() => new JsonObject()
-        .Text("note", "Dealcraft's own arithmetic from docs/handover-truth.md. NOT a measurement.")
+        .Text("note", "Dealcraft's own arithmetic. NOT a measurement.")
         .Number("predicted_curfew", Curfew)
         .Number("predicted_generosity", Generosity)
         .Flag("generosity_gate_met", GenerosityGateMet)

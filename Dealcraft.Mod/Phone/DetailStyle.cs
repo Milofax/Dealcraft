@@ -11,11 +11,9 @@ namespace Dealcraft.Phone;
 /// label, and the two colours come from its <c>ColorFont</c>.
 /// </summary>
 /// <remarks>
-/// It lived inside <c>DetailView.cs</c> until the two tabs were deleted, which
-/// was a file about the detail panel — and it is the settings page that reads
-/// this type, for its headings, its body type and its two tones. A style the
-/// whole app is drawn out of does not belong inside one of the things drawn
-/// with it.
+/// A type of its own, because the settings page reads it for its headings, its
+/// body type and its two tones. A style the whole app is drawn out of does not
+/// belong inside one of the things drawn with it.
 /// </remarks>
 internal sealed class DetailStyle
 {

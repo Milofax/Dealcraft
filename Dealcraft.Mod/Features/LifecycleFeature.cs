@@ -38,12 +38,10 @@ internal sealed class LifecycleFeature : Feature
 
     public LifecycleFeature()
     {
-        // The save guard is always on and is not a control: there used to be an
-        // entry for it in the preferences file and a SAFETY block at the top of
-        // the app, and the owner deleted both — "Ich soll doch nicht
-        // entscheiden, was jetzt irgendwie sauber abläuft." Acting into the
-        // middle of a save is how a deal ends up half-written into the file, so
-        // a pass waits and is not asked about it.
+        // The save guard is always on and is not a control: whether the mod
+        // runs cleanly is not a question for the player. Acting into the middle
+        // of a save is how a deal ends up half-written into the file, so a pass
+        // waits.
         _watch = new LifecycleWatch(message => _warn?.Invoke(message));
     }
 

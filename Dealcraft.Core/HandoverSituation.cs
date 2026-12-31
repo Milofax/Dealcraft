@@ -5,15 +5,13 @@ namespace Dealcraft.Core;
 /// values only: two of them are the game's own answers, read off the customer
 /// by the adapter and passed through unchanged.
 /// <para>
-/// It used to carry <c>IsAtDealLocation</c> and <c>IsDealTime</c> as well.
-/// Neither is a question the game asks before it offers <i>Complete Deal</i> —
-/// see <see cref="HandoverGate"/> — so neither is read any more. A value nobody
-/// consults is not a spare part; it is a rule waiting to come back.
+/// <c>IsAtDealLocation</c> and <c>IsDealTime</c> are not among them. Neither is
+/// a question the game asks before it offers <i>Complete Deal</i> — see
+/// <see cref="HandoverGate"/> — so neither is read.
 /// </para>
 /// <para>
-/// It used to carry a distance too, and that is gone as well. Ticket 49 read the
-/// game's own proximity threshold and gated on it; ticket 52 replaced the proxy
-/// with the thing it stood for. What is here now is
+/// Neither is a distance, which would only be a proxy for what the player
+/// wants. What is here is
 /// <see cref="TheyOpenedTheDialogue"/>, which is not a reading of the world but
 /// the report of an event that has just happened.
 /// </para>
@@ -32,12 +30,12 @@ namespace Dealcraft.Core;
 /// <c>Customer.ProcessHandover</c> writes through the client and is dropped with
 /// a warning without one, on the host exactly as on a guest.
 /// <para>
-/// There is deliberately no "am I the host" here any more. Two players cannot
-/// both be the one carrying the goods, so the conditions below are the whole of
-/// the rule — see <see cref="HandoverGate"/>.
+/// There is deliberately no "am I the host" here. Two players cannot both be
+/// the one carrying the goods, so the conditions below are the whole of the
+/// rule — see <see cref="HandoverGate"/>.
 /// </para>
 /// </param>
-/// <param name="AutomationEnabled">The host's AutoHandover switch.</param>
+/// <param name="AutomationEnabled">This player's own AutoHandover switch.</param>
 /// <param name="IsReadyForHandover">
 /// <c>Customer.IsReadyForHandover(true)</c>, which is the whole of the game's own
 /// test for putting <i>Complete Deal</i> on the prompt. The <c>true</c> is not a
@@ -67,9 +65,9 @@ namespace Dealcraft.Core;
 /// <para>
 /// <b>It is an event and not a state, and that is the whole point of it.</b> The
 /// sweep passes <c>false</c> always, because "is a dialogue open right now" is
-/// not the question — the question is "did one just open", and six seconds of a
-/// dialogue standing open with nothing happening is precisely the failure ticket
-/// 52 exists to end. The adapter sets it from a Harmony prefix on
+/// not the question — the question is "did one just open". A dialogue standing
+/// open with nothing happening is precisely the failure to avoid. The adapter
+/// sets it from a Harmony prefix on
 /// <c>DialogueController.Interacted()</c>, which is the
 /// method that opens it.
 /// </para>

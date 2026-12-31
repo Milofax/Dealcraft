@@ -33,9 +33,8 @@ public readonly struct ProductCandidate
     /// and there is no order size in it.
     /// </para>
     /// <para>
-    /// The quantity is one because there is nothing for it to do any more, and
-    /// that is the point: the figure this used to carry was the one the game
-    /// answered with <c>int.MaxValue</c>, and pricing never needed it.
+    /// The quantity is one because pricing needs no order size, and the game
+    /// may answer that question with <c>int.MaxValue</c>.
     /// </para>
     /// </remarks>
     public ProductCandidate(string customerName, float cliffPerUnit, float appeal)
@@ -101,8 +100,8 @@ public readonly struct ProductCandidate
     /// One, not zero, where the spend could not be read. A customer worth
     /// nothing would make every price equally good and the tie-break would
     /// climb to the dearest rung, dropping the whole roster on a reading the
-    /// game refused to give. Counting them as one each is the rule this project
-    /// shipped before the spend existed: keep the most customers.
+    /// game refused to give. Counting them as one each keeps the most
+    /// customers.
     /// </remarks>
     public float Pays =>
         SpendPerOrder > 0f ? Eagerness * Eagerness * SpendPerOrder : 1f;
@@ -120,9 +119,8 @@ public readonly struct ProductCandidate
 /// with the customer count beside them show the cliff — where raising the price
 /// starts costing customers faster than it gains margin.
 ///
-/// <b>Nothing draws them.</b> The Products tab did, and it is deleted; the
-/// points go to the debug record, which is where the cliff can still be read
-/// after the fact. See <c>app.md</c> on what deleting that tab costs.
+/// <b>Nothing draws them.</b> The points go to the debug record, which is where
+/// the cliff can be read after the fact.
 /// </remarks>
 public readonly struct ListedPricePoint
 {
@@ -155,8 +153,8 @@ public readonly struct ListedPricePoint
 /// value, and one under the market value is raised to it.
 /// </para>
 /// <para>
-/// <b>This is the listed price</b>, and the project notes says
-/// what that number does: <c>ProductDefinition.Price</c> tail-jumps into
+/// <b>This is the listed price</b>: <c>ProductDefinition.Price</c> goes
+/// straight into
 /// <c>ProductManager.GetPrice</c>, so the "base price" and the price the player
 /// types into the Products app are one number, and
 /// <c>Customer.TryGenerateContract</c> reads it while assembling the payment.
@@ -197,8 +195,7 @@ public readonly struct PricingRecommendation
 
     /// <summary>
     /// Every price this call evaluated, cheapest first — one per distinct
-    /// customer ceiling. These were always being worked out; they were simply
-    /// thrown away once the winner was known.
+    /// customer ceiling.
     /// </summary>
     public IReadOnlyList<ListedPricePoint> Points { get; }
 
@@ -213,9 +210,7 @@ public readonly struct PricingRecommendation
     /// <b>The floor exists because keeping every customer is not worth any
     /// price.</b> Without it one customer who barely likes the product sets the
     /// price for all of them, and every new customer of that kind sets it lower
-    /// again — the owner saw where that ends: <i>"sonst optimiert es sich immer
-    /// weiter, bis dann doch ein Kunde ein Ding für 5 Dollar haben möchte. Das
-    /// geht natürlich nicht."</i>
+    /// again, until one of them gets it for a few dollars.
     /// </para>
     /// <para>
     /// The market value is the floor rather than a number somebody picked,
@@ -357,15 +352,14 @@ public readonly struct PricingRecommendation
     /// </summary>
     /// <remarks>
     /// <para>
-    /// A cost of zero is the rule this project shipped before it: the money a
-    /// customer pays does not depend on the price, so with nothing to subtract
+    /// A cost of zero is the simplest rule: the money a customer pays does not
+    /// depend on the price, so with nothing to subtract
     /// the best price is simply the one that keeps the most of them. Every
     /// dollar of cost above zero buys a reason to let the cheapest customer go.
     /// </para>
     /// <para>
-    /// The owner asked for it with the arithmetic in front of him: Herbert
-    /// ordering eleven units at a listed $151 pays about what he would pay for
-    /// three at $500, and the eight extra have to be made.
+    /// Somebody ordering eleven units at a listed $151 pays about what they
+    /// would pay for three at $500, and the eight extra have to be made.
     /// </para>
     /// </remarks>
     public static float ProfitAt(

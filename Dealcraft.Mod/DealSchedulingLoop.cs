@@ -183,8 +183,8 @@ internal sealed class DealSchedulingLoop
         // Before anything: may this machine act at all right now? The gate
         // answers the switch, the save, the load and the server in one place,
         // and it is where "never act while SaveManager.IsSaving" is enforced for
-        // this pass — a sweep that accepted a deal into the middle of a save is
-        // how the original earned its save-state bugs.
+        // this pass — a sweep that accepted a deal into the middle of a save
+        // would leave it half-written in the file.
         LifecycleVerdict verdict = Lifecycle(configuration.Enabled);
         if (verdict.Outcome != LifecycleOutcome.Act)
         {
@@ -256,11 +256,8 @@ internal sealed class DealSchedulingLoop
 
         // What the game answered, in the log, once per change. Without it every
         // question about why a deal went where it did comes down to arithmetic
-        // somebody does afterwards from memory, and the owner asked one that could
-        // not be answered at all: standing at 18:00 with all four windows ticked,
-        // why did deals go to tomorrow morning while Late Night had not started?
-        // The mod had recorded which window it chose and not what it was choosing
-        // between.
+        // somebody does afterwards from memory: the log has to say what the mod
+        // was choosing between, and not only which window it chose.
         //
         // The game offers a window while more than two hours remain until it
         // ends; a deal taken into the window the clock is in runs until that
@@ -524,13 +521,13 @@ internal sealed class DealSchedulingLoop
     {
         try
         {
-            CounterofferLookup lookup = CounterofferScreen.Look();
-            if (lookup.State != CounterofferState.Open)
+            Customer customer = CounterofferScreen.Look();
+            if (customer == null)
             {
                 return;
             }
 
-            string key = OfferedContractKey.Of(lookup.Counteroffer.Customer);
+            string key = OfferedContractKey.Of(customer);
             if (string.IsNullOrWhiteSpace(key))
             {
                 return;

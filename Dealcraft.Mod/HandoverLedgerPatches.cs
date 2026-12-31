@@ -14,8 +14,7 @@ namespace Dealcraft;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>Why not the client RPC.</b> The spec named
-/// <c>Customer.ProcessHandoverClient</c>, which now takes
+/// <b>Why not the client RPC.</b> <c>Customer.ProcessHandoverClient</c> takes
 /// <c>(Single, Boolean, String)</c>. Nothing on it carries money: its arguments
 /// are a satisfaction, a flag and the name of an NPC the customer recommends,
 /// which <c>RpcLogic___ProcessHandoverClient</c> passes to
@@ -76,8 +75,7 @@ internal static class HandoverLedgerPatches
 {
     /// <summary>
     /// The ledger the patches write to. Static because a Harmony patch method
-    /// must be static; set once, when the feature installs the patches, and
-    /// never replaced.
+    /// must be static; set once, when both patches are on, and never replaced.
     /// </summary>
     private static HandoverLedger _ledger;
 
@@ -88,8 +86,6 @@ internal static class HandoverLedgerPatches
     /// <returns>Null when both went on; otherwise what went wrong.</returns>
     public static string Install(HarmonyLib.Harmony harmony, HandoverLedger ledger)
     {
-        _ledger = ledger;
-
         try
         {
             MethodInfo popup = AccessTools.Method(
@@ -117,6 +113,9 @@ internal static class HandoverLedgerPatches
             harmony.Patch(serverSide, prefix: new HarmonyMethod(
                 typeof(HandoverLedgerPatches), nameof(ServerSide)));
 
+            // Only now that both are on: a lone first patch would otherwise
+            // record half of every handover.
+            _ledger = ledger;
             return null;
         }
         catch (Exception error)

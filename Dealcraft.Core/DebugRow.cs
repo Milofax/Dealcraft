@@ -206,8 +206,8 @@ public sealed class DebugRow
     /// One contract: what was handed over, or which silence it was.
     /// </summary>
     /// <remarks>
-    /// The three silences the spec names — nothing of the product in reach; not
-    /// enough carried, or enough but needing more than four packages; nothing at
+    /// The three silences — nothing of the product in reach; not enough
+    /// carried, or enough but needing more than four packages; nothing at
     /// or above the grade asked for — all arrive here as
     /// <c>HandoverAction.Refuse</c> or as a plan that delivers nothing, each
     /// carrying the sentence its own search wrote. They are not re-derived and
@@ -239,10 +239,8 @@ public sealed class DebugRow
     /// One product's listed price: what it was, what it became, and why.
     /// </summary>
     /// <remarks>
-    /// This is the one the deleted <c>Products</c> tab used to show. With
-    /// <c>LIST IT AT</c> gone, a listed price Dealcraft wrote is visible nowhere
-    /// in the game — <c>app.md</c> says so in as many words — so this row is the
-    /// only record that it moved.
+    /// A listed price Dealcraft wrote is marked as such nowhere in the game, so
+    /// this row is the only record that it moved.
     /// </remarks>
     public static DebugRow ListedPrice(
         string outcome,

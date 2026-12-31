@@ -51,14 +51,12 @@ public sealed class ProductValuation
     /// and to the debug record beside the decision.
     /// </summary>
     /// <remarks>
-    /// This used to say these were "not failures of the reading — the other
-    /// customers still answered". That sentence cost the owner his price list on
-    /// 2026-09-19. Every customer was being refused for an unreadable order size
-    /// and the pass carried on with whoever was left, recommending $2 for a
-    /// product he listed at $160 and $7 for one at $280 — then, because the game
-    /// builds its offers from the listed price, his customers started asking for
-    /// forty-five units at a few hundred dollars. A reading that stepped over
-    /// anybody is not a reading to price a product from. See
+    /// A note is a failure of the reading and not a detail beside it. A pass
+    /// that carries on with whoever is left recommends a few dollars for a
+    /// product listed at hundreds, and because the game builds its offers from
+    /// the listed price, the customers then ask for dozens of units at that
+    /// price. A reading that stepped over anybody is not a reading to price a
+    /// product from. See
     /// <see cref="IsComplete"/>.
     /// </remarks>
     public List<string> Notes { get; } = new();
@@ -110,8 +108,7 @@ public sealed class ProductValuation
     /// point of the two arguments: without them every failed reading is
     /// anonymous, the log line reads "<c>[prices] : the game broke off …</c>"
     /// with nothing before the colon, and <c>DebugRecorder</c> collapses four
-    /// products into one record because they share an empty id. The owner's
-    /// sessions produced exactly that.
+    /// products into one record because they share an empty id.
     /// </remarks>
     public static ProductValuation Unavailable(
         string reason,

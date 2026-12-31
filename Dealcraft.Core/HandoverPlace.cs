@@ -15,19 +15,14 @@ namespace Dealcraft.Core;
 /// <i>Complete Deal</i> is on the prompt.
 /// </para>
 /// <para>
-/// <b>It replaces a distance, and the distance is gone rather than unreachable.</b>
-/// Ticket 49 read the game's own proximity threshold —
-/// <c>InteractionManager.CheckHover</c> against the
-/// object's own <c>MaxInteractionRange</c> — and gated on it. That reading was
-/// sound and is still in the project notes, but a distance was only
-/// ever a proxy for intent, and the owner has named the intent. A condition we
-/// no longer need is not one we keep.
+/// <b>It is not a distance.</b> The game's own proximity threshold,
+/// <c>InteractionManager.CheckHover</c> against the object's
+/// <c>MaxInteractionRange</c>, would only be a proxy for intent.
 /// </para>
 /// <para>
-/// <b><see cref="FromAnywhere"/> is what the build did before this option
-/// existed</b>, and it is a capability the owner wanted kept rather than the
-/// behaviour he wanted. With it on, the deal completes on the next sweep after
-/// its time arrives and the goods leave the inventory across the map.
+/// <b><see cref="FromAnywhere"/> is there for the player who does not want to
+/// walk.</b> With it on, the deal completes on the next sweep after its time
+/// arrives and the goods leave the inventory across the map.
 /// </para>
 /// <para>
 /// <b>In multiplayer the difference is not a preference.</b> The contract list
@@ -39,8 +34,7 @@ namespace Dealcraft.Core;
 /// players chose</b> — a guest on <see cref="WhenITalkToThem"/> or on manual
 /// finds the deal already gone. With <see cref="WhenITalkToThem"/> that cannot
 /// happen, because talking to the customer is what decides who serves them. The
-/// cost was put to the owner and he kept the answer with the warning on it;
-/// the project notes records the decision.
+/// page says so under the option, so the player chooses it knowing the cost.
 /// </para>
 /// </remarks>
 public enum HandoverPlace

@@ -8,8 +8,7 @@ using Xunit;
 namespace Dealcraft.Core.Tests;
 
 /// <summary>
-/// Two promises the spec makes about the game's save file, checked rather than
-/// asserted.
+/// Two promises about the game's save file, checked rather than asserted.
 ///
 /// "The mod stores nothing in the game's save" and "never act while
 /// <c>SaveManager.IsSaving</c>" are both about code that calls into the running
@@ -205,7 +204,7 @@ public class SaveSafetyTests
     }
 
     /// <summary>
-    /// The rule the project notes records, checked where it is easy to
+    /// Checked where it is easy to
     /// forget: a pass that sends one of the game's acting calls must have asked
     /// the lifecycle gate first. Three files send one, and this finds them by
     /// the call rather than by a list written down — a fourth automation added

@@ -7,19 +7,14 @@ namespace Dealcraft.Core.Tests;
 /// </summary>
 /// <remarks>
 /// <para>
-/// This is the guard for the worst thing this project has done to the owner's
-/// save. On 2026-09-19 every customer was refused for an unreadable order size,
-/// the pass carried on with whoever was left, and over three passes it wrote
-/// <c>$160 → $2 → $3 → $4</c> for one product and <c>$280 → $7 → $12 → $14</c>
-/// for another. The game builds its offers from the listed price, so his
-/// customers then began asking for forty-five units at a few hundred dollars,
-/// and nothing about a written price can be undone.
+/// A pass that carries on with whoever is left writes a few dollars for a
+/// product listed at hundreds. The game builds its offers from the listed
+/// price, so the customers then ask for dozens of units at that price, and
+/// nothing about a written price can be undone.
 /// </para>
 /// <para>
-/// The behaviour it replaces was itself a fix: before it, one refused customer
-/// took the whole product's reading down with it, and the pass never completed.
-/// Turning that into "step over the customer and carry on" made the pass
-/// complete and made it dangerous in the same change. What was missing is that
+/// Stepping over a customer who could not be read makes the pass complete and
+/// makes it dangerous in the same move:
 /// a partial reading does not give a smaller truth — it gives the best price
 /// for a roster that does not exist.
 /// </para>
@@ -41,10 +36,9 @@ public class APartialReadingPricesNothingTests
     }
 
     /// <summary>
-    /// And one is enough. The owner's own case had the whole roster refused, but
-    /// the rule must not be a proportion — a single customer missing is a
-    /// different roster, and the price that falls out of it is a price for that
-    /// different roster.
+    /// And one is enough. The rule must not be a proportion — a single customer
+    /// missing is a different roster, and the price that falls out of it is a
+    /// price for that different roster.
     /// </summary>
     [Fact]
     public void One_stepped_over_customer_is_enough_to_hold_the_whole_product()

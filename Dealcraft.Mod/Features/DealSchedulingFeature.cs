@@ -43,9 +43,8 @@ internal sealed class DealSchedulingFeature : Feature
         // they only matter while the switch below is on.
         //
         // All four default to false, so a fresh install has neither half on
-        // and nothing can schedule until the player turns on both. Late Night
-        // used to ship ticked, because that is the window the original mod
-        // applied to every deal; with it ticked, one press of the switch would
+        // and nothing can schedule until the player turns on both. That holds
+        // for Late Night as well: with it ticked, one press of the switch would
         // start scheduling into the night.
         foreach (DealWindow window in DealWindowSet.All)
         {

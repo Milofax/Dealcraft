@@ -414,13 +414,13 @@ other, instead of both jars.
 
 One page of switches on the in-game phone: listed price, price negotiation, the
 schedule with its *Manual* / *Automated* answer and four windows, and handover. Nothing else — **no numbers, no
-lists, no status words.** The owner asked for the mod to be a set of decisions
-he makes once, not a screen he has to read.
+lists, no status words.** The mod is a set of decisions you make once, not a
+screen you have to read.
 
 So in particular, and worth knowing before you install it:
 
 - **There is no customer list and no product list in the app.** The game has
-  both, and the mod's copies were deleted.
+  both.
 - **The app does not show the listed price it works out.** With `LISTED PRICE`
   on it writes the price and the game shows the result. Every price it changes is
   in the MelonLoader log (`MelonLoader/Latest.log`) with its old and its new
@@ -448,17 +448,17 @@ the negotiated prices.
   is not a preference.** The host's copy sees the whole shared list, so with
   that answer on it completes every contract on it out of the host's own
   pockets, from across the map — **whatever the other players chose**. A guest
-  on `Manual` who walks over to do it by hand finds the deal already gone. That
-  is known, it is the owner's decision to keep the answer available with the
-  warning on it rather than hide it, and the app says so on the line under the
-  option.
+  on `Manual` who walks over to do it by hand finds the deal already gone. The
+  answer stays available with that warning on it rather than hidden, on the line
+  under the option. On a guest's page that line says that the guest's own goods
+  go, because a guest's copy takes them from the guest.
 
 Dealcraft adds no networked objects, no message types and no assets of its own,
 so there is nothing for a vanilla client to be missing.
 
 ## What has been tried
 
-- **On 0.4.9f5, solo, on Linux under Proton**, over three starts and two saves:
+- **1.6.0 on 0.4.9f5, solo, on Linux under Proton**, over three starts and two saves:
   19 automatic handovers, both from anywhere and by talking to the customer, and
   nine counter-offers. Eight of those were booked, each after the customer's
   answer; the session ended before the ninth. All went out at a chance of 100%, so
@@ -466,6 +466,11 @@ so there is nothing for a vanilla client to be missing.
   seven handovers took the cash on hand from $21 to $2,246, matching the $2,225.25
   the handover ledger recorded. One order was cut out of a brick. The app was
   looked at with the game in English and in German. No exception in the log.
+- **1.6.1 on 0.4.9f5, solo, on Linux under Proton**, over two starts: 28 automatic
+  handovers and 13 counter-offers, no exception in the log. After a handover by
+  talking the customer only greeted; one of them ordered again the next day and was
+  served as usual. An offer opened by hand and closed again was left alone while
+  three others were negotiated, booked and delivered.
 - **Not yet on 0.4.9f5: Windows and multiplayer.** Every session below was on an
   earlier version.
 - **The counter-offer of a guest was not tried in a real session.** A deal is
@@ -486,10 +491,8 @@ so there is nothing for a vanilla client to be missing.
 - The decision logic carries no game type and is covered by its own unit tests,
   which run without the game installed.
 - `Automated handover when I talk to them` hangs on the game's own method for
-  opening a dialogue, so the mod holds no distance of its own at all. It used
-  to hold one, and that was the only number in the feature the game had not
-  supplied. The handover finishes as you press `E`. The game may still show
-  `Complete deal` in that dialogue; it does nothing any more, so just leave.
+  opening a dialogue, so the mod holds no distance of its own at all. The
+  handover finishes as you press `E`.
 
 ---
 

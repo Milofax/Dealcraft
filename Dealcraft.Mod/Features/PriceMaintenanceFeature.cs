@@ -10,14 +10,9 @@ namespace Dealcraft;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The owner asked for this in his own words: <i>"Ich möchte einstellen können
-/// in den Einstellungen, ob du das auch in Products explizit überall anpasst,
-/// die Preise […] Da soll kein Schalter im Products App selber sein. Also ich
-/// will nicht, dass du vorhandene Apps von Schedule One umschreibst."</i>
-/// </para>
-/// <para>
-/// So: one entry, on Dealcraft's own settings page, covering every listed
-/// product, and nothing whatsoever added to Schedule I's Products app. The price
+/// One entry, on Dealcraft's own settings page, covering every listed product,
+/// and nothing whatsoever added to Schedule I's Products app, because the mod
+/// does not rewrite the game's own apps. The price
 /// lives in <c>ProductManager</c>, so no game panel has to be touched for the
 /// number to change — see <see cref="ListedPriceWriter"/>, which carries the
 /// evidence for the one call this makes.

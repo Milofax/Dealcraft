@@ -25,19 +25,10 @@ internal static class ProductValuationReader
     /// read while the world is still coming up yields an unavailable reading,
     /// never a half-invented one.
     /// </summary>
-    /// <remarks>
-    /// There used to be a second entry point, <c>Summarise</c>, which read the
-    /// properties and asked no customer — the cheap reading a master-list row
-    /// was built from. The master list was deleted with the Products tab and
-    /// nothing called it again, so it is gone and the customers are no longer
-    /// optional.
-    /// </remarks>
     public static ProductValuation Read(ProductDefinition product)
     {
-        // Taken before anything else and kept outside the try, so that a reading
-        // the game breaks off still says which product it was about. It used to
-        // not, and four of the owner's sessions recorded the same anonymous
-        // failure as a result.
+        // Taken before anything else and kept outside the try, so that a
+        // reading the game breaks off still says which product it was about.
         string productId = string.Empty;
         string productName = string.Empty;
 
@@ -141,12 +132,11 @@ internal static class ProductValuationReader
     /// above <c>(enjoyment + 1 - MIN_ORDER_APPEAL) x MarketValue</c>.
     /// </para>
     /// <para>
-    /// <b>No order size appears in it, and that is the finding.</b> This used to
-    /// bisect the game's acceptance chance over a price range built from
-    /// <c>GetOrderableProductsWithQuantities</c>, which answers
-    /// <c>int.MaxValue</c> for a customer with no dealer — honestly, meaning "no
-    /// dealer limits this order". The listed price never needed that figure:
-    /// what a customer pays is <c>scalar x price x quantity</c> while the
+    /// <b>No order size appears in it.</b>
+    /// <c>GetOrderableProductsWithQuantities</c> answers <c>int.MaxValue</c>
+    /// for a customer with no dealer — honestly, meaning "no dealer limits this
+    /// order" — and the listed price does not need that figure: what a customer
+    /// pays is <c>scalar x price x quantity</c> while the
     /// quantity is <c>scalar x budget / price</c>, so the price cancels out of
     /// the money altogether and decides only whether they order.
     /// </para>

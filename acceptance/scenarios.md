@@ -74,11 +74,8 @@ Dealcraft does not try a second price.
 
 There is no quantity goal at all. Dealcraft prices the quantity the customer asked
 for and never raises it. The five is the jar in my pocket, and it only comes up at
-the handover. The old design had a target-quantity number and the owner deleted
-it:
-
-> *"Was macht es denn überhaupt noch Sinn, auf Menge zu optimieren? Eigentlich
-> schlägt doch Preisoptimieren alles."*
+the handover. A target for the quantity would bring nothing, because the better
+price beats the bigger deal.
 
 **If the jar were a brick**
 
@@ -191,9 +188,8 @@ produce refusals — it produces silence. On *Manual (game's default)* the price
 shows the price I set beside the game's own suggested price, and nothing in the
 game names the customers it priced out.
 
-**It used to suggest $48 and name $41 separately, as the price that still
-cleared everybody.** The game's own arithmetic makes the two one number:
-what a customer pays is `scalar × price × quantity` while the quantity is
+**The best price and the price that still clears everybody are one number.**
+What a customer pays is `scalar × price × quantity` while the quantity is
 `scalar × budget ÷ price`, so the price cancels out of the money entirely and
 only decides whether they order at all. A higher price therefore never earns
 more — it only loses customers. The suggestion is the highest price at which
@@ -214,12 +210,10 @@ The app is the only thing that changed about my game.
 
 ## 8. My friends
 
-**Rewritten. The old version of this scenario was false**, and it was disproved
-while it sat in the file the owner was being asked to approve. It claimed a
-handover Dealcraft completed would pay a guest and show on his screen. The
-opposite holds: cash is local, so the payment lands wherever the handover runs, the completion popup is
-welded to the same machine, and the broadcast daily summary would credit the
-guest money he never received.
+**A handover pays the machine it runs on.** Cash is local, so the payment lands
+wherever the handover runs, and the completion popup is welded to the same
+machine. If my copy completed a guest's handover, the money would be mine, while
+the broadcast daily summary would credit the guest money they never received.
 
 ### 8a — Benni has not installed anything
 
@@ -249,10 +243,10 @@ I am the host. Benni joins.
 ### 8c — What must never happen
 
 No copy of Dealcraft writes into another player's inventory, cash or summary.
-The rule in `CLAUDE.md` is not about who may install; it is that nobody fakes an
-effect a player did not cause.
+The rule is not about who may install; it is that nobody fakes an effect a player
+did not cause.
 
-**This one is tested by the owner with real players.** Not claimed as passing
+**This one is tested by hand with real players.** Not claimed as passing
 before that.
 
 ## What "passing" means

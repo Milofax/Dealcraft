@@ -7,14 +7,13 @@ using Xunit;
 namespace Dealcraft.Core.Tests;
 
 /// <summary>
-/// The page, as <c>app.md</c> draws it: four blocks, and nothing else.
+/// The page: four blocks, and nothing else.
 /// </summary>
 /// <remarks>
 /// <para>
-/// One test per story that names a control, driven through <c>Build</c>, which
-/// is the only seam these need — the page is a pure function from the
-/// preferences file to the rows on screen, so every story is a test that runs
-/// without the game.
+/// One test per control, driven through <c>Build</c>, which is the only seam
+/// these need — the page is a pure function from the preferences file to the
+/// rows on screen, so every test runs without the game.
 /// </para>
 /// <para>
 /// Every block opens with one question and its answers rather than a tick box,
@@ -26,9 +25,8 @@ namespace Dealcraft.Core.Tests;
 public class AutomationFormTests
 {
     /// <summary>
-    /// Story 2: four blocks and nothing else, in the order the drawing puts
-    /// them. Story 5 comes with it — there is no tab strip, because there is one
-    /// page.
+    /// Four blocks and nothing else, in the order the drawing puts them, and no
+    /// tab strip, because there is one page.
     /// </summary>
     [Fact]
     public void The_page_is_four_blocks_in_the_order_the_drawing_puts_them()
@@ -39,16 +37,15 @@ public class AutomationFormTests
     }
 
     /// <summary>
-    /// Story 41: a deleted block that comes back fails here, named so that a
-    /// later worker who thinks the page looks unfinished reads why it is short
-    /// before restoring one.
+    /// A deleted block that comes back fails here, named so that whoever thinks
+    /// the page looks unfinished reads why it is short before restoring one.
     /// </summary>
     /// <remarks>
-    /// <c>SAFETY</c> asked the owner to decide what runs cleanly while the game
-    /// saves; <c>LAST HANDOVER</c> broke down a payment he had already been
-    /// paid; <c>ACCEPT OFFERS</c> put a switch above four windows that already
-    /// say which windows are allowed; and the footer showed a list of customers
-    /// he sets on the customer.
+    /// <c>SAFETY</c> would ask the player to decide what runs cleanly while the
+    /// game saves; <c>LAST HANDOVER</c> would break down a payment already
+    /// received; <c>ACCEPT OFFERS</c> would say again what the four windows
+    /// already say; and a footer with a list of customers would repeat what is
+    /// set on the customer.
     /// </remarks>
     [Fact]
     public void None_of_the_blocks_he_deleted_is_on_the_page()
@@ -65,7 +62,7 @@ public class AutomationFormTests
     }
 
     /// <summary>
-    /// Story 28 in both directions: every key the preferences file creates is a
+    /// In both directions: every key the preferences file creates is a
     /// control the page draws, and every control the page draws is a key. One
     /// test over both lists, asserted whole, so neither can grow alone.
     /// </summary>
@@ -116,11 +113,9 @@ public class AutomationFormTests
     }
 
     /// <summary>
-    /// Story 28, and the one name that is left on it. The acceptance threshold
-    /// used to be here too and is drawn now as the chance floor under the
-    /// negotiation block; the handover ledger stays, because the owner asked for
-    /// it to be recorded and explicitly not surfaced. A second name appearing
-    /// here is a setting that has gone missing from the app.
+    /// The one name that is left on it is the handover ledger: it is recorded
+    /// to be read afterwards and not surfaced. A second name appearing here is
+    /// a setting that has gone missing from the app.
     /// </summary>
     [Fact]
     public void The_only_setting_left_out_of_the_page_is_the_handover_ledger()
@@ -131,7 +126,7 @@ public class AutomationFormTests
     // --- every question has two answers --------------------------------------
 
     /// <summary>
-    /// Stories 3 and 4. A fresh install answers every question with the game's
+    /// A fresh install answers every question with the game's
     /// own behaviour, and that answer is a ticked option rather than an empty
     /// box — so "not switched on" cannot be read as "broken".
     /// </summary>
@@ -158,9 +153,9 @@ public class AutomationFormTests
     }
 
     /// <summary>
-    /// Story 12: each <c>Automated</c> answer says what it automates, so that
-    /// the two price blocks cannot be confused — as both of us confused them —
-    /// without a second line of explanation beside the heading.
+    /// Each <c>Automated</c> answer says what it automates, so that the two
+    /// price blocks cannot be confused, without a second line of explanation
+    /// beside the heading.
     /// </summary>
     [Fact]
     public void Each_automated_answer_says_what_it_automates()
@@ -218,13 +213,10 @@ public class AutomationFormTests
     // --- where a handover may happen -----------------------------------------
 
     /// <summary>
-    /// Tickets 49 and 52: three answers, and <i>when I talk to them</i> is the
-    /// one a fresh install shows. The owner's complaint was that the deal
-    /// completed the moment its time arrived, wherever he was — <em>"Eigentlich
-    /// möchte ich schon noch hinfahren. Und das sollte auch default sein."</em>
-    /// Ticket 52 kept that answer and replaced its condition: <em>"Wenn ich
-    /// hingehe, dann soll halt warten, bis ich E drücke und dann den Deal
-    /// machen."</em>
+    /// Three answers, and <i>when I talk to them</i> is the one a fresh install
+    /// shows. A deal that completes the moment its time arrives, wherever the
+    /// player is, takes the drive out of the game; the player goes there,
+    /// presses <c>E</c>, and that is when the deal is made.
     /// </summary>
     [Fact]
     public void The_handover_has_three_answers_and_talking_to_them_is_the_default()
@@ -321,19 +313,15 @@ public class AutomationFormTests
     }
 
     /// <summary>
-    /// The owner asked for the line, and for it to say where the goods come
-    /// from: <em>"From anywhere sollte auch einen Hinweis haben, dass jeder
-    /// weiß: okay, wenn ich im Netzwerk unterwegs bin, dann geht das immer vom
-    /// Host."</em> It is one row rather than a line under the answer, because a
-    /// player has to be able to read it <em>before</em> choosing.
+    /// The line has to say whose goods go. It is one row rather than a line
+    /// under the answer, because a player has to be able to read it
+    /// <em>before</em> choosing.
     /// <para>
-    /// And it says the second half too, which he decided after asking whether
-    /// his <i>from anywhere</i> overrode a guest who had chosen otherwise. It
-    /// does: the contract list is shared and his copy reaches it from across the
-    /// map, so the guest's own answer never gets a turn. He was offered hiding
-    /// the option in multiplayer, keeping it with the warning, or gating it on
-    /// contracts about to expire, and he kept it with the warning. A later
-    /// reader who softens this line is undoing a decision.
+    /// And on the host's page it says the second half too: the host's <i>from
+    /// anywhere</i> overrides a guest who has chosen otherwise. The contract
+    /// list is shared and the host's copy reaches it from across the map, so
+    /// the guest's own answer never gets a turn. The option stays in
+    /// multiplayer, with the warning on it; a softer line would hide the cost.
     /// </para>
     /// </summary>
     [Fact]
@@ -374,7 +362,7 @@ public class AutomationFormTests
     }
 
     /// <summary>
-    /// Stories 14, 18 and 19 as they ended up: one number for the mod's caution,
+    /// One number for the mod's caution,
     /// under the answer that switches the negotiation on and one level further
     /// in. It is <c>Never offer below this chance</c> and not <c>aim for</c> —
     /// the search picks the rung that pays best and this only refuses what is
@@ -392,8 +380,7 @@ public class AutomationFormTests
         Assert.Equal(2, chance.Indent);
 
         // Host-only is asked of the block, which is what decides whether a guest
-        // is drawn it. The row used to carry a copy of the flag that nothing but
-        // a test ever read.
+        // is drawn it.
         Assert.True(Block(Form(AllOn()), "PRICE NEGOTIATION").HostOnly);
     }
 
@@ -404,19 +391,16 @@ public class AutomationFormTests
     /// </summary>
     /// <remarks>
     /// <para>
-    /// Found by the independent review, finding 16. The fallback used to carry
-    /// the range's own <c>Next</c>, which is empty at the top, so on such a
-    /// build the control stepped up only and then jammed: at 100% the floor
-    /// could be moved no further except by editing <c>MelonPreferences.cfg</c>.
-    /// The comment beside it said the fallback "steps the way the rest of the
-    /// app's rows do" — and the rest use <c>AutomationChoice.Ladder</c>, which
-    /// wraps, while this is a <c>Range</c>, which is blunt by design. Two
-    /// sentences about two different types.
+    /// The fallback must not carry the range's own <c>Next</c>, which is empty
+    /// at the top: on such a build the control would step up only and then jam,
+    /// and at 100% the floor could be moved no further except by editing
+    /// <c>MelonPreferences.cfg</c>. The other rows use
+    /// <c>AutomationChoice.Ladder</c>, which wraps, while this is a
+    /// <c>Range</c>, which is blunt by design.
     /// </para>
     /// <para>
-    /// A blunt end on a control with a <c>−</c> beside the <c>+</c> is what
-    /// <c>app.md</c> asks for and is kept. A single button that cannot come back
-    /// is a different thing.
+    /// A blunt end on a control with a <c>−</c> beside the <c>+</c> is kept. A
+    /// single button that cannot come back is a different thing.
     /// </para>
     /// </remarks>
     [Fact]
@@ -444,14 +428,13 @@ public class AutomationFormTests
     }
 
     /// <summary>
-    /// <b>And it carries no footnote.</b> The line the drawing put here —
-    /// "counts the relationship; the game's figure does not" — was read out of
-    /// the binary by ticket 37 and is false on both halves: the probe already
-    /// counts the relationship through the customer's budget and order days, and
-    /// what it cannot count is a leniency term no function of the probe's output
-    /// recovers. The other sentence, that a refusal costs relationship, is false
-    /// too: the -0.5 belongs to <c>CustomerRejectedDeal</c> and the counteroffer
-    /// path never reaches it. See the project notes.
+    /// <b>And it carries no footnote.</b> "Counts the relationship; the game's
+    /// figure does not" would be false on both halves: the probe already counts
+    /// the relationship through the customer's budget and order days, and what
+    /// it cannot count is a leniency term no function of the probe's output
+    /// recovers. That a refusal costs relationship would be false too: the -0.5
+    /// belongs to <c>CustomerRejectedDeal</c> and the counteroffer path never
+    /// reaches it.
     /// </summary>
     [Fact]
     public void The_chance_carries_no_footnote()
@@ -504,9 +487,8 @@ public class AutomationFormTests
     }
 
     /// <summary>
-    /// The number is typed as well as stepped. The owner asked for it twice and
-    /// in capitals, and the field is the game's own input — it was switched off,
-    /// not missing.
+    /// The number is typed as well as stepped, because the field is the game's
+    /// own input and stepping from end to end takes ten presses.
     /// </summary>
     [Theory]
     [InlineData("75", "0.75")]
@@ -568,7 +550,7 @@ public class AutomationFormTests
     // --- the accepted schedule -----------------------------------------------
 
     /// <summary>
-    /// Story 20, as ticket 45 redrew it: the windows sit inside the automated
+    /// The windows sit inside the automated
     /// answer, one level further in, with the hours the game reports for them
     /// — read at runtime and never written down here — and the sleep note one
     /// level further again, under Late Night.
@@ -633,7 +615,7 @@ public class AutomationFormTests
     }
 
     /// <summary>
-    /// Story 3 for the schedule: a fresh install is manual, with none of the
+    /// A fresh install is manual, with none of the
     /// four ticked, so neither half alone can make it act.
     /// </summary>
     [Fact]
@@ -693,7 +675,7 @@ public class AutomationFormTests
     }
 
     /// <summary>
-    /// Ticket 45's first criterion: all four blocks are built the same way. Each
+    /// All four blocks are built the same way. Each
     /// opens with <c>Manual (game's default)</c>, its answers sit one step in,
     /// and everything that only matters while it is automated sits further in.
     /// </summary>
@@ -725,17 +707,14 @@ public class AutomationFormTests
     // --- the handover block --------------------------------------------------
 
     /// <summary>
-    /// Ticket 34's guard, narrowed. It used to assert that the handover block is
-    /// one row, and that is not what it was protecting: the owner deleted the
-    /// board of one row per live contract, because the game already lists his
-    /// contracts and their times down the left of the screen and nobody opens a
-    /// phone app to read that twice. <em>"Ich werde doch nie da reingucken."</em>
+    /// No board of one row per live contract. The game already lists the
+    /// contracts and their times down the left of the screen, and nobody opens
+    /// a phone app to read that twice.
     /// </summary>
     /// <remarks>
-    /// So what is asserted is the absence of contract rows rather than a count —
-    /// which is what the guard's second assertion already checked, and what
-    /// leaves the block free to grow the answers the drawing gives it. There is
-    /// no longer a kind of row that means one contract, so the check is that
+    /// What is asserted is the absence of contract rows rather than a count,
+    /// which leaves the block free to grow the answers the drawing gives it.
+    /// There is no kind of row that means one contract, so the check is that
     /// nothing under the handover names one.
     /// </remarks>
     [Fact]
@@ -760,7 +739,7 @@ public class AutomationFormTests
     }
 
     /// <summary>
-    /// Story 22: the choice between delivering exactly what was ordered and
+    /// The choice between delivering exactly what was ordered and
     /// letting the automation round the grade up, drawn as the drawing draws it —
     /// inside the switch it depends on, with the footnote under both answers.
     /// </summary>
@@ -803,9 +782,8 @@ public class AutomationFormTests
     }
 
     /// <summary>
-    /// With cutting on, the footnote under the grade answers stops saying packages
-    /// cannot be split — the switch below it splits them. The owner's screenshot of
-    /// 2026-10-07 had both lines on screen at once.
+    /// With cutting on, the footnote under the grade answers stops saying
+    /// packages cannot be split — the switch below it splits them.
     /// </summary>
     [Fact]
     public void With_cutting_on_the_footnote_does_not_say_packages_cannot_be_split()
@@ -821,8 +799,7 @@ public class AutomationFormTests
     /// <summary>
     /// <i>May use a higher grade</i> is what a fresh install does, and it is the
     /// answer that is ticked rather than the absence of one. Both circles are
-    /// drawn either way; which one is filled is the whole of what this checks,
-    /// and <c>app.md</c> fills the second.
+    /// drawn either way; which one is filled is the whole of what this checks.
     /// </summary>
     [Fact]
     public void May_use_a_higher_grade_is_the_answer_a_fresh_install_shows()
@@ -931,7 +908,7 @@ public class AutomationFormTests
     }
 
     /// <summary>
-    /// Stories 9 and 10, held where they can fail: no status word and no count
+    /// Held where they can fail: no status word and no count
     /// reaches a row. The gates still say those things; they go to the debug
     /// file.
     /// </summary>

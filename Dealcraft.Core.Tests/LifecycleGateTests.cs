@@ -7,11 +7,10 @@ namespace Dealcraft.Core.Tests;
 /// The one safety rule, for every pass that acts on the world: whether anything
 /// may be done at all right now.
 ///
-/// It used to be stated for one pass alone, which meant the three other
-/// loops — scheduling, counter-offers, handover — had no save guard at all and
-/// would happily send a vanilla RPC into the middle of
-/// <c>SaveManager.IsSaving</c>. That is the defect this type exists to close, so
-/// the cases below are written once and every pass is named in them.
+/// Scheduling, counter-offers and handover need the save guard as much as any
+/// other loop: without it they would send a vanilla RPC into the middle of
+/// <c>SaveManager.IsSaving</c>. So the cases below are written once and every
+/// pass is named in them.
 /// </summary>
 public class LifecycleGateTests
 {
@@ -43,11 +42,9 @@ public class LifecycleGateTests
     }
 
     /// <summary>
-    /// The lesson the original paid for with save-state bugs, and the one
-    /// the project notes records: never act while the game is writing
-    /// the save. Waiting costs a frame; acting into a snapshot of the world
-    /// costs the save file. Every pass obeys it, not just the one that was
-    /// written last.
+    /// Never act while the game is writing the save. Waiting costs a frame;
+    /// acting into a snapshot of the world costs the save file. Every pass
+    /// obeys it.
     /// </summary>
     [Theory]
     [MemberData(nameof(EveryPass))]
@@ -60,10 +57,9 @@ public class LifecycleGateTests
     }
 
     /// <summary>
-    /// The main menu, and the seconds of a load before the world exists. Story
-    /// 19 asks the mod to do nothing while no save is loaded, and the seconds
-    /// after "Load" is pressed are exactly when a half-built world is easiest to
-    /// act on.
+    /// The main menu, and the seconds of a load before the world exists. The
+    /// mod does nothing while no save is loaded, and the seconds after "Load"
+    /// is pressed are exactly when a half-built world is easiest to act on.
     /// </summary>
     [Theory]
     [MemberData(nameof(EveryPass))]
@@ -160,8 +156,7 @@ public class LifecycleGateTests
     /// <summary>
     /// A guest disconnecting is not the host losing authority. The host still
     /// holds the server and its own client half, so the automation carries on
-    /// for the players who are still there — which is the ticket's "automation
-    /// continues on the host" stated at the seam. The gate has no notion of how
+    /// for the players who are still there. The gate has no notion of how
     /// many observers there are, and that is the point: nothing about a client
     /// coming or going reaches it.
     /// </summary>

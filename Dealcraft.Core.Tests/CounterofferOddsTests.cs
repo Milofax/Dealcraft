@@ -153,14 +153,13 @@ public class CounterofferOddsTests
     }
 
     /// <summary>
-    /// Lisa Gardener's own numbers, out of the owner's session.
+    /// A customer's numbers out of a real game.
     /// </summary>
     /// <remarks>
     /// She offered three units for $780 — $260 each — against a market value of
     /// $203 and a listed price of $250. Countering at the listed price is a
     /// better deal for her than the one she proposed, so she takes it for
-    /// certain. The mod answered zero at every price that night, which is what
-    /// sent the search home empty.
+    /// certain. A zero here would send the search home empty.
     /// </remarks>
     [Fact]
     public void The_owners_own_customer_takes_a_counter_at_his_listed_price()
@@ -174,13 +173,13 @@ public class CounterofferOddsTests
             normalisedRelationship: 0.4f,
             budgetPerOrder: 632.5f);
 
-        // Three units at his listed price of $250 each.
+        // Three units at the listed price of $250 each.
         Assert.Equal(1f, CounterofferOdds.Of(lisa, 3, 750f));
 
         // And the bottom of the search's own range is not a refusal.
         Assert.Equal(1f, CounterofferOdds.Of(lisa, 3, 0f));
 
-        // Three times one order of hers, refused as it always was.
+        // Three times one order of hers, refused.
         Assert.Equal(0f, CounterofferOdds.Of(lisa, 3, 3f * 632.5f));
     }
 

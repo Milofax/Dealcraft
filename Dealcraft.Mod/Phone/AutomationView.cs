@@ -22,16 +22,11 @@ namespace Dealcraft.Phone;
 /// asset ships and nothing is styled by hand.
 /// </para>
 /// <para>
-/// <b>The chance floor is drawn with that stepper, and it is the second rung of
-/// the ladder <c>app.md</c> wrote down rather than the first.</b> The first is
-/// the game's own <c>UISlider</c> family, which exists — the feasibility review
-/// found <c>UI.Management.NumberFieldUI</c> part for part, and
-/// <c>ContactsApp.InfluenceSlider</c> on the phone itself — but whether it drags
-/// cleanly inside this page's own <c>ScrollRect</c> is reasoned from the type
-/// and has never been measured, and nobody has had this page on a screen. The
-/// stepper is the rung that is proven: it is cloned and drawn in this build
-/// already. Climbing back to the slider is a donor and a drag test, not a
-/// redesign — the form hands out the same row either way.
+/// <b>The chance floor is drawn with that stepper and not with a slider.</b>
+/// The game has a <c>UISlider</c> family, but whether one drags cleanly inside
+/// this page's own <c>ScrollRect</c> has never been measured, while the stepper
+/// is proven. A slider would be a donor and a drag test, not a redesign — the
+/// form hands out the same row either way.
 /// </para>
 /// <para>
 /// Nothing here decides anything either. The form says which rows exist, what
@@ -374,11 +369,9 @@ internal sealed class AutomationView
 
     /// <summary>The block's name, in the game's own section type.</summary>
     /// <remarks>
-    /// It used to carry what the block's gate said about it on the right —
-    /// <c>running</c>, <c>waiting</c>, <c>no window allowed</c>. The owner
-    /// deleted every one of them: <em>"Ich gehe davon aus, wenn ich es gesetzt
-    /// habe, dann läuft es."</em> The gates still say those things and they go to
-    /// the debug file, which is where a later reader should look for them.
+    /// It carries no word about what the block's gate says: a player who has
+    /// set something expects it to run. What the gates say goes to the debug
+    /// record.
     /// </remarks>
     private void Heading(RectTransform container, AutomationBlock block)
     {
@@ -403,7 +396,7 @@ internal sealed class AutomationView
 
         Widgets.SetActive(parts.Value, false);
 
-        Widgets.PlaceColumns(parts.Title, parts.Value, RowPadding, ColumnGap);
+        Widgets.PlaceColumns(parts.Title, parts.Value, RowPadding, RowPadding, ColumnGap);
         Widgets.MakeRow(row, _headingHeight);
         row.SetActive(true);
     }
@@ -463,7 +456,14 @@ internal sealed class AutomationView
         // The value column keeps clear of whatever was put at the right-hand end,
         // so a window's clock times and its tick are never drawn on top of one
         // another.
-        Widgets.PlaceColumns(parts.Title, parts.Value, RowPadding + taken, ColumnGap);
+        // The name leaves room for a tick on either kind of row, so the wider
+        // stepper does not move it out of the column of the ticked rows.
+        Widgets.PlaceColumns(
+            parts.Title,
+            parts.Value,
+            RowPadding + Mathf.Min(taken, _rowHeight + ColumnGap),
+            RowPadding + taken,
+            ColumnGap);
 
         // Only a row whose control could not be built falls back to the row's own
         // button: a tick and a stepper carry their own, and two things answering
@@ -552,12 +552,9 @@ internal sealed class AutomationView
     /// end looks like from the player's side.
     /// </para>
     /// <para>
-    /// <b>The field is typed into.</b> It was <c>readOnly</c> and
-    /// <c>interactable = false</c>, on the reasoning that a phone has nowhere to
-    /// type; the owner asked for typed entry twice and in capitals, and the
-    /// field is the game's own input, so it already knows how. It was switched
-    /// off, not missing. A row whose form takes nothing typed keeps it switched
-    /// off.
+    /// <b>The field is typed into.</b> The donor is the game's own input field,
+    /// so it already knows how. A row whose form takes nothing typed keeps it
+    /// switched off.
     /// </para>
     /// <para>
     /// The committed entry goes back to the form, which answers with a write or
@@ -591,6 +588,10 @@ internal sealed class AutomationView
             field.textComponent.alignment = TextAnchor.MiddleRight;
         }
 
+        // The donor holds a price and lets whole numbers through only, which
+        // would drop the percent sign of this value. What may be written is
+        // decided by the form, not by the field.
+        field.contentType = InputField.ContentType.Standard;
         field.SetTextWithoutNotify(form.Value);
 
         var rect = clone.GetComponent<RectTransform>();
@@ -746,7 +747,7 @@ internal sealed class AutomationView
             parts.Value.color = _layout.Style.Accent;
         }
 
-        Widgets.PlaceColumns(parts.Title, parts.Value, RowPadding, ColumnGap);
+        Widgets.PlaceColumns(parts.Title, parts.Value, RowPadding, RowPadding, ColumnGap);
         Widgets.MakeRow(rowObject, _rowHeight);
         rowObject.SetActive(true);
     }
@@ -861,8 +862,7 @@ internal sealed class AutomationView
 
     /// <summary>A block's name, for an object name and the log. Never empty.</summary>
     /// <remarks>
-    /// The one block with no heading is the note a guest's page opens with. The
-    /// footer this used to stand in for is gone.
+    /// The one block with no heading is the note a guest's page opens with.
     /// </remarks>
     private static string Named(AutomationBlock block) =>
         block.Title.Length > 0 ? block.Title : "NOTE";

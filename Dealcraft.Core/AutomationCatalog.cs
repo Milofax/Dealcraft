@@ -9,19 +9,18 @@ namespace Dealcraft.Core;
 /// </summary>
 /// <remarks>
 /// <para>
-/// This is the list the spec's rule is enforced against: "there is no second
-/// store, no in-memory-only setting and no setting that exists in one place but
-/// not the other. If it can be configured, it is in the file and it is in the
-/// app." <see cref="AutomationSetting.Key"/> is the entry name in the file, so
+/// This is the list one rule is enforced against: there is no second store, no
+/// in-memory-only setting and no setting that exists in one place but not the
+/// other. If it can be configured, it is in the file and it is in the
+/// app. <see cref="AutomationSetting.Key"/> is the entry name in the file, so
 /// the two halves of that promise are checkably the same setting rather than
 /// two things with similar titles.
 /// </para>
 /// <para>
 /// The labels are the drawing's, verbatim. Each "Automated" answer says what it
-/// automates, because the two price blocks cannot be told apart by their
-/// headings — both of us confused them — and the second line of explanation that
-/// would otherwise be needed beside each heading is exactly what the owner
-/// deleted.
+/// automates, because the two price blocks are easily confused by their
+/// headings alone, and a second line of explanation beside each heading would
+/// only be more to read.
 /// </para>
 /// <para>
 /// The handover's grade answer is spelled as its "yes": the key is on when a
@@ -31,15 +30,15 @@ namespace Dealcraft.Core;
 /// </para>
 /// <para>
 /// Every entry <em>this catalogue</em> describes is on the page. The acceptance
-/// threshold was the last one that was not, and it is drawn now as the chance
-/// floor under the negotiation block — <see cref="ChanceFloor"/> for what it
-/// means and why it is a floor rather than a target.
+/// threshold is drawn as the chance floor under the negotiation block —
+/// <see cref="ChanceFloor"/> for what it means and why it is a floor rather
+/// than a target.
 /// </para>
 /// <para>
 /// That is not the same sentence as "every key the preferences file holds is on
-/// the page", and it was read as it for a while. The file holds one key no
-/// catalogue describes, the handover ledger, and
-/// <see cref="AutomationForm.FileOnly"/> is where that is written down.
+/// the page". The file holds one key no catalogue describes, the handover
+/// ledger, and <see cref="AutomationForm.FileOnly"/> is where that is written
+/// down.
 /// </para>
 /// </remarks>
 public static class AutomationCatalog
@@ -61,7 +60,7 @@ public static class AutomationCatalog
 
                 // No line under it. "when I talk to them" is what closes the
                 // courier reading — the player is standing there with the goods,
-                // and he pressed E — and the drawing carries no footnote here.
+                // and has pressed E — and the drawing carries no footnote here.
                 summary: string.Empty,
 
                 // Not host-only, and it is the one switch that is not. A
@@ -129,8 +128,7 @@ public static class AutomationCatalog
                 // so where somebody editing by hand will see it.
                 ChanceFloor.Spelled(settings.AcceptanceProbabilityThreshold),
 
-                // No line under it. The footnote the drawing once carried here
-                // is false on both halves; see ChanceFloor.
+                // No line under it; see ChanceFloor for what it means.
                 summary: string.Empty,
 
                 // The counter it holds back is the host's to send, so it is the

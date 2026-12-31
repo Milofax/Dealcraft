@@ -12,9 +12,7 @@ namespace Dealcraft.Core.Tests.Scenarios;
 /// <remarks>
 /// <para>
 /// The heading travels with the number so that a scenario cannot be renamed
-/// without the test that drives it being edited in the same change — which is
-/// the ticket's own rule: <i>"A scenario edited and a test edited is one
-/// change."</i>
+/// without the test that drives it being edited in the same change.
 /// </para>
 /// <para>
 /// A second list of scenario titles would be a second store and would drift.
@@ -46,7 +44,7 @@ internal sealed class DrivesAttribute : Attribute
 /// true rather than claimed.</b> Every phrase a driver asserts goes through
 /// <see cref="Says"/> first, which fails if the phrase is not in that scenario's
 /// section of the file. So the tests cannot quietly outlive the sentences they
-/// were written for: the owner edits a line, and the driver quoting it goes red.
+/// were written for: a line is edited, and the driver quoting it goes red.
 /// </para>
 /// <para>
 /// Read as text, from the checkout, for the reason <see cref="AdapterSource"/>
@@ -60,12 +58,10 @@ internal static class TheScenarioFile
     /// Where the file lives, relative to the mod's own root.
     /// </summary>
     /// <remarks>
-    /// It used to be the project notes in the coordination
-    /// repo, which meant these thirty drivers could only run there: the public
-    /// repository is built from <c>src/Dealcraft</c> alone, so every one of them
-    /// failed from a clean copy and <c>bin/publish-dealcraft</c> refused to ship.
-    /// The scenarios are the mod's own acceptance criteria and are written for a
-    /// player, so they belong with the mod and go out with it.
+    /// With the mod rather than anywhere else, because the public repository is
+    /// built from this directory alone and the drivers have to run there. The
+    /// scenarios are the mod's own acceptance criteria and are written for a
+    /// player, so they go out with it.
     /// </remarks>
     public const string Path = "acceptance/scenarios.md";
 
@@ -94,8 +90,8 @@ internal static class TheScenarioFile
     /// </summary>
     /// <remarks>
     /// Whitespace-insensitive, because the file is wrapped at eighty columns and
-    /// a sentence the owner did not touch can still change which line it breaks
-    /// on. Nothing else is relaxed: the words and their order are the scenario's.
+    /// a sentence nobody touched can still change which line it breaks on.
+    /// Nothing else is relaxed: the words and their order are the scenario's.
     /// </remarks>
     public static string Says(int scenario, string phrase)
     {

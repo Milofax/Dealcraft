@@ -11,17 +11,15 @@ namespace Dealcraft.Core;
 /// <para>
 /// <b>The one thing in this mod the game does not let a player do.</b> It
 /// repackages only at a packaging station, so a brick in a pocket stays a brick.
-/// Cutting is the owner's deliberate exception, off by default, and it is tried
+/// Cutting is the one deliberate exception, off by default, and it is tried
 /// only once packing as the game allows has already overshot.
 /// </para>
 /// <para>
-/// It lives here, away from the inventory, because all of it is arithmetic and
-/// the arithmetic is what went wrong. The first version worked the same sums out
-/// inside the code that moves the goods, where the only way to check them was to
-/// play the game and count what was left — and what it got wrong was a slot
-/// holding more than one package, which is the case nobody thinks to try by
-/// hand. Both the plan and the taking now ask this, so "the plan and the take
-/// agree about the same bag" is structural rather than a comment on two copies.
+/// It lives here, away from the inventory, because all of it is arithmetic, and
+/// arithmetic inside the code that moves the goods could only be checked by
+/// playing the game and counting what was left. A slot holding more than one
+/// package is the case nobody thinks to try by hand. Both the plan and the
+/// taking ask this, so they agree about the same bag by construction.
 /// </para>
 /// </remarks>
 public static class PortionCut
@@ -246,14 +244,11 @@ public static class PortionCut
     /// </param>
     /// <remarks>
     /// <para>
-    /// <b>This is what decides how many places in the bag a cut costs, and it was
-    /// got wrong in the way that mattered most.</b> The first version packaged the
-    /// remainder in the largest packaging that divided it, on the reasoning that
-    /// fewest packages is tidiest. Seventeen units came back as three jars and two
-    /// baggies — two new stacks — and the owner counted the real cost before the
-    /// code did: <i>"Ich brauche pro Produkt immer drei Plätze."</i> Bricks, jars
-    /// and baggies, times every product he carries, in nine slots of which two hold
-    /// a bat and a skateboard.
+    /// <b>This is what decides how many places in the bag a cut costs.</b> The
+    /// largest packaging that divides the remainder gives the fewest packages,
+    /// but seventeen units then come back as three jars and two baggies — two
+    /// new stacks. With bricks, jars and baggies of every product that is three
+    /// places each, in a bag of nine slots.
     /// </para>
     /// <para>
     /// Fewest <em>stacks</em> is the thing to minimise, not fewest packages, because
@@ -296,8 +291,8 @@ public static class PortionCut
 
         // The remainder is under no such bound: it goes into the bag, not onto the
         // screen. One stack wherever one stack will do, and beside the player's own
-        // if there is room there — every stack is a place in his bag, and he has
-        // nine of them with a bat and a skateboard in two.
+        // if there is room there — every stack is a place in the bag, which has
+        // nine.
         List<PortionStack>? leftover =
             Stacks(unitsPerPackage - order, packagings, stackLimit, roomBeside);
 
@@ -324,9 +319,8 @@ public static class PortionCut
     /// that divides them exactly, if the packages will fit one slot.
     /// </summary>
     /// <remarks>
-    /// Largest, because that is the fewest packages — both what keeps the count
-    /// inside a slot and what the owner asked for, <i>"ich komme gar nicht mehr
-    /// mit den Tüten hinterher"</i>. Exactly, never rounded: a part-filled package
+    /// Largest, because that is the fewest packages, which keeps the count
+    /// inside a slot. Exactly, never rounded: a part-filled package
     /// would either short-change the customer or invent product.
     /// </remarks>
     private static bool OneStack(
@@ -370,7 +364,7 @@ public static class PortionCut
     /// is a place in the bag; a package is not. So seventeen units are seventeen
     /// baggies in one place rather than three jars and two baggies in two, and if
     /// the player already carries baggies of this product with room for seventeen,
-    /// they cost him no place at all.
+    /// they cost no place at all.
     /// </para>
     /// <para>
     /// Where no single packaging will hold the lot — the slot is smaller than the

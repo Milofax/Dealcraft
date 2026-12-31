@@ -12,14 +12,14 @@ namespace Dealcraft.Phone;
 /// <see cref="Owning"/> counts a scroll view as carrying a transform only if its
 /// own <c>content</c> is that transform or an ancestor of it. The nearest
 /// <see cref="ScrollRect"/> above something is not necessarily the one that
-/// moves it — a page can sit inside a scroll view of its own — and "nearest" was
-/// what the app had been using when it opened on the eleventh of forty-one
-/// customers while the log said the list stood at the top.
+/// moves it — a page can sit inside a scroll view of its own — and a page moved
+/// by the wrong one opens somewhere in the middle while the log says it stands
+/// at the top.
 /// </para>
 /// <para>
-/// That list is gone. What is left is read by <c>AppLayout</c>, which needs to
-/// know whether the donor's own scroll view moves the donor's own sections
-/// before it lends that view's feel to the settings page.
+/// It is read by <c>AppLayout</c>, which needs to know whether the donor's own
+/// scroll view moves the donor's own sections before it lends that view's feel
+/// to the settings page.
 /// </para>
 /// </remarks>
 internal static class ScrollProbe

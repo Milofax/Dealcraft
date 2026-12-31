@@ -7,9 +7,8 @@ namespace Dealcraft.Core;
 /// <para>
 /// A <c>RectTransform</c>'s rect is only meaningful after the engine has run a
 /// layout pass over it. Before that it reads zero — and zero is not a narrow
-/// row, it is no answer. The app's first build took it for an answer and
-/// reported "names fitted against a row 0 wide", which is a decision made
-/// against nothing and logged as a success.
+/// row, it is no answer. Taken for one, it fits every name against a row 0
+/// wide, which is a decision made against nothing and logged as a success.
 /// </para>
 /// <para>
 /// So every width, height or fraction that comes out of the scene passes

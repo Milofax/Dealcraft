@@ -80,8 +80,8 @@ public class ContractKeyTests
     }
 
     /// <summary>
-    /// Two customers can be offered a contract in the same minute, and on a busy
-    /// evening they will be.
+    /// Two customers can be offered a contract in the same minute, and on a
+    /// busy day they will be.
     /// </summary>
     [Fact]
     public void Two_customers_offering_in_the_same_minute_are_two_contracts()

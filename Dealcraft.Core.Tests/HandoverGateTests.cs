@@ -35,9 +35,8 @@ public class HandoverGateTests
     }
 
     /// <summary>
-    /// The rule this gate used to have, stated as the rule it now has. A guest
-    /// with Dealcraft hands over their own goods: the restriction was ours, not
-    /// the game's — <c>Customer.ProcessHandover</c> reads
+    /// A guest with Dealcraft hands over their own goods, because the game puts
+    /// no restriction there — <c>Customer.ProcessHandover</c> reads
     /// <c>IsClientInitialized</c> and calls <c>SendServerRpc</c>, which is the
     /// path a guest's own Done button takes.
     /// </summary>
@@ -108,18 +107,17 @@ public class HandoverGateTests
     }
 
     /// <summary>
-    /// The deal location used to stop the handover, and the game never asked it
-    /// of a player. <c>Customer.IsAtDealLocation()</c> has
-    /// two call sites in the game and both are inside
-    /// <c>DealerAttendDealBehaviour</c> — an NPC dealer delivering on your
-    /// behalf. This is the owner's own case: walking past a customer who has not
-    /// reached their spot.
+    /// The deal location does not stop the handover, because the game does not
+    /// ask it of a player. <c>Customer.IsAtDealLocation()</c> has two call
+    /// sites in the game and both are inside <c>DealerAttendDealBehaviour</c> —
+    /// an NPC dealer delivering on your behalf. The case is walking past a
+    /// customer who has not reached their spot.
     /// </summary>
     [Fact]
     public void Hands_over_to_a_customer_who_has_not_reached_the_deal_location()
     {
-        // The situation no longer carries IsAtDealLocation at all; this is the
-        // customer the six waited as, and the gate now answers for them.
+        // The situation carries no IsAtDealLocation at all; the gate answers
+        // for a customer who has not arrived.
         HandoverDecision decision = HandoverGate.Decide(Ready());
 
         Assert.Equal(HandoverAction.HandOver, decision.Action);
@@ -127,7 +125,8 @@ public class HandoverGateTests
     }
 
     /// <summary>
-    /// The delivery window used to stop it too. <c>Customer.IsDealTime()</c>
+    /// The delivery window does not stop it either.
+    /// <c>Customer.IsDealTime()</c>
     /// has two call sites, both in
     /// <c>Customer.OnMinPass</c>: one feeds the customer's debug log, the other
     /// gates <c>ShouldTryGenerateDeal</c>. Neither is the handover. The game's
@@ -144,8 +143,8 @@ public class HandoverGateTests
     }
 
     /// <summary>
-    /// And the two together, which is how Karen Kennedy's contract sat for three
-    /// minutes of the recorded session until the owner moved the clock by hand.
+    /// And the two together: a gate asking both would leave a contract standing
+    /// that the game would let the player complete.
     /// </summary>
     [Fact]
     public void The_games_two_answers_are_the_whole_of_the_test()
@@ -219,10 +218,9 @@ public class HandoverGateTests
     }
 
     /// <summary>
-    /// Ticket 52, and the trigger the owner named: <em>"Wenn ich hingehe, dann
-    /// soll halt warten, bis ich E drücke und dann den Deal machen."</em> A
-    /// sweep never carries the opening, so on the default answer a sweep waits
-    /// however ready the game says the customer is.
+    /// The player goes to the customer and presses <c>E</c>, and that is the
+    /// trigger. A sweep never carries the opening, so on the default answer a
+    /// sweep waits however ready the game says the customer is.
     /// </summary>
     [Fact]
     public void A_sweep_waits_because_the_player_has_not_talked_to_them()
@@ -240,8 +238,8 @@ public class HandoverGateTests
     }
 
     /// <summary>
-    /// And the opening is what lets it through, on that same pass rather than on
-    /// the next sweep. This is the whole of the ticket.
+    /// And the opening is what lets it through, on that same pass rather than
+    /// on the next sweep.
     /// </summary>
     [Fact]
     public void Opening_the_dialogue_hands_over_at_once()
@@ -253,8 +251,8 @@ public class HandoverGateTests
 
     /// <summary>
     /// Which of the two answers let a handover through goes into the decision
-    /// itself, so that <c>decisions.jsonl</c> can be read back by somebody who
-    /// does not know what the preferences file held at the time. Under the
+    /// itself, so that the record can be read back by somebody who does not
+    /// know what the preferences file held at the time. Under the
     /// default answer it names the dialogue opening, because the opening is what
     /// happened and the setting is only what the file held.
     /// </summary>
@@ -273,8 +271,7 @@ public class HandoverGateTests
     }
 
     /// <summary>
-    /// <em>From anywhere</em> is what the build did before this option existed,
-    /// and it behaves the same: it never asks whether anybody is talking to the
+    /// <em>From anywhere</em> never asks whether anybody is talking to the
     /// customer, so a sweep completes it.
     /// </summary>
     [Fact]
@@ -313,9 +310,8 @@ public class HandoverGateTests
     /// <summary>
     /// And the game's own readiness answer is asked before the trigger, because a
     /// customer the game does not report as ready is not made ready by being
-    /// talked to. This is the case the owner's session ran into: at 20:39:07Z
-    /// <c>IsReadyForHandover(true)</c> was false, and the reason the record kept
-    /// says so rather than blaming the player.
+    /// talked to. The reason the record keeps says so rather than blaming the
+    /// player.
     /// </summary>
     [Fact]
     public void The_games_own_readiness_is_asked_before_the_trigger()
@@ -341,17 +337,14 @@ public class HandoverGateTests
     }
 
     /// <summary>
-    /// Ticket 52 removed the proximity gate rather than leaving it unreachable,
-    /// and a deletion stays deleted only if something fails when it comes back.
+    /// There is no proximity gate, and a deletion stays deleted only if
+    /// something fails when it comes back.
     /// </summary>
     /// <remarks>
-    /// The reading behind it was sound and is still in
-    /// the project notes; what went is the mod holding a distance at
-    /// all, and with it the one figure in this feature that was never read out of
-    /// the binary — the mod runs no raycast, so it measured root to root. A
-    /// worker who adds a distance back is re-opening that, and the ticket says
-    /// why it is not wanted: a distance was a proxy for intent and the owner has
-    /// named the intent.
+    /// A distance would only be a proxy for intent, and pressing <c>E</c>
+    /// states the intent itself. It would also be the mod's own figure rather
+    /// than the game's: the mod runs no raycast, so it could only measure root
+    /// to root.
     /// </remarks>
     [Fact]
     public void The_gate_holds_no_distance_and_is_not_given_one()

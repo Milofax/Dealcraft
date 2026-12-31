@@ -6,11 +6,10 @@ namespace Dealcraft;
 /// <remarks>
 /// <para>
 /// <b>A property of the build, not a setting.</b> The two diagnostic files —
-/// <c>decisions.jsonl</c> and <c>handover-ledger.jsonl</c> — are instruments for
-/// whoever is working on the mod. They found every real defect this project has
-/// had, including five that 767 passing tests did not, so the machine the work
-/// happens on keeps them on. A player who installed the mod to play a game is
-/// not debugging it and should not be writing a file every time a customer says
+/// the decision record and the handover ledger — are instruments for whoever is
+/// working on the mod, and they find defects that passing tests do not. A
+/// player who installed the mod to play a game is not debugging it and should
+/// not be writing a file every time a customer says
 /// no.
 /// </para>
 /// <para>
@@ -23,9 +22,9 @@ namespace Dealcraft;
 /// The handover ledger keeps its own file-only key on top of this. That is
 /// deliberate: it is the one instrument a player might be asked to switch on to
 /// send a bug report, and a released build can still do that. The decision
-/// record has no key at all, in the file or in the app, which is the rule
-/// <c>CLAUDE.md</c> states — a preferences key the interface cannot account for
-/// is a defect — and this does not weaken it.
+/// record has no key at all, in the file or in the app: a preferences key the
+/// interface cannot account for is a defect, and this does not weaken that
+/// rule.
 /// </para>
 /// </remarks>
 internal static class Diagnostics

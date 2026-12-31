@@ -7,15 +7,11 @@ namespace Dealcraft.Core.Tests;
 /// <summary>
 /// Midnight, and what has to survive it.
 ///
-/// The ticket's rule is "anything keyed on a day index must survive the wrap".
-/// One thing in this mod touches a day: the contract key embeds the game's
+/// Anything keyed on a day index must survive the wrap. One thing in this mod
+/// touches a day: the contract key embeds the game's
 /// elapsed-day counter. The scheduled windows deliberately do not — they are
 /// clock times the game reports, with no day in them at all, which is why a deal
 /// keeps its window when the day turns over.
-///
-/// There used to be a second: a customer's order days ran round a seven-day
-/// week, for a row on the Customers tab. The tab is gone and so is
-/// <c>OrderSchedule</c>, so the wrap it needed is not a case any more.
 ///
 /// The key's own cases are in <see cref="ContractKeyTests"/>. These are the
 /// others.

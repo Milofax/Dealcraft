@@ -38,10 +38,10 @@ public static class ChanceFloor
 {
     /// <summary>The MelonPreferences entry, and the row's identity.</summary>
     /// <remarks>
-    /// The key the acceptance threshold has always had. It is the same setting:
-    /// it was the one confidence the search settled for and it is now the chance
-    /// no counter may go under, so renaming it would leave an orphan in every
-    /// preferences file on disk for a change of meaning the description states.
+    /// The same setting under every meaning it has had: a file that already
+    /// holds the key keeps its value, and renaming it would leave an orphan in
+    /// every preferences file on disk for a change of meaning the description
+    /// states.
     /// </remarks>
     public const string Key = "AcceptanceProbabilityThreshold";
 

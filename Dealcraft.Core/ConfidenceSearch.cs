@@ -64,8 +64,9 @@ public readonly struct BestOffer
 /// number to choose.
 /// </para>
 /// <para>
-/// <c>AcceptanceProbabilityThreshold</c> stopped being that number because of
-/// it. It is on the app as <see cref="ChanceFloor"/>: <see cref="Best"/> skips
+/// <c>AcceptanceProbabilityThreshold</c> is therefore not that number but a
+/// floor. It is on the app as <see cref="ChanceFloor"/>: <see cref="Best"/>
+/// skips
 /// every rung whose chance is under it and ranks the rest by worth alone, and
 /// <see cref="CounterofferGate.Send"/> checks the winner once more.
 /// </para>
@@ -90,19 +91,15 @@ public static class ConfidenceSearch
     /// </summary>
     /// <remarks>
     /// <para>
-    /// These used to live in <c>AutomationCatalog</c> as the ladder a player
-    /// stepped through. They are here now because this is the only thing left
-    /// that reads them.
+    /// Here because this is the only thing that reads them.
     /// </para>
     /// <para>
-    /// <b>The top rung is <c>1.0</c> and it was <c>0.95</c>.</b> The ladder is
-    /// what the winning offer's chance is read off, and
-    /// <see cref="ChanceFloor"/> lets a player refuse anything under 100% — so a
-    /// ladder stopping at 0.95 would make the top of their control mean "never
-    /// counter at all" rather than "only when it is certain". A rung whose curve
-    /// finds nothing costs one bisection and is passed over by
-    /// <see cref="Best"/>, which is what the old comment about 0.95 rarely
-    /// reaching the asking price was really describing.
+    /// <b>The top rung is <c>1.0</c>.</b> The ladder is what the winning
+    /// offer's chance is read off, and <see cref="ChanceFloor"/> lets a player
+    /// refuse anything under 100% — so a ladder stopping at 0.95 would make the
+    /// top of their control mean "never counter at all" rather than "only when
+    /// it is certain". A rung whose curve finds nothing costs one bisection and
+    /// is passed over by <see cref="Best"/>.
     /// </para>
     /// </remarks>
     public static IReadOnlyList<float> Rungs { get; } =
@@ -132,16 +129,12 @@ public static class ConfidenceSearch
             }
 
             // The player's floor is a constraint on the search, not a veto on
-            // its answer. It used to be the veto: the search maximised
-            // chance x price with no knowledge of the floor, and the gate held
-            // the winner against it afterwards. Expected value peaks in the
-            // middle of a probability curve, so the winner was at about half
-            // confidence every time - the owner's session of 2026-09-19 has
-            // three of them at exactly 50% - and any floor above that refused
-            // everything, however good an offer sat higher up the curve. The
-            // comparison is OfferAcceptance's, the same one the gate and the
-            // curve use, so a rung this keeps cannot be one the gate then
-            // refuses.
+            // its answer. Expected value peaks in the middle of a probability
+            // curve, so a winner picked without the floor sits at about half
+            // confidence, and any floor above that would refuse everything,
+            // however good an offer sits higher up the curve. The comparison is
+            // OfferAcceptance's, the same one the gate and the curve use, so a
+            // rung this keeps cannot be one the gate then refuses.
             if (!OfferAcceptance.ClearsThreshold(attempt.Chance, floor))
             {
                 // Kept so the refusal can name it. A rung that found a real
@@ -175,10 +168,8 @@ public static class ConfidenceSearch
         }
 
         // A rung did find a price and the floor took it away. Say which, rather
-        // than handing back that rung's offer with a chance of zero attached -
-        // which is what this did on 2026-09-19, so six negotiations in a row
-        // reported "would be taken 0% of the time" about offers the customer
-        // would have taken half the time.
+        // than handing back that rung's offer with a chance of zero attached,
+        // which would read as an offer the customer never takes.
         if (bestRefused.Offer.HasOffer)
         {
             return new BestOffer(

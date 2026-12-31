@@ -72,7 +72,7 @@ public class CounterofferPlanTests
     }
 
     /// <summary>
-    /// The ticket's rule: the screen's limits are hard. A recommendation past
+    /// The screen's limits are hard. A recommendation past
     /// one of them is offered at the limit, and the reason says so rather than
     /// reporting a number nobody will see.
     /// </summary>
@@ -124,9 +124,9 @@ public class CounterofferPlanTests
     }
 
     /// <summary>
-    /// The ticket's fourth box. Planning the offer the screen already holds
-    /// asks the quantity control for no step at all, so a second press of Apply
-    /// is a press that does nothing rather than a deal of twice the size.
+    /// Planning the offer the screen already holds asks the quantity control
+    /// for no step at all, so a second press is a press that does nothing
+    /// rather than a deal of twice the size.
     /// </summary>
     [Fact]
     public void Applying_the_plan_a_second_time_asks_for_no_change()

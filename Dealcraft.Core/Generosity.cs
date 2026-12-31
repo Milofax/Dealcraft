@@ -27,12 +27,11 @@ public readonly struct Packaging
 /// <summary>
 /// What packaging rounding an order up is worth, and why it cannot be farmed.
 /// <para>
-/// The owner asked whether over-delivering can be farmed. It cannot, and two
-/// readings in the project notes settle it between them.
+/// Over-delivering cannot be farmed, for two reasons.
 /// </para>
 /// <para>
-/// <b>The bonus is flat.</b> <c>(delivered − requested) × 10</c>, in dollars,
-/// read at. Not a share of the payment.
+/// <b>The bonus is flat.</b> <c>(delivered − requested) × 10</c>, in dollars.
+/// Not a share of the payment.
 /// </para>
 /// <para>
 /// <b>And it is capped by the package.</b> The match loop takes
@@ -76,8 +75,7 @@ public static class Generosity
     public const float BonusPerUnit = 10f;
 
     /// <summary>
-    /// The package sizes the game ships, smallest first, as named and sized in
-    /// the project notes.
+    /// The package sizes the game ships, smallest first.
     /// </summary>
     /// <remarks>
     /// Held here rather than read from <c>PackagingDefinition</c>, because the

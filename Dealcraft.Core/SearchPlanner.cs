@@ -19,7 +19,7 @@ namespace Dealcraft.Core;
 /// else. In particular it is <b>not</b> a count of counteroffers: the player
 /// gets exactly one of those, and spending it is
 /// <c>Customer.SendCounteroffer</c>, which clears the standing offer's
-/// responses. See the project notes.</para>
+/// responses.</para>
 /// </remarks>
 public static class SearchPlanner
 {
@@ -27,9 +27,9 @@ public static class SearchPlanner
     /// The most price points one curve may examine.
     /// </summary>
     /// <remarks>
-    /// This was <c>MaxProbesPerNegotiation</c> in the preferences file, and it
-    /// is a constant now because it was never a decision about a business: it is
-    /// a performance knob, and it is the one figure that could switch a feature
+    /// A constant and not a setting, because it is no decision about a
+    /// business: it is a performance knob, and it is the one figure that could
+    /// switch a feature
     /// off by accident — a budget too small for the price range on screen makes
     /// every curve impossible. A probe is <c>Customer.GetOfferSuccessChance</c>,
     /// which reads the customer in memory and sends nothing, so the cost is
@@ -114,11 +114,9 @@ public static class SearchPlanner
     {
         float needed = range / steps;
 
-        // A short-circuit, not a decision: the ladder's first rung is 1, and
-        // `1 >= needed` holds for every needed at or under it, so the loop below
-        // would answer the same. Said here because mutation testing flags this
-        // line as reachable-but-unkillable every time, and it is worth knowing
-        // that is the reason rather than a missing test.
+        // A short-circuit, not a decision: the ladder's first rung is 1, and `1
+        // >= needed` holds for every needed at or under it, so the loop below
+        // would answer the same.
         if (needed <= FinestStep)
         {
             return FinestStep;

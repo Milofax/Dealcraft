@@ -15,8 +15,7 @@ namespace Dealcraft;
 /// The switch that turns the automation on at all is <c>AutoCounterOffer</c>,
 /// which is shared with the other two automation switches. With it off this
 /// feature does nothing at all and the player answers their customers by hand,
-/// which is the game's own behaviour and what the page's off state says. It used
-/// to name the overlay's Apply button here; the overlay is deleted.
+/// which is the game's own behaviour and what the page's off state says.
 /// </para>
 /// </remarks>
 internal sealed class CounterofferAutomationFeature : Feature

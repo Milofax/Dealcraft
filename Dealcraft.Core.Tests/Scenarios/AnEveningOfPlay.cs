@@ -27,15 +27,13 @@ internal static class AnEveningOfPlay
     /// The counteroffer screen, as the scenarios use it.
     /// </summary>
     /// <remarks>
-    /// <b>These four numbers are the one input stage 1b cannot read.</b> The mod
-    /// takes them off the live screen — <c>CounterofferInterface.MinQuantity</c>,
-    /// <c>screen.MaxQuantity</c> and the price selector's ends — and they are
-    /// Unity inspector fields on the prefab, not constants in
-    /// <c>Assembly-CSharp.dll</c>, so can see the
-    /// fields and not their values. A screen roomier than any deal here is
-    /// therefore assumed, which is the assumption that keeps the screen out of
-    /// every scenario's answer: nothing below is ever clamped by it. Stage 2
-    /// reads the real four off a running game.
+    /// <b>These four numbers are the one input a test cannot read.</b> The mod
+    /// takes them off the live screen —
+    /// <c>CounterofferInterface.MinQuantity</c>, <c>screen.MaxQuantity</c> and
+    /// the price selector's ends — and they are set on the screen itself, not
+    /// in code. A screen roomier than any deal here is therefore assumed, which
+    /// keeps the screen out of every scenario's answer: nothing below is ever
+    /// clamped by it.
     /// </remarks>
     public static CounterofferLimits TheCounterofferScreen { get; } =
         new(minQuantity: 1, maxQuantity: 20, minPrice: 1f, maxPrice: 10_000f);
@@ -76,8 +74,7 @@ internal static class AnEveningOfPlay
     /// This is the value <c>Customer.GetOfferSuccessChance</c> returns and
     /// nothing more. It is monotone in price, which is what
     /// <see cref="PriceCurveSearch"/> bisects against; the game's own figure is
-    /// too, and the project notes establishes that it rolls no
-    /// dice.
+    /// too, and it rolls no dice.
     /// </para>
     /// <para>
     /// <b>A scenario that names one point on a curve has not named the curve.</b>
@@ -162,16 +159,16 @@ internal static class AFullyConfiguredPage
 /// the file currently gives it.
 /// </summary>
 /// <remarks>
-/// Ticket 29 asks for exactly this — <i>"A scenario with no driver is itself
-/// reported, so the set cannot rot"</i> — and it is the one test here that fails
-/// when nobody has done anything, which is the point of it.
+/// A scenario with no driver is itself reported, so the set cannot rot. This is
+/// the one test here that fails when nobody has done anything, which is the
+/// point of it.
 /// </remarks>
 public class TheSetOfScenariosTests
 {
     /// <summary>
-    /// Scenario 8 is the owner's, played with real players. Stage 1b cannot
-    /// produce its one condition — two machines, two players, one shared roster
-    /// — so it has no driver and must not be given a green one.
+    /// Scenario 8 is played by hand with real players. A test cannot produce
+    /// its one condition — two machines, two players, one shared roster — so it
+    /// has no driver and must not be given a green one.
     /// </summary>
     private const int PlayedWithFriends = 8;
 
@@ -216,9 +213,8 @@ public class TheSetOfScenariosTests
     }
 
     /// <summary>
-    /// Scenario 8 is not claimed from here. `proof.md` puts it in stage 3 and
-    /// `scenarios.md` says so itself; a driver appearing for it would be the
-    /// claim this test exists to stop.
+    /// Scenario 8 is not claimed from here, and `scenarios.md` says so itself;
+    /// a driver appearing for it would be the claim this test exists to stop.
     /// </summary>
     [Fact]
     public void Scenario_eight_is_played_with_friends_and_is_not_driven_here()
@@ -228,7 +224,7 @@ public class TheSetOfScenariosTests
 
         TheScenarioFile.Says(
             PlayedWithFriends,
-            "**This one is tested by the owner with real players.** Not claimed as passing");
+            "**This one is tested by hand with real players.** Not claimed as passing");
     }
 
     /// <summary>

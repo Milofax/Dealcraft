@@ -97,9 +97,7 @@ public class PricingRecommendationTests
     /// everybody.
     /// </summary>
     /// <remarks>
-    /// The owner asked for this before it happened: <i>"sonst optimiert es sich
-    /// immer weiter, bis dann doch ein Kunde ein Ding für 5 Dollar haben möchte.
-    /// Das geht natürlich nicht."</i> Keeping the most customers is the rule, and
+    /// Keeping the most customers is the rule, and
     /// without a floor it is a ratchet — every new customer with a low cliff
     /// lowers the price for all of them, for ever, because the rule can never
     /// choose to lose one.
@@ -165,9 +163,8 @@ public class PricingRecommendationTests
     /// And a unit worth making is a reason to let the cheapest customer go.
     /// </summary>
     /// <remarks>
-    /// The owner's own case: Herbert ordering eleven units at a listed $151 pays
-    /// about what he would pay for three at $500, and the eight extra have to be
-    /// made. <i>"Ich komme gar nicht mehr mit den Tüten hinterher."</i>
+    /// Somebody ordering eleven units at a listed $151 pays about what they
+    /// would pay for three at $500, and the eight extra have to be made.
     /// </remarks>
     [Fact]
     public void A_unit_that_costs_something_to_make_raises_the_price()
@@ -217,8 +214,7 @@ public class PricingRecommendationTests
     [Fact]
     public void The_points_it_evaluated_come_back_with_the_winner()
     {
-        // The ladder on the Products tab is these, and they were already being
-        // worked out inside this call and thrown away.
+        // The rungs this call works out on the way to its answer.
         PricingRecommendation best = PricingRecommendation.Best(new[]
         {
             Candidate("Jessi", quantity: 5, pricePerUnit: 40f),

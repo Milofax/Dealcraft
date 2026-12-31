@@ -10,12 +10,10 @@ namespace Dealcraft.Core.Tests;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Every other test in this assembly trusts <see cref="PreferencesFile"/> to say
-/// which keys the adapter declares. It was trusted before, and it was wrong: the
-/// scraper understood three spellings of a <c>CreateEntry</c> call and returned
-/// nothing at all for the fourth, so a shipping key was invisible on both sides
-/// of the comparison and the test passed by subtracting it from each. Nobody had
-/// ever seen it fail.
+/// Every other test in this assembly trusts <see cref="PreferencesFile"/> to
+/// say which keys the adapter declares. A scraper that misses one spelling of a
+/// <c>CreateEntry</c> call makes a shipping key invisible on both sides of the
+/// comparison, and the test then passes by subtracting it from each.
 /// </para>
 /// <para>
 /// So these are the cases where it must fail, and they run on source written

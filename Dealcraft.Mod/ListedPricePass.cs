@@ -13,8 +13,7 @@ namespace Dealcraft;
 /// </summary>
 /// <remarks>
 /// <para>
-/// One decision for the whole book, which is what the owner asked for —
-/// <i>überall</i>, not a button per product. The pass walks
+/// One decision for the whole book, not a button per product. The pass walks
 /// <c>ProductManager.ListedProducts</c>, asks
 /// <see cref="ProductValuationReader"/> what each is worth to the player's
 /// customers, and writes the price
@@ -31,7 +30,7 @@ namespace Dealcraft;
 /// <para>
 /// <b>Turning it off writes nothing and restores nothing.</b> Prices stay where
 /// the last pass put them. Restoring is a second behaviour with a store of its
-/// own and the owner did not ask for one; the switch's own line says so.
+/// own; the switch's own line says so.
 /// </para>
 /// <para>
 /// Priced in whole passes rather than per frame: a reading asks the game about
@@ -160,6 +159,10 @@ internal sealed class ListedPricePass
         }
     }
 
+    /// <summary>
+    /// Work out what one listed product should cost, and write the price where it
+    /// differs.
+    /// </summary>
     private void Consider(ProductDefinition product)
     {
         ProductValuation valuation = ProductValuationReader.Read(product);
@@ -204,9 +207,7 @@ internal sealed class ListedPricePass
         // rather than a line only a running game reaches.
         //
         // The market value rides with it too. It is the floor no price may go
-        // under, and it was the one figure in this decision that was never
-        // written down — so when the owner asked whether his $151 had undercut
-        // it, neither of us could answer from the log.
+        // under, so the log has to show whether a price has undercut it.
         string reason = valuation.Explaining(decision.Reason)
             + $" [suggested {valuation.MarketValue:0.##} a unit, base {valuation.BasePrice:0.##}]";
 
@@ -266,12 +267,10 @@ internal sealed class ListedPricePass
     /// why.
     /// </summary>
     /// <remarks>
-    /// This is the pass with the most to answer for. <c>app.md</c> states the
-    /// cost of deleting the <c>Products</c> tab plainly: <c>LIST IT AT</c> was
-    /// the only place a listed price that silently costs customers was visible,
-    /// overpricing produces no refusals but silence, and with the tab gone the
-    /// price is visible nowhere in the game. So the record carries both sides
-    /// of every move and the sentence that argued for it.
+    /// This is the pass with the most to answer for. Overpricing produces no
+    /// refusals but silence, and nothing in the game shows a listed price that
+    /// costs customers. So the record carries both sides of every move and the
+    /// sentence that argued for it.
     /// </remarks>
     private static void Record(ProductValuation valuation, in ListedPriceDecision decision, string reason) =>
         DecisionRecord.ListedPrice(
@@ -284,15 +283,12 @@ internal sealed class ListedPricePass
 
     /// <summary>
     /// The game's own limits on a listed price and on one order, said once a
-    /// session because they are the figures that were argued about.
+    /// session because every price is held against them.
     /// </summary>
     /// <remarks>
-    /// Ticket 51 turned on what <c>ProductManager.MAX_PRICE</c> reads at
-    /// runtime, and it could not be answered from the owner's four sessions
-    /// because nothing ever printed it. It is meant to be the literal <c>999</c>,
-    /// and the Il2CppInterop read of a literal is sound — but meant is not the
-    /// same as seen in a run, and only the run decides. This is the line that
-    /// shows it.
+    /// <c>ProductManager.MAX_PRICE</c> is meant to be the literal <c>999</c>,
+    /// but meant is not the same as seen in a run, and only the run decides.
+    /// This is the line that shows it.
     /// </remarks>
     private void SayTheLimits() =>
         Say(

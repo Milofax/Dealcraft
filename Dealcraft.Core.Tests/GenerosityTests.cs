@@ -9,7 +9,6 @@ public class GenerosityTests
     [Fact]
     public void The_bonus_is_ten_dollars_a_unit_flat()
     {
-        // docs/handover-truth.md, "The Generosity Bonus, read out in full":
         // (delivered - requested) x 10, in dollars, flat. Not a share of the
         // payment.
         Assert.Equal(10f, Generosity.BonusPerUnit, 4);
@@ -44,7 +43,7 @@ public class GenerosityTests
     [Fact]
     public void The_three_packagings_are_the_ones_the_game_ships()
     {
-        // Named and sized in docs/handover-truth.md. The ceiling table on the
+        // The ceiling table on the
         // product panel is these three and nothing else.
         Assert.Equal(
             new[] { "baggie", "jar", "brick" },

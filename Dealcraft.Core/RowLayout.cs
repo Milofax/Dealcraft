@@ -3,14 +3,9 @@ namespace Dealcraft.Core;
 /// <summary>
 /// How tall a row of the app is.
 /// <para>
-/// The first build drew its rows as the Product Manager's square product tiles,
-/// which are sized for an icon, and put two lines of text in one. What is left
-/// of that lesson is the height: a row is one line of type plus the same again
-/// in air, and never thinner than a floor.
-/// </para>
-/// <para>
-/// It also carried <c>Shorten</c>, which dropped whole words off a name too wide
-/// for its column. That was the master list's rule and the master list is gone.
+/// A row is one line of type plus the same again in air, and never thinner than
+/// a floor. The Product Manager's square tiles are sized for an icon and too
+/// tight for text.
 /// </para>
 /// <para>
 /// Pure arithmetic over plain values. The renderer measures the real type with
@@ -27,8 +22,8 @@ public static class RowLayout
 
     /// <summary>
     /// A row is one line of type plus the same again in air. A row exactly one
-    /// line tall lets one name's descenders touch the next name's capitals, which
-    /// is most of why the first build's list read as a single block.
+    /// line tall lets one name's descenders touch the next name's capitals, and
+    /// the list then reads as a single block.
     /// </summary>
     private const float LinesPerRow = 1.8f;
 

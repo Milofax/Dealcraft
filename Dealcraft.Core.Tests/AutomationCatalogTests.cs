@@ -42,7 +42,7 @@ public class AutomationCatalogTests
     /// than a slip. The file holds a chance, 0..1, because that is the unit the
     /// game's own figure is in and the unit every reader of the setting works
     /// in; the player is shown whole percent, because that is what the game
-    /// shows them and what <c>app.md</c> draws. What a press writes back is the
+    /// shows them. What a press writes back is the
     /// file's spelling, so the file is still the only store — and the
     /// preference's own description says which unit it holds, where somebody
     /// editing by hand will see it.
@@ -60,10 +60,9 @@ public class AutomationCatalogTests
     }
 
     /// <summary>
-    /// Section 4 of the redesign, held to rather than promised: the paragraphs
-    /// that used to sit beside every setting are gone, and what replaced them is
-    /// one line short enough to read at a glance. Where a control needs a
-    /// paragraph, the control is wrong.
+    /// One line per setting, short enough to read at a glance, and no paragraph
+    /// beside a control. Where a control needs a paragraph, the control is
+    /// wrong.
     /// </summary>
     [Fact]
     public void Every_row_has_a_title_a_value_and_at_most_one_short_line()
@@ -94,12 +93,9 @@ public class AutomationCatalogTests
     /// deliveries; the row would be lying if it said otherwise.
     /// </para>
     /// <para>
-    /// <b>The chance floor is.</b> It was not, while it was a threshold the
-    /// advisor overlay drew for whoever was looking at it. The overlay is gone
-    /// and the two things that read it now, the search and
-    /// <c>CounterofferGate.Send</c>, run on the host alone — so a guest's copy of
-    /// this setting would hold nothing back, and the row would be telling them it
-    /// does something.
+    /// <b>The chance floor is.</b> The two things that read it, the search and
+    /// <c>CounterofferGate.Send</c>, run on the host alone — so a guest's copy
+    /// of this setting holds nothing back, and the row would be telling them it
     /// </para>
     /// </remarks>
     [Fact]
@@ -119,10 +115,10 @@ public class AutomationCatalogTests
     }
 
     /// <summary>
-    /// The spec's rule, checked rather than promised: "there is no second store,
-    /// no in-memory-only setting and no setting that exists in one place but not
+    /// Checked rather than promised: there is no second store, no
+    /// in-memory-only setting and no setting that exists in one place but not
     /// the other. If it can be configured, it is in the file and it is in the
-    /// app."
+    /// app.
     ///
     /// The file half of that lives in the Il2Cpp adapter, where no test may
     /// follow it, so the entry names are read out of its source. A setting
@@ -191,12 +187,9 @@ public class AutomationCatalogTests
     }
 
     /// <summary>
-    /// The other half of the spec's "both ways" rule: "a change made there
-    /// writes straight back".
-    ///
-    /// There used to be an exception — a comma-separated list of customer names,
-    /// which is free text the phone has nowhere to type. The list is deleted, so
-    /// there is none: every setting the mod holds can be changed from the app.
+    /// The other half of the same rule: a change made in the app writes
+    /// straight back. There is no exception: every setting the mod holds can be
+    /// changed from the app.
     /// </summary>
     [Fact]
     public void Every_setting_can_be_changed_from_the_app()

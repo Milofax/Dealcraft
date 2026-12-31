@@ -46,20 +46,9 @@ internal sealed class DonorControls
     /// game only ever reads.
     /// </summary>
     /// <remarks>
-    /// Nothing draws it today. It is kept because the handle is the expensive
-    /// half — it is read here, before <c>AppPageView</c> clears the app's
-    /// content, and cannot be taken afterwards.
-    /// <para>
-    /// A recipe for turning a copy of it into a read-only fill did exist, in
-    /// <c>DetailStrip.FromScrollbar</c> in <c>Phone/Gauges.cs</c>, and ticket 38
-    /// deleted it with the two tabs that were its only callers. It was four
-    /// lines of configuration — <c>transition</c>, <c>interactable</c>,
-    /// <c>navigation</c> and <c>direction</c> off or fixed, the prefab's own
-    /// listeners switched off, then <c>value = 0</c> and <c>size</c> as the
-    /// fill — and it is in the history rather than in the tree because a
-    /// <em>read-only</em> bar is the opposite of the draggable control
-    /// <c>app.md</c> asks for next.
-    /// </para>
+    /// Nothing draws it. It is kept because the handle is the expensive half —
+    /// it is read here, before <c>AppPageView</c> clears the app's content, and
+    /// cannot be taken afterwards — and a draggable control would need it.
     /// </remarks>
     public Scrollbar Bar;
 
@@ -68,14 +57,10 @@ internal sealed class DonorControls
 
     /// <summary>Whether every control the page draws was found.</summary>
     /// <remarks>
-    /// <b><see cref="Bar"/> is deliberately not among them.</b> It was, and that
-    /// made this false on a build where the page would in fact have drawn
-    /// perfectly: nothing draws the bar, and after ticket 38 discarded
-    /// <c>DetailStrip.FromScrollbar</c> nothing can. A build whose detail panel
-    /// lends no <c>AddictionSlider</c> got warned about a degradation that cannot
-    /// happen. The handle is still taken — see the remarks on the field for why
-    /// it cannot be taken later — it just does not decide whether the page is
-    /// whole.
+    /// <b><see cref="Bar"/> is deliberately not among them.</b> Nothing draws
+    /// it, so a build whose detail panel lends no <c>AddictionSlider</c> still
+    /// draws the page whole and needs no warning. The handle is still taken —
+    /// see the remarks on the field for why it cannot be taken later.
     /// </remarks>
     public bool Complete => Toggle != null && CanStep;
 

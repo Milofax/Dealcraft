@@ -6,10 +6,10 @@ namespace Dealcraft.Core;
 /// What the log says about a deal the automation has just scheduled.
 /// </summary>
 /// <remarks>
-/// User story 7 asks for the real clock time a scheduled deal starts and ends,
-/// so the host can plan the route rather than guess the window; user story 10
-/// asks for every automated action to be auditable afterwards. Both are the
-/// same three lines. The window's nominal hours and the contract's own timings
+/// The real clock time a scheduled deal starts and ends, so the host can plan
+/// the route rather than guess the window, and so that every automated action
+/// can be checked afterwards. The window's nominal hours and the contract's own
+/// timings
 /// are reported separately because they are two readings, and it is the
 /// contract's that the player has to turn up for.
 /// </remarks>

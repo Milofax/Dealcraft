@@ -66,13 +66,12 @@ public static class DealScheduler
             return ScheduleDecision.Skip($"{Who(offer)} is already on a deal");
         }
 
-        // There is no exclusion list any more, and it is not a regression: the
-        // game has a per-customer opt-out of its own. Assigning the customer to
+        // There is no exclusion list, because the game has a per-customer
+        // opt-out of its own. Assigning the customer to
         // a dealer makes the game's own pass route the offer to the dealer
         // instead of notifying the player, so no offer from that customer ever
-        // reaches this gate. Ticket 37 read that out; app.md records the caveat,
-        // which is that the game's control reads as "give this customer away"
-        // rather than "leave them alone".
+        // reaches this gate. The game's control reads as "give this customer
+        // away" rather than "leave them alone", though.
         if (string.IsNullOrWhiteSpace(offer.ContractKey))
         {
             return ScheduleDecision.Skip(

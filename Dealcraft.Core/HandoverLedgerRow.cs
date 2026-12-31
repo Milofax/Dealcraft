@@ -17,6 +17,7 @@ namespace Dealcraft.Core;
 /// </remarks>
 public sealed record ShownBonus(string Title, float Amount)
 {
+    /// <summary>The bonus as the row lists it.</summary>
     public JsonObject ToJson() => new JsonObject()
         .Text("title", Title)
         .Number("amount", Amount);
@@ -58,6 +59,7 @@ public sealed record ShownPopup(
         }
     }
 
+    /// <summary>The popup as the row holds it, with the sum of its bonuses.</summary>
     public JsonObject ToJson()
     {
         var bonuses = new List<JsonObject>();
@@ -78,6 +80,7 @@ public sealed record ShownPopup(
 /// <summary>One line of the contract: what was asked for.</summary>
 public sealed record RequestedLine(string ProductId, int Quality, int Quantity)
 {
+    /// <summary>The line as the row lists it, the grade by number and by name.</summary>
     public JsonObject ToJson() => new JsonObject()
         .Text("product_id", ProductId)
         .Number("quality", Quality)
@@ -99,6 +102,7 @@ public sealed record DeliveredLine(
     int TotalUnits,
     string? Packaging)
 {
+    /// <summary>The item as the row lists it, the grade by number and by name.</summary>
     public JsonObject ToJson() => new JsonObject()
         .Text("product_id", ProductId)
         .Number("quality", Quality)
@@ -156,6 +160,7 @@ public sealed class WorldReading
 
     public List<string> Unreadable { get; } = new();
 
+    /// <summary>The reading as the row holds it, null for what could not be read.</summary>
     public JsonObject ToJson() => new JsonObject()
         .Number("game_time", GameTime)
         .Number("day_index", DayIndex)
@@ -211,8 +216,9 @@ public sealed class HandoverLedgerRow
     public string ContractKey { get; set; } = string.Empty;
 
     /// <summary>
-    /// Whether the game was told a player did this by hand. False is Dealcraft's
-    /// automation or a dealer; true is the control group, and the majority.
+    /// What the game was told about who did this. True is a player, and
+    /// Dealcraft's own handovers carry it as well, because they go out as the
+    /// player's; false is a dealer.
     /// </summary>
     public bool? HandoverByPlayer { get; set; }
 
@@ -228,7 +234,7 @@ public sealed class HandoverLedgerRow
     /// <c>Contract.ExcessProductsMatchSumMultiplier</c>. Static on the game's
     /// side, so it is a constant of the build rather than a property of this
     /// contract; recorded anyway, because a row that carries it can be read
-    /// years later without the binary.
+    /// years later without the game.
     /// </summary>
     public float? ExcessProductsMatchSumMultiplier { get; set; }
 
@@ -252,14 +258,6 @@ public sealed class HandoverLedgerRow
     /// <summary>Why there is no popup reading, when there is none.</summary>
     public string? ShownUnavailable { get; set; }
 
-    /// <summary>
-    /// The observers RPC's third argument. Named <c>npcToRecommend</c> in the
-    /// game, and it is a recommended NPC rather than a payment message — see
-    /// the project notes. Recorded when it can be had, which is not
-    /// on the host's own path; usually null.
-    /// </summary>
-    public string? NpcToRecommend { get; set; }
-
     public WorldReading World { get; set; } = new();
 
     public HandoverPrediction? Prediction { get; set; }
@@ -273,6 +271,10 @@ public sealed class HandoverLedgerRow
             ? TotalPayment.Value - ContractPayment.Value
             : null;
 
+    /// <summary>
+    /// The row as one line of JSON. Every key is always there, with null where
+    /// nothing could be read, so a missing reading is told from a missing key.
+    /// </summary>
     public string ToJson()
     {
         var requested = new List<JsonObject>();
@@ -305,7 +307,6 @@ public sealed class HandoverLedgerRow
             .Number("quality_tiers", QualityTiers)
             .Nest("shown", Shown?.ToJson())
             .Text("shown_unavailable", ShownUnavailable)
-            .Text("npc_to_recommend", NpcToRecommend)
             .Nest("world", World.ToJson())
             .Nest("dealcraft_prediction", Prediction?.ToJson())
             .ToString();

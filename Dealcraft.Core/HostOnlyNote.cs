@@ -8,17 +8,16 @@ namespace Dealcraft.Core;
 /// <remarks>
 /// <para>
 /// <b>The second sentence is the one that matters.</b> Without it a guest reads
-/// a page with one block on it and concludes he was given a quarter of the mod,
-/// when the other three are working for his deals on somebody else's machine.
+/// a page with one block on it and concludes they were given a quarter of the
+/// mod, when the other three are working for their deals on somebody else's
+/// machine.
 /// </para>
 /// <para>
-/// <b>The host's own settings are not in it, and that was decided against rather
-/// than forgotten.</b> Showing them means the host sending them, which means a
-/// network message a vanilla client does not have — <c>CLAUDE.md</c>'s first
-/// rule, and the one that keeps an unmodified friend able to join at all.
-/// Inferring them from what a guest can observe is guessing, and a guessed
-/// setting on screen is worse than an absent one. Three options were put to the
-/// owner with that cost stated; he chose the note.
+/// <b>The host's own settings are not in it, on purpose.</b> Showing them means
+/// the host sending them, which means a network message a vanilla client does
+/// not have, and an unmodified friend could then no longer join. Inferring them
+/// from what a guest can observe is guessing, and a guessed setting on screen
+/// is worse than an absent one.
 /// </para>
 /// <para>
 /// <b>A list of lines rather than one string</b>, because every row of this page

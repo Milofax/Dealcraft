@@ -8,10 +8,9 @@ namespace Dealcraft;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>Which call a host may make.</b> <c>CLAUDE.md</c> is absolute: a local
-/// field write on the host is not synchronisation. So the price is written
-/// through the game's own observers RPC, and this is what the game does with it
-/// in <c>0.4.6f13</c>:
+/// <b>Which call a host may make.</b> A local field write on the host is not
+/// synchronisation. So the price is written through the game's own observers
+/// RPC, and this is what the game does with it:
 /// </para>
 /// <list type="number">
 /// <item>

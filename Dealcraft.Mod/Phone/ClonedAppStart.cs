@@ -24,14 +24,12 @@ namespace Dealcraft.Phone;
 /// the copy ever holds the pointer.
 /// </para>
 /// <para>
-/// <b>It was built against a duplication that turned out not to be one.</b> The
-/// warning that prompted it fired on the vanilla app's rows having grown, and
-/// the vanilla app grows on its own: its own <c>Start</c> subscribes
+/// <b>It guards against writes through the pointer only.</b> That the vanilla
+/// app's rows grow proves nothing: its own <c>Start</c> subscribes
 /// <c>CreateEntry</c> to <c>ProductManager.onProductDiscovered</c>, and the
 /// save's loader fires that event once per product as it loads. See
 /// <see cref="Dealcraft.Core.ProductListCheck"/>, which counts the rows against
-/// the game's own list rather than against what the list used to hold, and
-/// ticket 50.
+/// the game's own list.
 /// </para>
 /// <para>
 /// <b>So the row count is the belt and this is the braces, and both stay.</b>
@@ -81,8 +79,7 @@ internal static class ClonedAppStart
     /// <summary>
     /// Whether the guard is actually in place. False means the patch could not
     /// be installed, which the caller reports: the copy is still made, and the
-    /// duplication check in <see cref="PhoneApp"/> is then the only thing
-    /// standing between that and the owner's screen.
+    /// duplication check in <see cref="PhoneApp"/> is then the only guard left.
     /// </summary>
     public static bool Installed { get; private set; }
 
@@ -92,9 +89,7 @@ internal static class ClonedAppStart
     /// </summary>
     /// <remarks>
     /// Kept so the duplication check can say which stretch of the copy's
-    /// start-up was covered and which was not. Ticket 23 guarded the window it
-    /// could measure; this is the wrap saying, in a running game, exactly which
-    /// window that was.
+    /// start-up was covered and which was not.
     /// </remarks>
     public static int AimedOnFrame { get; private set; } = NoFrame;
 

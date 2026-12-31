@@ -12,14 +12,12 @@ namespace Dealcraft.Core;
 /// <c>_removeButton</c> and <c>_addButton</c>.
 /// </para>
 /// <para>
-/// <b>This used to say there is no radio widget and no draggable slider "in the
-/// donor", and to mean it as a fact about the game. It is not one.</b> Schedule I
-/// ships a settings-form widget family — <c>UIOption</c> over <c>UIToggle</c>,
-/// <c>UISlider</c>, <c>UIHorizontalSelector</c> and <c>UIPopupSelector</c>, plus
-/// 26 <c>Slider</c> members — and nobody looked at it before designing this page
-/// against a product detail panel. What is true is narrower: the *product detail
-/// panel* lends no radio and no slider, so a choice is drawn with that panel's
-/// tick for as long as the page is cloned from it.
+/// <b>There is no radio and no slider here because the <em>product detail
+/// panel</em> lends none.</b> The game itself ships a settings-form widget
+/// family — <c>UIOption</c> over <c>UIToggle</c>, <c>UISlider</c>,
+/// <c>UIHorizontalSelector</c> and <c>UIPopupSelector</c> — but this page is
+/// cloned from that panel, so a choice is drawn with the panel's tick for as
+/// long as it is.
 /// </para>
 /// </remarks>
 public enum FormRowKind

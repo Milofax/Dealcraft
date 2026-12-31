@@ -8,22 +8,17 @@ using Xunit;
 namespace Dealcraft.Core.Tests;
 
 /// <summary>
-/// Installing the mod changes nothing until the owner changes something. That is
-/// the first promise <c>app.md</c> makes.
+/// Installing the mod changes nothing until the player changes something.
 /// </summary>
 /// <remarks>
 /// <para>
-/// <c>DealSchedulingFeature</c> defaulted each window to
-/// <c>window == DealWindow.LateNight</c> — Late Night shipped ticked, because
-/// that is the window the original mod applied to every deal. The defaults are
-/// the fix, and this is the test that fails if a later worker restores the one
-/// that looked reasonable.
+/// No window ships ticked, Late Night included. This is the test that fails if
+/// somebody gives one of them a default that looks reasonable.
 /// </para>
 /// <para>
-/// Since ticket 45 the schedule block has its own switch again, at its head:
-/// <c>AutoScheduleDeals</c> says whether, the four windows say when. A fresh
-/// install is manual <em>and</em> has no window ticked, so neither half alone
-/// can make it act.
+/// The schedule block has a switch at its head: <c>AutoScheduleDeals</c> says
+/// whether, the four windows say when. A fresh install is manual <em>and</em>
+/// has no window ticked, so neither half alone can make it act.
 /// </para>
 /// </remarks>
 public class AFreshInstallChangesNothingTests

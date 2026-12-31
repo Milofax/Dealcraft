@@ -17,9 +17,9 @@ namespace Dealcraft.Core.Tests;
 /// running.
 /// </para>
 /// <para>
-/// There is one, and it was asked for. The handover ledger is an instrument, not
-/// a feature: the owner asked for the bonuses to be tracked so they could be
-/// read afterwards, explicitly not surfaced again. A row in the app's Automation
+/// There is one. The handover ledger is an instrument, not a feature: the
+/// bonuses are recorded so they can be read afterwards, not surfaced again. A
+/// row in the app's Automation
 /// section would make it a feature and put it in front of everyone who opens the
 /// phone. So it is in the file, it is off there, and the app does not know it
 /// exists.
@@ -38,10 +38,8 @@ internal static class FileOnlySettings
     /// </summary>
     /// <remarks>
     /// Read off <see cref="AutomationForm.FileOnly"/> rather than written here,
-    /// because that property's documented job is to be this list and it used to
-    /// be empty while this one was not. A reader of the product code was told
-    /// there was nothing to look for; two lists is how that happened, so there
-    /// is one.
+    /// because that property's documented job is to be this list, and two lists
+    /// would drift apart.
     /// </remarks>
     public static IReadOnlyList<string> Keys => AutomationForm.FileOnly;
 

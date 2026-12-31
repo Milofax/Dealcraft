@@ -22,9 +22,8 @@ namespace Dealcraft.Core;
 /// left showing something the preferences file does not say.
 /// </para>
 /// <para>
-/// <see cref="PriceMaintenanceCatalog"/> is where this shape started, for the
-/// listed price alone, and it is generalised here because the owner asked for
-/// every block to read the same way.
+/// <see cref="PriceMaintenanceCatalog"/> is this shape for the listed price
+/// alone; it is generalised here so that every block reads the same way.
 /// </para>
 /// </remarks>
 public static class TwoAnswers
@@ -46,8 +45,7 @@ public static class TwoAnswers
     /// <param name="setting">
     /// The entry the question writes. Its title is the "yes" answer, because
     /// that is the one that has to say what it automates — the two price blocks
-    /// cannot be told apart by their headings alone, and both of us confused
-    /// them.
+    /// cannot be told apart by their headings alone.
     /// </param>
     /// <param name="no">What the off state is called. Usually the game's own behaviour.</param>
     /// <param name="indent">How far in from the block's edge both answers sit.</param>

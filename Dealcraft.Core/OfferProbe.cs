@@ -12,7 +12,7 @@ namespace Dealcraft.Core;
 /// <c>Customer.GetOfferSuccessChance</c>. <c>Customer.EvaluateCounteroffer</c>
 /// is the obvious candidate and is the wrong one: it rolls
 /// <c>UnityEngine.Random.Range</c> into its answer, so bisecting it finds noise
-/// rather than a boundary. See the project notes.
+/// rather than a boundary.
 /// </para>
 /// <para>
 /// The verdict is therefore where the confidence is applied: "accepted" means
@@ -21,11 +21,10 @@ namespace Dealcraft.Core;
 /// </para>
 /// <para>
 /// <b>That confidence is a rung of <see cref="ConfidenceSearch.Rungs"/> and not
-/// the player's setting.</b> It used to be
-/// <see cref="AdvisorSettings.AcceptanceProbabilityThreshold"/>; the search now
-/// draws a curve at every rung, skips the rungs whose chance is under the
-/// player's number and keeps whichever pays best of the rest. See
-/// <see cref="ChanceFloor"/>.
+/// the player's setting.</b> The search draws a curve at every rung, skips the
+/// rungs whose chance is under
+/// <see cref="AdvisorSettings.AcceptanceProbabilityThreshold"/> and keeps
+/// whichever pays best of the rest. See <see cref="ChanceFloor"/>.
 /// </para>
 /// </remarks>
 public delegate bool OfferProbe(int quantity, float totalPrice);

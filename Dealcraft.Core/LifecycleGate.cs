@@ -171,11 +171,10 @@ public struct LifecycleConditions
 
     /// <summary>Whether the game is writing a save right now.</summary>
     /// <remarks>
-    /// There is no second condition beside it. The guard used to be a setting —
-    /// <c>PauseAutomationWhileSaving</c> — and the owner deleted it: <i>"Ich soll
-    /// doch nicht entscheiden, was jetzt irgendwie sauber abläuft."</i> Acting
-    /// into the middle of a save is how a deal ends up half-written into the
-    /// file, so a pass waits and is not asked about it.
+    /// There is no second condition beside it, and no setting: whether the mod
+    /// runs cleanly is not a question for the player. Acting into the middle of
+    /// a save is how a deal ends up half-written into the file, so a pass
+    /// waits.
     /// </remarks>
     public bool Saving { get; set; }
 }
@@ -185,20 +184,15 @@ public struct LifecycleConditions
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>The save guard</b> is the lesson the original paid for with save-state
-/// bugs. It gates its auto-responses on <c>SaveManager.IsSaving</c> and waits,
-/// and so do we: a save is a snapshot of the world, and acting into the middle of
-/// one is how a contract ends up half in the file. Waiting costs a frame, which
-/// is why <b>the guard is not a setting</b>: it used to be
-/// <c>PauseAutomationWhileSaving</c>, and the owner deleted it — <i>"Ich soll
-/// doch nicht entscheiden, was jetzt irgendwie sauber abläuft."</i> A pass waits
-/// and is not asked about it. See the remarks on
-/// <see cref="LifecycleConditions.Saving"/>, which say the same thing; this said
-/// the opposite for a while, fifteen lines away from it.
+/// <b>The save guard</b> waits while <c>SaveManager.IsSaving</c>: a save is a
+/// snapshot of the world, and acting into the middle of one is how a contract
+/// ends up half in the file. Waiting costs a frame, which
+/// is why <b>the guard is not a setting</b>. See the remarks on
+/// <see cref="LifecycleConditions.Saving"/>.
 /// </para>
 /// <para>
 /// <b>No save loaded</b> is the main menu and the seconds of a load before the
-/// world exists. The spec's story 19 asks the mod to do nothing there, and those
+/// world exists. The mod does nothing there, because those
 /// seconds are exactly when a half-built world is easiest to act on.
 /// </para>
 /// <para>
@@ -218,8 +212,8 @@ public struct LifecycleConditions
 /// nothing, because the gate is asked before anything is claimed.
 /// </para>
 /// <para>
-/// One gate, not one per pass. It was written for one loop and the three others
-/// went without; a rule copied four times is a rule that drifts three times.
+/// One gate, not one per pass, because a rule copied four times is a rule that
+/// drifts three times.
 /// </para>
 /// </remarks>
 public static class LifecycleGate

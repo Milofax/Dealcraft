@@ -13,17 +13,15 @@ namespace Dealcraft.Core.Tests;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Shown the interface whole for the first time, the owner deleted every status
-/// word — <i>"Ich gehe davon aus, wenn ich es gesetzt habe, dann läuft es."</i> —
-/// every counter and last-action row — they <i>"answer a question I did not
-/// ask"</i> — and the bonus breakdown of the last handover: <i>"Interessiert
-/// niemanden."</i> With them the second input went too: the form is now a
-/// function of the settings alone.
+/// No status word, because a player who has set something expects it to run; no
+/// counter and no last-action row, because they answer a question nobody asked;
+/// and no breakdown of the last handover's bonuses, which the game has already
+/// shown. The form is a function of the settings alone.
 /// </para>
 /// <para>
 /// The gates still decide, still word their reasons and still say why nothing
 /// happened. Every one of those sentences goes to the debug file, which is where
-/// a later reader should look for them rather than putting them back on screen.
+/// a reader should look for them rather than putting them back on screen.
 /// </para>
 /// <para>
 /// A deletion stays deleted only if something fails when it comes back, which is
@@ -50,18 +48,17 @@ public class TheReadingsAreGoneTests
     }
 
     /// <summary>
-    /// <c>Build</c> lost the readings, and that is the measure of how much came
-    /// off the page: with no status words, no counters and no lists, the page is
-    /// a function of the preferences file and of whose machine it is on.
+    /// <c>Build</c> takes no readings: with no status words, no counters and no
+    /// lists, the page is a function of the preferences file and of whose
+    /// machine it is on.
     /// </summary>
     /// <remarks>
-    /// <b>Narrowed rather than deleted, the way ticket 34's guard was.</b> It
-    /// used to assert that <c>Build</c> takes one parameter, and that is not what
-    /// it was protecting: what the owner deleted was the readings — the status
-    /// word per block, the count per pass, the last handover's bonuses — and the
-    /// second input they arrived in. The authority is not one of those. It says
-    /// which machine the page is being drawn on, which decides whether a block is
-    /// built at all, and it reports nothing about what the mod has been doing. So
+    /// <b>The rule is about readings, not about the number of parameters.</b> A
+    /// second input for the status word per block, the count per pass or the
+    /// last handover's bonuses is what must not come back. The authority is not
+    /// one of those. It says which machine the page is being drawn on, which
+    /// decides whether a block is built at all, and it reports nothing about
+    /// what the mod has been doing. So
     /// what is asserted is the two parameters by name, and a third would still
     /// fail here.
     /// </remarks>
@@ -78,9 +75,8 @@ public class TheReadingsAreGoneTests
     }
 
     /// <summary>
-    /// A block heading has nothing on its right. It used to carry the word its
-    /// own gate returned, shortened, and that word is what the owner deleted
-    /// first.
+    /// A block heading has nothing on its right, and least of all the word its
+    /// own gate returned.
     /// </summary>
     /// <remarks>
     /// <c>HostOnly</c> is beside them and is not a reading of that kind: it says
@@ -99,9 +95,8 @@ public class TheReadingsAreGoneTests
     }
 
     /// <summary>
-    /// The contract row went with ticket 34's handover board and the row kind
-    /// went with the readings: there is nothing left for the page to draw one
-    /// contract of, so there is no kind of row that means one.
+    /// There is nothing for the page to draw one contract of, so there is no
+    /// kind of row that means one.
     /// </summary>
     [Fact]
     public void There_is_no_kind_of_row_that_means_one_live_contract()
@@ -155,10 +150,9 @@ public class TheReadingsAreGoneTests
     /// preferences file has no entry for it.
     /// </summary>
     /// <remarks>
-    /// <i>"Ich soll doch nicht entscheiden, was jetzt irgendwie sauber
-    /// abläuft."</i> The behaviour stays: <c>LifecycleFeature</c> hands the watch
-    /// a guard that is always on. What left is the question, and a question a
-    /// player should never have been handed leaves the file as well as the
+    /// The behaviour stays: <c>LifecycleFeature</c> hands the watch a guard
+    /// that is always on. Whether the mod runs cleanly is a question a player
+    /// should never be handed, so it is in neither the file nor the
     /// screen — a key the interface cannot account for is a defect.
     /// </remarks>
     [Fact]

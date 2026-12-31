@@ -5,9 +5,8 @@ using Xunit;
 namespace Dealcraft.Core.Tests;
 
 /// <summary>
-/// The ticket's last criterion, stated where it can be checked: "a failure that
-/// repeats every tick must be reported once and then stay quiet until the
-/// condition changes."
+/// A failure that repeats every tick is reported once and then stays quiet
+/// until the condition changes.
 ///
 /// Every gate verdict is a candidate log line and the gate is asked on every
 /// frame, so the interesting number is not what one verdict says but how many
@@ -104,10 +103,10 @@ public class LifecycleQuietTests
     }
 
     /// <summary>
-    /// The long session. The game autosaves over and over across an evening, and
-    /// every one of them holds the automation for a second or two. That is the
-    /// guard working, not a fault, so the host is told the first time and never
-    /// again — thirty saves is one line, not thirty.
+    /// The long session. The game autosaves over and over, and every save holds
+    /// the automation for a second or two. That is the guard working, not a
+    /// fault, so the host is told the first time and never again — thirty saves
+    /// is one line, not thirty.
     /// </summary>
     [Fact]
     public void An_evenings_worth_of_autosaves_costs_one_line()

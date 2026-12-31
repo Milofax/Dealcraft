@@ -13,7 +13,7 @@ public class AdvisorSettingsCopyTests
     /// Every property, by reflection rather than by a list written down twice.
     /// A setting added to this type and forgotten in <c>Copy</c> would silently
     /// revert to its default for whoever took the copy, which is exactly the
-    /// class of bug the spec's "one store, one owner" rule exists to prevent.
+    /// class of bug that one store and one place per setting exist to prevent.
     /// </summary>
     [Fact]
     public void A_copy_carries_every_setting()

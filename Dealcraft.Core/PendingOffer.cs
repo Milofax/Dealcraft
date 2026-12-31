@@ -58,7 +58,7 @@ public readonly struct PendingOffer
 /// Whether this machine may act on a contract at all.
 /// </summary>
 /// <remarks>
-/// Two conditions, not one. <c>IsServer</c> is the ownership rule: six players
+/// Two conditions, not one. <c>IsServer</c> is the authority rule: six players
 /// may each have the mod installed and each see the same replicated customer
 /// state, and without the gate six machines act on one contract. The client
 /// half matters too, because <c>Customer.SendContractAccepted</c> is written by
@@ -89,8 +89,8 @@ public enum ServerAuthority
     /// </summary>
     /// <remarks>
     /// Distinguished from <see cref="NotTheServer"/> because the two are
-    /// different answers to different questions, and the project used to have
-    /// only one. Anything acting on <em>shared</em> state — one customer roster,
+    /// different answers to different questions. Anything acting on
+    /// <em>shared</em> state — one customer roster,
     /// one contract list, one conversation — must not run here: six installs
     /// would answer one offer six times. A handover is not shared state. It is
     /// one player's goods leaving one player's pockets, and

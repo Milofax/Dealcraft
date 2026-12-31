@@ -86,7 +86,8 @@ public readonly struct Negotiation
 /// in. The adapter is what is left over: two reads and this call.
 /// </para>
 /// <para>
-/// The confidence used to be a setting. It is not the player's number to choose:
+/// The confidence is not a setting, because it is not the player's number to
+/// choose:
 /// the curve at confidence <c>t</c> finds the highest price the customer clears
 /// with chance at least <c>t</c>, what that is worth is <c>chance × price</c>,
 /// and the <c>t</c> that maximises it is a property of <em>this customer's</em>
@@ -174,7 +175,7 @@ public static class NegotiationSearch
         BestOffer best = Searched(plan, limits, floorPerUnit, chanceFloor, Ask, out CurveChoice recommendation);
 
         // A chance of zero at every price tried is not a confidence set too
-        // high, so the reason says what was measured instead (ticket 53).
+        // high, so the reason says what was measured instead.
         if (!best.Found && highest <= 0f)
         {
             string reason = $"this customer answered 0 for {search.Lowest} at every price tried, from "
@@ -240,10 +241,8 @@ public static class NegotiationSearch
     /// <remarks>
     /// <b>Price points, not questions.</b> A probe is a local lookup and the
     /// customer is never addressed; the one thing Dealcraft spends is the single
-    /// counteroffer. This string used to say "questions", which read as the mod
-    /// pestering somebody who may only be asked once — the same class of defect
-    /// as a label promising more than the code does, in a string the owner could
-    /// see.
+    /// counteroffer. "Questions" would read as the mod pestering somebody who
+    /// may only be asked once.
     /// </remarks>
     private static string Explain(
         in BestOffer best,

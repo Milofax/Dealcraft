@@ -4,7 +4,7 @@ using Xunit;
 namespace Dealcraft.Core.Tests;
 
 /// <summary>
-/// Ticket 50. The game's own Products app must hold the same rows after
+/// The game's own Products app must hold the same rows after
 /// Dealcraft's copy has started as it would have held without it, and the guard
 /// that says so must be able to tell a list that is filling from a list that is
 /// duplicated.
@@ -17,9 +17,8 @@ namespace Dealcraft.Core.Tests;
 /// <c>ProductManager.DiscoveredProducts</c>.
 /// </para>
 /// <para>
-/// The owner's session is the case that named the ticket, and it has its own
-/// test below: four rows, nineteen two frames later, and no duplication in it
-/// anywhere.
+/// A save loading while the copy is made has its own test below: four rows,
+/// nineteen two frames later, and no duplication in it anywhere.
 /// </para>
 /// </remarks>
 public class TheVanillaProductListTests
@@ -30,9 +29,8 @@ public class TheVanillaProductListTests
     [Fact]
     public void A_list_that_gained_rows_because_the_game_gained_products_is_not_duplicated()
     {
-        // The owner's own run: MelonLoader/Latest.log 22:31:10.921 to 22:31:12.467,
-        // with Saves/.../SaveGame_1/Products.json holding 22 discovered products
-        // whose first four are the default strains.
+        // A save with 22 discovered products, of which the first four are the
+        // default strains, caught while it was loading.
         var reading = new ProductListReading(rowsBefore: 4, thingsBefore: 4, rowsAfter: 19, thingsAfter: 19);
 
         Assert.Equal(ProductListState.FilledIn, ProductListCheck.Look(reading));
@@ -42,7 +40,7 @@ public class TheVanillaProductListTests
     [Fact]
     public void The_rows_the_copy_built_landing_in_the_vanilla_list_is_duplication()
     {
-        // What the ticket feared: the copy's nineteen rows on top of the four
+        // What must not happen: the copy's nineteen rows on top of the four
         // the vanilla app already held.
         var reading = new ProductListReading(rowsBefore: 4, thingsBefore: 19, rowsAfter: 23, thingsAfter: 19);
 
@@ -63,8 +61,7 @@ public class TheVanillaProductListTests
     [Fact]
     public void Rows_taken_out_of_the_game_s_list_are_a_fault_too()
     {
-        // The other direction, and the one visual-findings.md described before
-        // the rebuild: the copy clearing rows that were not its own.
+        // The other direction: the copy clearing rows that were not its own.
         var reading = new ProductListReading(rowsBefore: 22, thingsBefore: 22, rowsAfter: 0, thingsAfter: 22);
 
         Assert.Equal(ProductListState.Emptied, ProductListCheck.Look(reading));

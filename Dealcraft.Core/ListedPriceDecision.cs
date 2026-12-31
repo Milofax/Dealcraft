@@ -29,14 +29,13 @@ public enum ListedPriceOutcome
 /// <para>
 /// Pure. It knows the listed price, the computed price and the switch, and knows
 /// nothing about <c>ProductManager</c>. What a write actually does to a running
-/// game is in <see cref="ListedPriceDecision"/>'s caller and in
-/// the project notes.
+/// game is in <see cref="ListedPriceDecision"/>'s caller.
 /// </para>
 /// <para>
 /// <b>Turning the switch off leaves prices where they are.</b> There is no
 /// restore: putting a product back to what it was before Dealcraft touched it is
-/// a second behaviour, it needs a store of its own, and the owner did not ask for
-/// it. The app says so where the switch is.
+/// a second behaviour and it needs a store of its own. The app says so where
+/// the switch is.
 /// </para>
 /// </remarks>
 public readonly struct ListedPriceDecision

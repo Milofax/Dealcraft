@@ -70,10 +70,8 @@ internal sealed class OfferChanceProbe
     /// The zero a failure answers with is the zero a refusal answers with, and
     /// that is deliberate: the search must not be given a special value to
     /// reason about, and a probe that failed is not evidence the customer would
-    /// have said yes. What changed is that the failure is now written down
-    /// instead of disappearing — four negotiations in the owner's session found
-    /// a best chance of zero at every price, and from the file there was no way
-    /// to tell which zero that was.
+    /// have said yes. The failure is written down instead, because from the
+    /// zero alone nobody can tell which of the two it was.
     /// </remarks>
     public float Chance(int quantity, float totalPrice)
     {
@@ -179,13 +177,10 @@ internal sealed class OfferChanceProbe
     /// </summary>
     /// <remarks>
     /// <para>
-    /// <b>This is what made the headline feature answer zero for four
-    /// sessions.</b> On 2026-09-18 the probe's own record finally said it:
-    /// <i>"handed in 1 × Trio mit 4 Fäusten at 1 per package, quality Standard
-    /// (2), no packaging applied; 14 price points, first 1 for $1000000 answered
-    /// 0, last 1 for $0 answered 0, best anywhere 0; nothing threw"</i>. A
-    /// customer refusing a free product is not a customer refusing a price. The
-    /// offer was not one.
+    /// <b>Without it the answer is zero at every price.</b> A customer asked
+    /// about an item with no packaging applied refuses it even for $0, and a
+    /// customer refusing a free product is not refusing a price: what was put
+    /// in front of them was no offer.
     /// </para>
     /// <para>
     /// <c>Customer.GetOfferSuccessChance</c> calls

@@ -23,8 +23,7 @@ namespace Dealcraft.Core;
 /// the condition under which the option appears, and
 /// <c>IsHandoverChoiceValid</c> — the same choice's <c>isValidCheck</c>, read by
 /// <c>DialogueController.CheckChoice</c> — is the condition
-/// under which pressing it does anything. the project notes carries
-/// the reading.
+/// under which pressing it does anything.
 /// </para>
 /// <para>
 /// <b>And it asks one question the choice does not: has the player just asked
@@ -38,17 +37,13 @@ namespace Dealcraft.Core;
 /// is true only on the pass that the opening caused.
 /// </para>
 /// <para>
-/// <b>That replaces a distance, and the distance is deleted rather than left
-/// unreachable.</b> Ticket 49 gated on the game's own proximity threshold —
-/// <c>InteractionManager.CheckHover</c> comparing
-/// <c>Vector3.Distance(playerCamera.position, hitPoint)</c> against that
-/// object's own <c>MaxInteractionRange</c>. The gate is gone, because a distance
-/// was a proxy for intent and the owner has named the intent. It also took with
-/// it the one figure in this feature that was the mod's rather than the game's:
-/// the mod ran no raycast, so it measured root to root.
+/// <b>It asks for no distance.</b> The game's own proximity threshold,
+/// <c>InteractionManager.CheckHover</c> against the object's
+/// <c>MaxInteractionRange</c>, would only be a proxy for the player's intent,
+/// and pressing <c>E</c> states the intent itself.
 /// </para>
 /// <para>
-/// <b>It used to ask two more, and the game asks neither.</b>
+/// <b>It does not ask two questions the game does not ask either.</b>
 /// <c>Customer.IsAtDealLocation</c> is called from exactly
 /// two places in the game, both inside
 /// <c>DealerAttendDealBehaviour</c> — an NPC dealer delivering for you.
@@ -61,8 +56,8 @@ namespace Dealcraft.Core;
 /// the deal and drops when it is over.
 /// </para>
 /// <para>
-/// <b>This gate used to refuse unless the machine was the server, and that rule
-/// was ours rather than the game's.</b> <c>Customer.ProcessHandover</c> reads <c>IsClientInitialized</c> and calls
+/// <b>It does not refuse on a machine that is not the server.</b>
+/// <c>Customer.ProcessHandover</c> reads <c>IsClientInitialized</c> and calls
 /// <c>SendServerRpc</c> — there is no <c>IsServerInitialized</c> anywhere in it.
 /// It is the path a guest's own Done button takes, and any client may take it.
 /// </para>
@@ -108,9 +103,8 @@ public static class HandoverGate
             return HandoverDecision.Abstain("the customer has no contract that can be identified");
         }
 
-        // There is no exclusion list any more, and here the owner's reason held
-        // without any mod code from the start: the game itself refuses a
-        // handover for a contract a dealer owns, which is the branch below on
+        // There is no exclusion list: the game itself refuses a handover for a
+        // contract a dealer owns, which is the branch below on
         // IsHandoverChoiceValid.
         // Refusing outranks waiting. A handover the game calls invalid — a
         // contract a dealer already owns, say — does not become valid by
@@ -147,7 +141,7 @@ public static class HandoverGate
     /// preferences file held at the time.
     /// </summary>
     /// <remarks>
-    /// This is the sentence <c>decisions.jsonl</c> keeps, and under
+    /// This is the sentence the decision record keeps, and under
     /// <see cref="HandoverPlace.WhenITalkToThem"/> it has to name the dialogue
     /// opening rather than the setting: the setting is what the file held, the
     /// opening is what happened.

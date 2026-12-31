@@ -4,8 +4,8 @@ using Xunit;
 namespace Dealcraft.Core.Tests;
 
 /// <summary>
-/// What activating an Automation row writes back. The spec's rule is that "a
-/// change made there writes straight back", so the value a row offers next has
+/// What activating an Automation row writes back. A change made there writes
+/// straight back, so the value a row offers next has
 /// to be spelled exactly as the preferences file spells it — the app is a
 /// reading of the file, and a row that wrote "0,75" where the file says "0.75"
 /// would be a second store by the back door.

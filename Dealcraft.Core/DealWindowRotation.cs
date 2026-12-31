@@ -8,43 +8,30 @@ namespace Dealcraft.Core;
 /// <remarks>
 /// <para>
 /// <b>The soonest window from now that the player allows and the game is
-/// currently offering.</b> Nothing cleverer, and this class used to be
-/// cleverer: it handed windows out in turn so deals would not stack into one of
-/// them.
-/// </para>
-/// <para>
-/// The owner threw that out, and his reason settles it — the game does not
-/// expose which region a deal is in, so travel cannot be planned, and spreading
-/// deals across the day therefore buys nothing while making the choice
-/// unpredictable. <i>"Die Region teilt mir ja nicht mit, also können wir das
-/// auch nicht optimieren. Abwechslung ist doch totaler Blödsinn."</i>
+/// currently offering.</b> Nothing cleverer. Handing windows out in turn, so
+/// that deals do not stack into one of them, would buy nothing: the game does
+/// not expose which region a deal is in, so travel cannot be planned, and the
+/// choice would only become unpredictable.
 /// </para>
 /// <para>
 /// <b>The walk starts after the window the game is in, not at the top of the
-/// list.</b> It used to start at <see cref="DealWindowSet.All"/>[0] every time,
-/// so with Morning allowed Morning always won, whatever the clock said: an
-/// offer taken at 18:50 went into next morning while Night was ticked, on
-/// offer, and hours away.
+/// list.</b> Starting at <see cref="DealWindowSet.All"/>[0] would let Morning
+/// win whenever it is allowed, whatever the clock said: an offer taken at 18:50
+/// would go into next morning while Night was ticked, on offer, and hours away.
 /// </para>
 /// <para>
 /// <b>The window the clock is in is taken when the game is still offering
-/// it.</b> It was skipped, always, for eight days, and the owner paid for it.
-/// He had asked for it after a deal taken at 14:25 went into that same afternoon
-/// — <i>"Ich dachte immer in die nächste. Und das ist auch ein Bug."</i> — and
-/// <c>DealWindowSelector.IsWindowValid</c> seemed to back it: it was taken to
-/// count to the <em>start</em> of a window, so that a window the clock stands
-/// inside would be offered as tomorrow's. It counts to the <em>end</em>: the game
-/// offers a window while more than two hours remain until then.
+/// it.</b> <c>DealWindowSelector.IsWindowValid</c> counts to the <em>end</em>
+/// of a window, not to its start: the game offers a window while more than two
+/// hours remain until then.
 /// </para>
 /// <para>
-/// <b>The running game said otherwise.</b> On day 43 at 18:19 the owner accepted
-/// Mac Cooper's deal into Night by hand, and the contract the game made runs
-/// 18:00 to 24:00 and expires that same night. So the current window means
-/// tonight; the gate only decides whether the button is enabled. Skipping it had
-/// put every evening offer into Late Night, and when he slept through Late Night
-/// all ten of them expired: <i>"auf einmal alle Aufträge ... verstrichen"</i>.
-/// The rule is now the project's own line — the mod clicks what the player could
-/// click, and the game decides what is on offer.
+/// <b>The current window means today.</b> A deal accepted into Night at 18:19
+/// runs 18:00 to 24:00 and expires that same night; the gate only decides
+/// whether the button is enabled. Skipping the current window would put every
+/// evening offer into Late Night, where it expires while the player sleeps. The
+/// mod clicks what the player could click, and the game decides what is on
+/// offer.
 /// </para>
 /// <para>
 /// So the rule is the project's own line instead of either preference: the mod
@@ -157,10 +144,8 @@ public sealed class DealWindowRotation
 
     /// <summary>
     /// Why this window, in words that are true of the window that was picked.
-    /// The old line said "is the next window you allow" whatever it had found,
-    /// which was wrong twice over: it was the first rather than the next, and
-    /// with the clock inside it there is a third case — the window the day is
-    /// already in, which is not a "next" at all.
+    /// Three cases and not one: the first window allowed, a later one, and the
+    /// window the day is
     /// </summary>
     private static string Because(DealWindow window, int start, int step, int windows)
     {

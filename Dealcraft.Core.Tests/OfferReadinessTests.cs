@@ -123,7 +123,7 @@ public class OfferReadinessTests
     }
 
     /// <summary>
-    /// The reviewed case. An offer parked for minutes with nowhere to go has not
+    /// An offer parked for minutes with nowhere to go has not
     /// been waiting on anybody, so the moment it is countered is the start of the
     /// wait and not the end of it. Taken here it goes on the old terms, and the
     /// customer's answer then lands on an offer that is gone.

@@ -5,9 +5,9 @@ namespace Dealcraft.Core.Tests;
 
 /// <summary>
 /// The prediction is the thing the ledger exists to test, so these tests say
-/// only one thing: that this type states what the project notes
-/// states. They are not evidence that the document is right — nothing in a test
-/// project could be. The evidence will be a file full of rows.
+/// only that this type states the formulas as they are written down. They are
+/// not evidence that the formulas are right — nothing in a test project could
+/// be. The evidence is a file full of rows.
 /// </summary>
 public class HandoverPredictionTests
 {
@@ -33,9 +33,8 @@ public class HandoverPredictionTests
     }
 
     /// <summary>
-    /// The owner's question, and the whole reason for the ledger. Ten dollars an
-    /// extra unit, flat — not a share of the payment, and not scaled by
-    /// anything.
+    /// Ten dollars an extra unit, flat — not a share of the payment, and not
+    /// scaled by anything.
     /// </summary>
     [Fact]
     public void Generosity_is_ten_dollars_for_every_unit_over_the_order()
@@ -105,12 +104,9 @@ public class HandoverPredictionTests
     }
 
     /// <summary>
-    /// Bonus row 3, as measured. Two static readings of the same instructions
-    /// disagreed — fifteen percent of the payment a tier against three — and
-    /// this test used to assert the three. The ledger settled it on its first
-    /// evening: Peter File, three tiers above on a payment of 495.00, was paid
-    /// an Exceeded Quality Bonus of 222.75, which is 0.15 x 3 and not
-    /// 0.15 x 0.20 x 3. The 0.20 belongs to the gate, not to the money.
+    /// Bonus row 3, as measured: three tiers above on a payment of 495.00 were
+    /// paid an Exceeded Quality Bonus of 222.75, which is 0.15 x 3 and not 0.15
+    /// x 0.20 x 3. The 0.20 belongs to the gate, not to the money.
     /// </summary>
     [Fact]
     public void One_tier_above_the_contract_predicts_fifteen_percent_of_the_payment()
@@ -125,8 +121,8 @@ public class HandoverPredictionTests
     }
 
     /// <summary>
-    /// The two handovers that decided it, to the cent, so a future reading of
-    /// the reading cannot quietly move the figure back.
+    /// Two measured handovers, to the cent, so that nobody can quietly move the
+    /// figure.
     /// </summary>
     [Theory]
     [InlineData(495f, 3f, false, 222.75f)]   // Peter File

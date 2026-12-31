@@ -16,11 +16,8 @@ namespace Dealcraft.Phone;
 /// </summary>
 /// <remarks>
 /// <para>
-/// This is what is left of <c>AppShellView</c>, which drew a master list on the
-/// left and a detail panel on the right and hung a cloned tab strip across the
-/// top of both. The owner will never open either list — <i>"Reiter 1 und 2
-/// brauche ich erst einmal gar nicht"</i> — and the game already has a customer
-/// list and a product list of its own.
+/// One page and not a master list beside a detail panel: the game already has a
+/// customer list and a product list of its own.
 /// </para>
 /// <para>
 /// Nothing here decides what the app says. <see cref="AutomationForm"/> decides
@@ -144,11 +141,9 @@ internal sealed class AppPageView
         List<RectTransform> branches = ContentBranches(frame);
 
         // An app that is shut has nothing with a size in it, and that is a
-        // state of the scene rather than an answer. It used to be taken as one:
-        // the page gave up for good at install time, when the app is always
-        // shut, and the owner met the result every day — the settings running
-        // up into the map's heading. The probe added for it is what settled it,
-        // naming all four handles as found and the app as not on screen.
+        // state of the scene rather than an answer. At install time the app is
+        // always shut, so giving up here would leave the settings running up
+        // into the map's heading for good.
         if (frame != null && !frame.gameObject.activeInHierarchy)
         {
             Unsettled = "the app was shut when the page was measured, so the settings page may "
@@ -160,16 +155,11 @@ internal sealed class AppPageView
         {
             // Nothing to measure against, and no later look would change that.
             //
-            // The owner met exactly this on 2026-09-18: the page ran up into the
-            // map's heading. The line said the branches were missing and stopped
-            // there, and because Say is deduplicated by (subject, state) it was
-            // said once at install and never again — so there was no way to tell
-            // whether it still failed with the app open, nor which of the three
-            // handles was the missing one. It now says both.
-            // Keyed on whether the app was on screen, not just on "no-frame".
-            // The same key for both states meant a failure at install silenced
-            // the far more interesting one with the app open — which is the
-            // question the owner's overlap actually turns on.
+            // The line names every handle, so that it says which one was
+            // missing, and whether the app was open. It is keyed on the app
+            // being on screen, not just on "no-frame": Say is deduplicated by
+            // (subject, state), and a failure at install would otherwise
+            // silence the far more interesting one with the app open.
             Say(
                 "page-top",
                 frame != null && frame.gameObject.activeInHierarchy ? "no-frame-open" : "no-frame-shut",
@@ -252,25 +242,17 @@ internal sealed class AppPageView
 
         // The rects themselves, at whatever depth they sit.
         //
-        // This asked BranchUnder for the child of the frame each one hangs
-        // under, which requires them to be in the frame's own subtree — and
-        // they are not. So nothing was ever measurable, the page top was never
-        // set, and its first row sat in the app's header band. The owner's
-        // screenshot of 2026-09-19 is what showed it; the log had been saying
-        // "no content area to measure" with the app open and all four handles
-        // found, which was the same fact nobody had read that way.
-        //
-        // Nothing needs them to be children. How far one rect's top edge is
-        // below another's is a conversion through world space, and
-        // Widgets.TopBelow does it for any two rects on the same canvas.
+        // They need not be children of the frame, and they are not: how far one
+        // rect's top edge is below another's is a conversion through world
+        // space, and Widgets.TopBelow does it for any two rects on the same
+        // canvas.
         // GetComponent, not `as`.
         //
         // `as RectTransform` on an Il2Cpp Transform is a managed cast, and the
         // wrapper's managed type is Transform, so it answers null however
-        // certainly the object is a RectTransform in the game. Both this and
-        // Widgets.BranchUnder did it, which is why no content area was ever
-        // measurable, why the page top was never set, and why the owner's first
-        // block sat in the app's header band for three days.
+        // certainly the object is a RectTransform in the game. No content area
+        // would be measurable then, and the page's first block would sit in the
+        // app's header band.
         Add(branches, Widgets.RectOf(list));
         Add(branches, Widgets.RectOf(detail));
 
@@ -444,8 +426,9 @@ internal sealed class AppPageView
 
     /// <summary>
     /// Write what a control asked for and redraw the page from what the file
-    /// then says. A write the owner refused leaves the control showing the old
-    /// value, which is the truth, instead of a new one nothing holds.
+    /// then says, also after a write that was refused or failed: the control
+    /// already shows what was pressed, and only a fresh reading puts the stored
+    /// value back.
     /// </summary>
     /// <remarks>
     /// A list, because a control may step a pair of entries together. They are
@@ -462,31 +445,32 @@ internal sealed class AppPageView
         var written = new List<SettingChange>(changes.Count);
         foreach (SettingChange change in changes)
         {
-            if (_write(change))
+            try
             {
-                written.Add(change);
-                continue;
+                if (_write(change))
+                {
+                    written.Add(change);
+                    continue;
+                }
+
+                _warn($"nothing owns the setting '{change.Key}', so it was not changed");
             }
-
-            _warn($"nothing owns the setting '{change.Key}', so it was not changed");
-        }
-
-        if (written.Count == 0)
-        {
-            return false;
+            catch (Exception error)
+            {
+                _warn($"the setting '{change.Key}' could not be changed: {error.Message}");
+            }
         }
 
         RepaintAutomation();
 
         foreach (SettingChange change in written)
         {
-            // What the file says now, not what was asked for. An owner that held
-            // the value inside its own bounds would otherwise be reported as
-            // having taken a figure it did not.
+            // What the file says now, not what was asked for: whoever holds the
+            // entry may keep the value inside bounds of its own.
             _log($"{change.Key} is now {_form.ValueOf(change.Key)}");
         }
 
-        return true;
+        return written.Count > 0;
     }
 
     /// <summary>

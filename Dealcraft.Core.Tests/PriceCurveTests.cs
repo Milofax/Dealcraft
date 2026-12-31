@@ -219,7 +219,7 @@ public class PriceCurveTests
     }
 
     /// <summary>
-    /// Ticket 20, the half where the cause <em>is</em> readable. The floor is
+    /// The half where the cause <em>is</em> readable. The floor is
     /// the only thing that struck these quantities out, so the sentence may say
     /// so — and then it names the one move that would take the deal.
     /// </summary>
@@ -249,16 +249,16 @@ public class PriceCurveTests
     }
 
     /// <summary>
-    /// Ticket 20, the half where the cause is <b>not</b> readable, and the
-    /// sentence has to say so rather than imply the other one.
+    /// The half where the cause is <b>not</b> readable, and the sentence has to
+    /// say so rather than imply the other one.
     /// <para>
-    /// The owner's case: he has already skimmed a customer's whole week, the mod
-    /// goes quiet, and the message reads as though his price were the problem.
-    /// It is not distinguishable from here — <c>GetOfferSuccessChance</c> weighs
+    /// A customer whose whole week is already spent goes quiet as well, and the
+    /// message must not read as though the player's price were the problem. It
+    /// is not distinguishable from here — <c>GetOfferSuccessChance</c> weighs
     /// an offer against <c>GetAdjustedWeeklySpend</c>, a weekly capacity that
     /// reads no purchase history and does not fall as the week is spent. So no
     /// budget cause is claimed, the
-    /// gap is named, and he is sent to the figure that does carry it.
+    /// gap is named, and the player is sent to the figure that does carry it.
     /// </para>
     /// </summary>
     [Fact]

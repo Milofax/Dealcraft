@@ -119,7 +119,7 @@ public class SaveAndReloadTests
     }
 
     /// <summary>
-    /// The reconcile the ticket asks to see proved, in the shape a load puts it
+    /// The reconcile, in the shape a load puts it
     /// in: the contracts the save came back with are kept, everything the sweep
     /// was holding from before is dropped. A human lock on a contract that is
     /// still there survives, because a player who took a contract off the

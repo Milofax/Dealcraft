@@ -10,10 +10,10 @@ namespace Dealcraft.Core.Tests;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The two diagnostic files found every real defect this project has had,
-/// including five that 767 passing tests did not. So the machine the mod is
-/// worked on records; a player who installed it to play a game does not, and
-/// should not be writing a file every time a customer says no.
+/// The two diagnostic files find defects that passing tests do not, so the
+/// machine the mod is worked on records. A player who installed it to play a
+/// game does not, and should not be writing a file every time a customer says
+/// no.
 /// </para>
 /// <para>
 /// Made a property of the build on purpose. A setting left in the wrong
@@ -34,9 +34,8 @@ public class AReleaseBuildRecordsNothingTests
         Assert.Contains("Recording = true", source, StringComparison.Ordinal);
         Assert.Contains("Recording = false", source, StringComparison.Ordinal);
 
-        // No preferences key of its own, in either direction. The decision
-        // record has none at all, which is the rule CLAUDE.md states about keys
-        // the interface cannot account for.
+        // No preferences key of its own, in either direction: a key the
+        // interface cannot account for is a defect.
         Assert.DoesNotContain("CreateEntry", source, StringComparison.Ordinal);
     }
 
@@ -73,12 +72,9 @@ public class AReleaseBuildRecordsNothingTests
     /// everything above is undone by one flag in the wrong script.
     /// </summary>
     /// <remarks>
-    /// Silent where the scripts are not there. They live in the coordination
-    /// repository and the published one is built from <c>src/Dealcraft</c>
-    /// alone, so from a clean copy there is no release path to guard — and the
-    /// clean copy is exactly where <c>bin/publish-dealcraft</c> runs the suite
-    /// before it ships. A guard that fails for being unable to find its subject
-    /// would refuse every release.
+    /// Silent where the release scripts are not there: a clean copy of the source
+    /// has none, and the suite runs in one before every release. A guard that
+    /// fails for being unable to find its subject would refuse them all.
     /// </remarks>
     [Fact]
     public void The_publish_script_never_asks_for_a_recording_build()

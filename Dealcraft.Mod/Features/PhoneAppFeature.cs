@@ -21,8 +21,8 @@ internal sealed class PhoneAppFeature : Feature
 
         // Before any scene holds an app to copy. The copy's own Start would
         // otherwise run with the app singleton pointing at the vanilla Product
-        // Manager, which is how the owner's first live run ended up with the
-        // vanilla product list drawn twice.
+        // Manager, and whatever it writes through that pointer would land
+        // there.
         string guard = ClonedAppStart.Install(
             context.Harmony, context.Log(Name), context.Warn(Name));
 
@@ -39,9 +39,9 @@ internal sealed class PhoneAppFeature : Feature
 
             // The reader the counteroffer, the scheduler and the lifecycle watch
             // already ask before they act. The page is given the same answer
-            // rather than one worked out for it: three of its four blocks act on
-            // state the session shares and are the host's, and a guest setting
-            // them changed nothing on his machine.
+            // rather than one worked out for it: three of its four blocks act
+            // on state the session shares and are the host's, and a guest
+            // setting them would change nothing on their machine.
             ServerAuthorityReader.Read,
             Write,
             context.Log(Name),

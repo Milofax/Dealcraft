@@ -12,10 +12,8 @@ namespace Dealcraft.Core.Tests;
 /// </summary>
 /// <remarks>
 /// <para>
-/// This used to open by counting them, and the count was wrong — it said fifteen
-/// over a list of eleven. The number is not written down now: the list below is
-/// the record, and a number beside a list is a second copy of it that nothing
-/// checks.
+/// The keys are not counted here: the list below is the record, and a number
+/// beside a list is a second copy of it that nothing checks.
 /// </para>
 /// <para>
 /// <b>Read out of MelonLoader 0.7.3 rather than assumed</b>, because the whole
@@ -39,22 +37,12 @@ public class AnOldPreferencesFileStillLoadsTests
 {
     /// <summary>
     /// Every key this project has ever declared and since deleted. Written down
-    /// so that a worker who meets one of them in a player's file can see it was
-    /// left there on purpose.
+    /// so that whoever meets one of them in a player's file can see it was left
+    /// there on purpose.
     /// </summary>
     /// <remarks>
     /// <para>
-    /// The list failed its own stated scope for a while: four keys from before
-    /// the rebuild were missing, and all four are in the owner's live
-    /// <c>MelonPreferences.cfg</c> right now. They are the last four entries
-    /// below. Each was checked back to the commit that declared it and the commit
-    /// that took it away.
-    /// </para>
-    /// <para>
-    /// <c>PauseBacklogWhileSaving</c> is on the list and is <em>not</em> in the
-    /// owner's file, which is not a defect: it was declared by <c>6066d74</c> and
-    /// deleted by <c>accab83</c> in the same night, so no build he ran ever wrote
-    /// it. The scope here is what this project declared, not what one install
+    /// The scope is what this project ever declared, not what one install
     /// happens to hold.
     /// </para>
     /// </remarks>
@@ -70,21 +58,18 @@ public class AnOldPreferencesFileStillLoadsTests
         "AutoWorkOfferBacklog", "BacklogOffersPerTick", "PauseBacklogWhileSaving",
 
         // The warning that refused nothing. The switch that sat beside it,
-        // AutoScheduleDeals, is not here: it came back as the head of the
-        // schedule block (ticket 45), with the same meaning it had.
+        // AutoScheduleDeals, is not here: it is the head of the schedule block,
+        // with the same meaning it had.
         "CrowdedWindowTolerance",
 
         // File-only settings the page never showed.
         "MaximumPricePerUnit", "MinimumCounterGain", "MaxProbesPerNegotiation",
 
-        // Set on the customer, by giving them to a dealer — with the cost of
-        // that recorded in app.md and docs/counteroffer-truth.md, because the
-        // dealer takes the customer rather than leaving them alone.
+        // Set on the customer, by giving them to a dealer, who then takes the
+        // customer rather than leaving them alone.
         "ExcludedCustomerNames",
 
-        // Older than the rebuild, and all four still in the owner's file.
-        // The price floor that stopped being a switch (d871a7c), and the goal
-        // selector he threw out (6d74d16).
+        // The price floor that was a switch, and the goal selector.
         "MinimumPricePerUnit", "MinimumFromListedPrice",
         "TargetQuantity", "RaiseQuantityToMaxSpend",
     };

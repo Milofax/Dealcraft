@@ -25,8 +25,7 @@ public enum ProductListState
 
     /// <summary>
     /// The vanilla app holds fewer rows than it did when the copy was made. The
-    /// other direction of the same fault, and the one the pre-rebuild notes
-    /// described.
+    /// other direction of the same fault.
     /// </summary>
     Emptied,
 
@@ -53,7 +52,7 @@ public enum ProductListState
 /// <remarks>
 /// The game's counts are the point. The rows on their own cannot say whether
 /// they grew because Dealcraft's copy wrote into them or because the game
-/// discovered more products, and that ambiguity is the whole of ticket 50.
+/// discovered more products.
 /// </remarks>
 public readonly struct ProductListReading
 {
@@ -96,26 +95,23 @@ public readonly struct ProductListReading
 
 /// <summary>
 /// Whether the game's own product list was left alone, decided against the
-/// game's own list rather than against what the list used to be.
+/// game's own list.
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>Why the old test was wrong.</b> It asked whether the vanilla app's rows
-/// had grown, and called any growth duplication. The vanilla app grows on its
+/// <b>Why growth alone proves nothing.</b> The vanilla app grows on its
 /// own: <c>ProductManagerApp.Start</c> subscribes its own
 /// <c>CreateEntry</c> to <c>ProductManager.onProductDiscovered</c> with a
 /// delegate whose target is <c>this</c>, and <c>ProductManagerLoader.Load</c>
 /// calls <c>SetProductDiscovered</c> once per saved product, which adds the
 /// product and invokes that event. So an app cloned while a save is loading watches the
-/// vanilla app's own list fill in, and the old test reported it as duplication.
-/// The owner's session is exactly that: four rows for the four default strains,
-/// nineteen two frames later, twenty-two in the save.
+/// vanilla app's own list fill in, from the four default strains to every
+/// product in the save, without anything having been duplicated.
 /// </para>
 /// <para>
 /// <b>Why counting against the game's list covers everything.</b> A guard around
-/// a window has to know when the writing happens, and ticket 23 guarded the
-/// window it could measure rather than the window it happens in. This is not a
-/// window. <c>CreateEntry</c> appends one row to <c>entries</c> per call and
+/// a window has to know when the writing happens. This is not a window.
+/// <c>CreateEntry</c> appends one row to <c>entries</c> per call and
 /// nothing removes one, so a write leaves a row behind
 /// whenever it happened — before <c>Start</c>, inside it, in a coroutine it
 /// queued, or a minute later. Counting the rows against the game's own list

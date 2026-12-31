@@ -43,12 +43,11 @@ public sealed class AutomationBlock
     /// host, and the block is therefore not built on a guest at all.
     /// </summary>
     /// <remarks>
-    /// Read off <see cref="AutomationSetting.HostOnly"/>, which has been on every
-    /// setting since they were written and which no line of the interface ever
-    /// drew. Three of the four blocks act on state the session shares — one
-    /// customer roster, one contract list, one set of listed prices — and a
-    /// guest's copy of those switches changed nothing on his machine while they
-    /// were on his page.
+    /// Read off <see cref="AutomationSetting.HostOnly"/>. Three of the four
+    /// blocks act on state the session shares — one customer roster, one
+    /// contract list, one set of listed prices — so a guest's copy of those
+    /// switches changes nothing on their machine and does not belong on their
+    /// page.
     /// </remarks>
     public bool HostOnly { get; }
 }
@@ -59,29 +58,24 @@ public sealed class AutomationBlock
 /// </summary>
 /// <remarks>
 /// <para>
-/// The owner's verdict on the list it replaces was that it is "a spreadsheet
-/// where I click things and have no idea what the side effects are", and the
-/// diagnosis in it is exact: "many of these things have causal dependencies and
-/// I cannot see any of them". Every setting sat at the same level, so nothing on
-/// screen said which setting mattered only while another was on. Each feature is
-/// now a block headed by its switch, and its dependent settings are not built at
-/// all while that switch is off.
+/// A flat list of settings hides which of them matters only while another is
+/// on, so its side effects cannot be seen. Each feature is therefore a block
+/// headed by its switch, and its dependent settings are not built at all while
+/// that switch is off.
 /// </para>
 /// <para>
-/// <b>Nothing on this page is a reading.</b> There used to be a second input —
-/// a status word per block, a count per pass, the last handover's bonuses — and
-/// the owner deleted every one of them: <em>"Ich gehe davon aus, wenn ich es
-/// gesetzt habe, dann läuft es."</em> and <em>"Interessiert niemanden."</em> The
-/// form is a function of the settings alone, so a later worker looking for where
-/// the gates' sentences went will find that they go to the debug file and
-/// nowhere else.
+/// <b>Nothing on this page is a reading.</b> No status word per block, no count
+/// per pass, no bonuses of the last handover: a player who has set something
+/// expects it to run, and a report on it is only more to read. The form is a
+/// function of the settings alone; what the gates say goes to the debug file
+/// and nowhere else.
 /// </para>
 /// <para>
 /// <b>Whose machine it is on is an input too.</b> Three of the four blocks act
 /// on state the session shares — one customer roster, one contract list, one set
 /// of listed prices — and they run on the host, so on a guest they are not built
 /// and <see cref="HostOnlyNote"/> stands in their place. The handover is the
-/// exception and always was. Nothing is sent either way: the host's settings are
+/// exception. Nothing is sent either way: the host's settings are
 /// not shown to a guest, because showing them means sending them.
 /// </para>
 /// <para>
@@ -101,22 +95,18 @@ public sealed class AutomationForm
     /// <remarks>
     /// <para>
     /// <b>There is one: the handover ledger.</b> It is in
-    /// <c>MelonPreferences.cfg</c>, it is off there, and the app does not know it
-    /// exists — because the owner asked for the bonuses to be recorded so they
-    /// could be read afterwards and explicitly not surfaced again. A row in the
-    /// Automation section would make an instrument into a feature. This list is
+    /// <c>MelonPreferences.cfg</c>, it is off there, and the app does not know
+    /// it exists: the bonuses are recorded so they can be read afterwards, not
+    /// shown again. A row in the Automation section would make an instrument
+    /// into a feature. This list is
     /// where that exemption is written down, in the product, because this
     /// property is what a reader of the product code consults when they ask
     /// whether the file holds anything the page does not.
     /// </para>
     /// <para>
-    /// <b>It said "there are none" for as long as the ledger has shipped.</b>
-    /// The exemption was real and was recorded — but only in the test assembly,
-    /// so the one place whose documented job is to list such settings claimed
-    /// its own emptiness as the spec's promise kept. Everything else here is
-    /// still true: every setting the page stopped drawing was deleted from the
-    /// file with it, and the acceptance threshold is on the page now as the
-    /// chance floor under the negotiation block.
+    /// <b>It is the only one.</b> Every other setting the file holds is on the
+    /// page, the acceptance threshold among them as the chance floor under the
+    /// negotiation block.
     /// </para>
     /// <para>
     /// <b>Why the ledger is not simply keyless, like the debug record.</b> The
@@ -124,8 +114,8 @@ public sealed class AutomationForm
     /// The ledger installs a Harmony patch on the game's own handover path, and
     /// installs it only once the setting has read as on, so a host who has not
     /// asked for it pays nothing — not a detour, not a branch. Making it always
-    /// on would put that detour on every handover in the game for a file the
-    /// owner did not ask to have written.
+    /// on would put that detour on every handover in the game for a file most
+    /// players never read.
     /// </para>
     /// <para>
     /// A test holds this list plus every block's claims against every key the
@@ -202,7 +192,7 @@ public sealed class AutomationForm
     /// <see cref="HostMode"/> or <see cref="ClientMode"/>.
     /// </summary>
     /// <remarks>
-    /// It is there so a guest can tell at a glance why his page is shorter than
+    /// It is there so a guest can tell at a glance why the page is shorter than
     /// the host's, rather than reading a short page as a broken one. A single
     /// player draws <see cref="HostMode"/>, because a single player is the
     /// server.
@@ -307,16 +297,17 @@ public sealed class AutomationForm
         }
 
         var shop = new Catalogue(index);
+        bool host = TheHost(authority);
 
         var blocks = new List<AutomationBlock>
         {
             ListedPrice(shop),
             PriceNegotiation(shop),
             AcceptedSchedule(shop),
-            Handover(shop),
+            Handover(shop, host),
         };
 
-        return TheHost(authority)
+        return host
             ? new AutomationForm(blocks, HostMode)
             : new AutomationForm(AGuestsPage(blocks), ClientMode);
     }
@@ -404,8 +395,7 @@ public sealed class AutomationForm
 
     /// <summary>
     /// The one question about answering a customer's request, with its two
-    /// answers. Named for what it does rather than for the mechanism: the owner
-    /// asked for <c>PRICE NEGOTIATION</c>.
+    /// answers. Named for what it does rather than for the mechanism.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -415,9 +405,8 @@ public sealed class AutomationForm
     /// </para>
     /// <para>
     /// The chance is a floor and not a target — <see cref="ChanceFloor"/> — and
-    /// it carries no footnote. The line the drawing once put here, <em>"counts
-    /// the relationship; the game's figure does not"</em>, is false on both
-    /// halves.
+    /// it carries no footnote. <em>"Counts the relationship; the game's figure
+    /// does not"</em> would be false on both halves.
     /// </para>
     /// </remarks>
     private static AutomationBlock PriceNegotiation(Catalogue shop)
@@ -443,8 +432,8 @@ public sealed class AutomationForm
     /// </summary>
     /// <remarks>
     /// <para>
-    /// The same shape as every other block. Off used to be four empty boxes, and
-    /// the page said by absence what the other blocks say in words; the switch
+    /// The same shape as every other block. Four empty boxes would say by
+    /// absence what the other blocks say in words; the switch
     /// at the head answers <em>whether</em>, and the windows answer
     /// <em>when</em>. While the answer is manual the windows are not drawn,
     /// because a setting that cannot currently apply is not built — and they
@@ -483,9 +472,10 @@ public sealed class AutomationForm
 
             // Under Late Night, whether it is ticked or not, because the time to know
             // is before ticking it. Sleep goes straight from the evening to 07:00, so
-            // a deal in Late Night is a deal that expires while the player sleeps:
-            // on day 44 the owner woke to ten of them gone at once. The note is the
-            // only account of it the page gives, and the cost is a choice he makes
+            // a deal in Late Night is a deal that expires while the player
+            // sleeps, and a whole night's deals can go at once that way. The
+            // note is the only account of it the page gives, and the cost is a
+            // choice the player makes
             // here.
             string lateNight = DealWindowCatalog.KeyOf(DealWindow.LateNight);
             if (shop.Find(lateNight) is not null)
@@ -511,18 +501,16 @@ public sealed class AutomationForm
     /// them</i> completes the handover the instant the player opens the dialogue
     /// with that customer — <see cref="HandoverPlace"/> carries the reading, and
     /// it is an event the game raises rather than a condition checked on a
-    /// timer. <i>From anywhere</i> is what the build did before this option
-    /// existed: the deal completes on the next sweep after its time arrives,
-    /// wherever the player is.
+    /// timer. <i>From anywhere</i> completes it on the next sweep after its
+    /// time arrives, wherever the player is.
     ///
     /// The line under <i>from anywhere</i> is a row of its own for the same
     /// reason the packaging footnote is: it has to be readable before the answer
-    /// is chosen, not only after. What it cannot say in one line is why, and that
-    /// is beside the option in <c>app.md</c> — the contract list is shared and a
-    /// handover takes from the local player's own inventory, so a host on this
-    /// answer reaches every contract on that list first, out of his own pockets,
-    /// and a guest walking to the customer finds the deal gone whatever that
-    /// guest's own copy was set to.
+    /// is chosen, not only after. What it cannot say in one line is why: the
+    /// contract list is shared and a handover takes from the local player's own
+    /// inventory, so a host on this answer reaches every contract on that list
+    /// first, out of the host's own pockets, and a guest walking to the customer
+    /// finds the deal gone whatever that guest's own copy was set to.
     ///
     /// The grade question sits a step further in, because it is a setting inside
     /// the switch that decides whether it applies: with the handover left on the
@@ -532,19 +520,16 @@ public sealed class AutomationForm
     /// and packages cannot be split, so a delivery may be exact in its grade and
     /// still overshoot in units.
     ///
-    /// It used to carry one row per live contract with the gate's own reason.
-    /// The owner deleted it, and he was right: the game already lists his
-    /// contracts and their times down the left of the screen, always visible,
-    /// and a player would have to put that away and open a phone app to see the
-    /// same thing again. <em>"Ich werde doch nie da reingucken."</em>
+    /// It carries no row per live contract with the gate's own reason. The game
+    /// already lists the contracts and their times down the left of the screen,
+    /// always visible, and nobody puts that away and opens a phone app to see
+    /// the same thing again.
     ///
-    /// What went with it is the gate's reason — <c>carrying 0 of 8</c>,
-    /// <c>a dealer is assigned</c> — which the game does not show anywhere. A
-    /// notification was offered as a replacement and refused: <em>"komplett raus
-    /// ohne Ersatz"</em>. A later reader finding that gap is finding a decision,
-    /// not a defect.
+    /// The gate's reason — <c>carrying 0 of 8</c>, <c>a dealer is assigned</c>
+    /// — is therefore shown nowhere in the game. That gap is a decision and not
+    /// a defect: it goes to the log and to the debug record.
     /// </remarks>
-    private static AutomationBlock Handover(Catalogue shop)
+    private static AutomationBlock Handover(Catalogue shop, bool host)
     {
         var claims = new[]
         {
@@ -556,7 +541,7 @@ public sealed class AutomationForm
         AutomationSetting? grade = shop.Find("MayUseAHigherGrade");
         AutomationSetting? cutting = shop.Find("CutPortions");
 
-        var rows = new List<FormRow>(WhereAHandoverMayHappen(handover, anywhere));
+        var rows = new List<FormRow>(WhereAHandoverMayHappen(handover, anywhere, host));
 
         if (handover is null || !handover.SwitchedOn || grade is null)
         {
@@ -564,10 +549,10 @@ public sealed class AutomationForm
         }
 
         rows.AddRange(TwoAnswers.Rows(grade, "Exactly the grade that was ordered", indent: 2));
-        // Two wordings, because with cutting on the first stops being true. The
-        // owner's own screenshot showed it: "packages cannot be split" directly
-        // above the switch that splits them. What stays true either way is that a
-        // delivery may overshoot — with cutting on, only where no cut fits.
+        // Two wordings, because with cutting on the first stops being true:
+        // "packages cannot be split" would stand directly above the switch that
+        // splits them. What stays true either way is that a delivery may
+        // overshoot — with cutting on, only where no cut fits.
         bool cuts = cutting is not null && cutting.SwitchedOn;
         rows.Add(new FormRow(
             grade.Key + ":packages",
@@ -599,12 +584,9 @@ public sealed class AutomationForm
             // only wants a slot of its own when there is none - so the first cut
             // may need one and the cuts after it stack onto what that one left.
             //
-            // This said "keep 2 slots free for bricks, 1 for jars" for an evening,
-            // which was true of the code and useless to the owner: he carries six
-            // product slots, a bat and a skateboard, and has no spare. Two cuts
-            // ate his two free slots and the next three contracts took whole
-            // bricks - sixty units for ten. The room had been there all along, in
-            // the jars the first cut put in his bag.
+            // It asks for no slot to be kept free. That would be useless to a
+            // player whose bag is full, and the room is usually there anyway,
+            // in the stacks the first cut left behind.
             //
             // Where there is genuinely nowhere, the deal is left standing rather
             // than served out of whole packages - the same thing an empty
@@ -631,8 +613,8 @@ public sealed class AutomationForm
     /// whether, and a press writes them together — which is what
     /// <see cref="FormRow.Press"/> is a list for. Writing only the one that
     /// changed would leave <i>manual</i> in the file beside <i>from
-    /// anywhere</i>, a combination this page cannot draw and so, by
-    /// <c>CLAUDE.md</c>'s rule, cannot be allowed to exist.
+    /// anywhere</i>, a combination this page cannot draw and so cannot be
+    /// allowed to exist.
     /// </para>
     /// <para>
     /// The answers are built here rather than through <see cref="TwoAnswers"/>
@@ -649,7 +631,7 @@ public sealed class AutomationForm
     /// </para>
     /// </remarks>
     private static IReadOnlyList<FormRow> WhereAHandoverMayHappen(
-        AutomationSetting? handover, AutomationSetting? anywhere)
+        AutomationSetting? handover, AutomationSetting? anywhere, bool host)
     {
         // A build carrying neither has no handover to configure, and an
         // unanswerable question is worse than an absent one.
@@ -696,17 +678,23 @@ public sealed class AutomationForm
                 anywhereValue: true),
 
             // What that answer costs, in the one line the column has room for.
-            // Both halves of it: whose goods go, and that this answer wins over
-            // whatever the other players chose. It wins by construction — the
-            // contract list is shared and a host reaching it from across the map
-            // gets there first — so a guest on manual or on "when I talk to
-            // them" still loses the delivery. The owner was shown that cost and
-            // kept the answer with the warning on it; app.md carries the full
-            // explanation beside the option, and the record of the decision.
+            // On the host's page both halves of it: whose goods go, and that this
+            // answer wins over whatever the other players chose. It wins by
+            // construction — the contract list is shared and a host reaching it
+            // from across the map gets there first — so a guest on manual or on
+            // "when I talk to them" still loses the delivery. The warning
+            // stands under the option for that reason.
+            //
+            // On a guest's page only whose goods go, and those are the guest's
+            // own: the guest's copy takes them out of their pockets. That a
+            // host's copy on the same
+            // answer can reach a contract first is not said there.
             new FormRow(
                 anywhere.Key + ":multiplayer",
                 FormRowKind.Notice,
-                "* in multiplayer the host's goods go, whatever others chose",
+                host
+                    ? "* in multiplayer the host's goods go, whatever others chose"
+                    : "* in multiplayer your own goods go",
                 indent: 2),
         };
     }
@@ -791,8 +779,9 @@ public sealed class AutomationForm
         /// either end asked for.
         /// </para>
         /// <para>
-        /// The typed entry is not a convenience — the owner asked for it twice
-        /// and in capitals. What it will take is <see cref="TypedEntry"/>, in
+        /// The typed entry is not a convenience: stepping from one end to the
+        /// other takes ten presses. What it will take is
+        /// <see cref="TypedEntry"/>, in
         /// the unit the row is drawn in: whole percent, because that is what the
         /// game shows the player and what this row says.
         /// </para>
@@ -817,14 +806,14 @@ public sealed class AutomationForm
                 // the way the rest of the app's rows do — one direction, and
                 // round to the bottom from the top.
                 //
-                // That "round to the bottom" is not decoration. This used to be
-                // the range's own Next, which is empty at 100%, so on a build
-                // with no stepper the control stepped up only and then did
-                // nothing at all: the floor could be changed no further except
-                // by editing MelonPreferences.cfg. The two buttons of the real
-                // stepper stay blunt at the ends, which is what app.md asks for
-                // and what up and down below carry; a single button that cannot
-                // come back is a different thing from a blunt end.
+                // That "round to the bottom" is not decoration. A range's own
+                // Next is empty at 100%, so without it a build with no stepper
+                // would step up only and then do nothing at all, and the floor
+                // could be changed no further except by editing
+                // MelonPreferences.cfg. The two buttons of the real stepper
+                // stay blunt at the ends, which is what up and down below
+                // carry; a single button that cannot come back is a different
+                // thing from a blunt end.
                 press: Written(
                     setting.Change.Next.Length > 0
                         ? setting.Change.Next

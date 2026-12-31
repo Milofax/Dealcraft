@@ -12,21 +12,18 @@ namespace Dealcraft.Core.Tests;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <c>AutomationSetting.HostOnly</c> has been on every setting since they were
-/// written and <b>no line of the interface ever drew it</b>. A guest could set
-/// the listed price, the negotiation and the schedule, and not one of the three
-/// did anything on his machine — the same defect as the counteroffer overlay and
-/// the handover board, one layer down: a control that cannot do what it appears
-/// to offer.
+/// <c>AutomationSetting.HostOnly</c> decides it. The listed price, the
+/// negotiation and the schedule do nothing on a guest's machine, and a control
+/// that cannot do what it appears to offer does not belong on the page.
 /// </para>
 /// <para>
 /// <b>Nothing is sent either way.</b> The host's settings are not shown to a
-/// guest, because showing them means the host sending them, which means a network
-/// message a vanilla client does not have — <c>CLAUDE.md</c>'s first rule, and the
-/// one that keeps an unmodified friend able to join at all. The note says instead
-/// that the three are set on the host and are working for the guest's deals, and
-/// that second sentence is the one that matters: without it a guest reads his
-/// short page as a quarter of the mod.
+/// guest, because showing them means the host sending them, which means a
+/// network message a vanilla client does not have, and an unmodified friend
+/// could then no longer join. The note says instead that the three are set on
+/// the host and are working for the guest's deals, and that second sentence is
+/// the one that matters: without it a guest reads the short page as a quarter
+/// of the mod.
 /// </para>
 /// </remarks>
 public class AHostAndAGuestTests
@@ -50,9 +47,9 @@ public class AHostAndAGuestTests
     }
 
     /// <summary>
-    /// And a host's is the four the drawing carries, with no note among them: he
-    /// is the machine the three act on, so there is nothing to tell him about
-    /// somebody else's.
+    /// And a host's is the four the drawing carries, with no note among them:
+    /// the host's is the machine the three act on, so there is nothing to say
+    /// about somebody else's.
     /// </summary>
     [Fact]
     public void A_hosts_page_is_the_four_blocks_and_carries_no_note()
@@ -82,15 +79,12 @@ public class AHostAndAGuestTests
     }
 
     /// <summary>
-    /// The same thing said from the guest's side: nothing on his page belongs to
-    /// a block that only works on the host.
+    /// The same thing said from the guest's side: nothing on the guest's page
+    /// belongs to a block that only works on the host.
     /// </summary>
     /// <remarks>
-    /// Asked of the block rather than of the row. <c>FormRow</c> carried a
-    /// <c>HostOnly</c> of its own, copied down from the setting, and this was the
-    /// only line in the repository that ever read it — a flag written in four
-    /// places and read by one test, which is the shape ticket 40's own headline
-    /// was about. It is deleted; the block is what decides.
+    /// Asked of the block rather than of the row, because the block is what
+    /// decides.
     /// </remarks>
     [Fact]
     public void Nothing_on_a_guests_page_is_a_control_that_only_works_on_the_host()
@@ -103,8 +97,7 @@ public class AHostAndAGuestTests
     /// <summary>
     /// A guest's page answers for the handover's three keys and for nothing
     /// else. The other five are the host's, and a guest's copy of them would
-    /// change nothing on his machine — which is the defect this ticket removes
-    /// rather than a setting that has gone missing from the app.
+    /// change nothing on that machine.
     /// </summary>
     [Fact]
     public void A_guests_page_answers_for_the_handovers_settings_only()
@@ -115,8 +108,9 @@ public class AHostAndAGuestTests
     }
 
     /// <summary>
-    /// And the handover is his to set: where a handover may happen and which
-    /// grade goes out both write, on his machine, for his own deliveries.
+    /// And the handover is the guest's to set: where a handover may happen and
+    /// which grade goes out both write, on the guest's machine, for the guest's
+    /// own deliveries.
     /// </summary>
     /// <remarks>
     /// The where question writes two entries with one press, because it is three
@@ -139,7 +133,8 @@ public class AHostAndAGuestTests
     }
 
     /// <summary>
-    /// A row that is not on his page writes nothing if something presses its key
+    /// A row that is not on the guest's page writes nothing if something
+    /// presses its key
     /// anyway, which is what "not built" means rather than "drawn and ignored".
     /// </summary>
     [Theory]
@@ -156,13 +151,34 @@ public class AHostAndAGuestTests
         Assert.Empty(guest.Type(ChanceFloor.Key, "75"));
     }
 
+    /// <summary>
+    /// The line under <i>from anywhere</i> names the goods of whoever reads it:
+    /// the host's on the host's page, the guest's own on a guest's, and on the
+    /// page a reading that failed draws. Whole lines, so neither can turn into
+    /// the other unnoticed.
+    /// </summary>
+    [Theory]
+    [InlineData(ServerAuthority.Held, "* in multiplayer the host's goods go, whatever others chose")]
+    [InlineData(ServerAuthority.WithoutAClient, "* in multiplayer the host's goods go, whatever others chose")]
+    [InlineData(ServerAuthority.Guest, "* in multiplayer your own goods go")]
+    [InlineData(ServerAuthority.NotTheServer, "* in multiplayer your own goods go")]
+    public void From_anywhere_says_whose_goods_go_on_the_page_it_is_on(
+        ServerAuthority authority, string line)
+    {
+        Assert.Equal(
+            line,
+            Assert.Single(
+                Rows(Form(authority)),
+                row => row.Id == "HandoverFromAnywhere:multiplayer").Text);
+    }
+
     // --- the note ------------------------------------------------------------
 
     /// <summary>
-    /// The note, word for word as <c>app.md</c> draws it, and both sentences of
-    /// it. <b>The second is the one that matters</b>: without it a guest with one
-    /// block on his page concludes he was given a quarter of the mod, when the
-    /// other three are working for his deals on somebody else's machine.
+    /// The note, word for word, and both sentences of it. <b>The second is the
+    /// one that matters</b>: without it a guest with one block on the page
+    /// concludes they were given a quarter of the mod, when the other three are
+    /// working for their deals on somebody else's machine.
     /// </summary>
     [Fact]
     public void The_note_names_the_three_and_says_they_apply_to_his_deals_too()
@@ -176,14 +192,12 @@ public class AHostAndAGuestTests
     /// <summary>
     /// <b>A list of lines, not a string.</b> Every row of this page is asserted
     /// at 63 characters or fewer — the column the game reports at the app's own
-    /// font size — and the note is 111 over its two rows. One string would fail
-    /// that on the first build.
+    /// font size — and the note is 111 over its two rows, too long for one
+    /// string.
     /// </summary>
     /// <remarks>
-    /// <c>app.md</c> and ticket 40 both say 113. Counted, the two lines are 57
-    /// and 54, which is 111 as rows and 112 as one sentence with the space
-    /// between them. The number in the spec is wrong; the lines it draws are what
-    /// this asserts.
+    /// The two lines are 57 and 54 characters, which is 111 as rows and 112 as
+    /// one sentence with the space between them.
     /// </remarks>
     [Fact]
     public void The_note_is_a_list_of_lines_and_every_one_fits_the_column()
@@ -222,8 +236,8 @@ public class AHostAndAGuestTests
     }
 
     /// <summary>
-    /// <b>And it does not carry the host's settings, which was decided against
-    /// rather than forgotten.</b> Showing them means sending them, and a vanilla
+    /// <b>And it does not carry the host's settings, on purpose.</b> Showing
+    /// them means sending them, and a vanilla
     /// client has no message for that. Inferring them from what a guest can see is
     /// guessing, and a guessed setting on screen is worse than an absent one.
     /// </summary>
@@ -240,8 +254,8 @@ public class AHostAndAGuestTests
     // --- the title bar -------------------------------------------------------
 
     /// <summary>
-    /// Stories 37, 38 and 39: the title bar says which machine the page belongs
-    /// to, so a guest can tell at a glance why his is shorter.
+    /// The title bar says which machine the page belongs to, so a guest can
+    /// tell at a glance why this one is shorter.
     /// </summary>
     /// <remarks>
     /// <b>Solo play is <c>HOST MODE</c>.</b> <c>ServerAuthorityReader</c> answers
@@ -294,11 +308,11 @@ public class AHostAndAGuestTests
     }
 
     /// <summary>
-    /// <b>And nothing is sent anywhere.</b> The host's settings reaching a guest
-    /// would take a network message a vanilla client does not have, which is
-    /// <c>CLAUDE.md</c>'s first rule and the thing that keeps an unmodified friend
-    /// able to join. No RPC, no network object, no synced field: the app reads a
-    /// local preferences file and asks FishNet one question about this machine.
+    /// <b>And nothing is sent anywhere.</b> The host's settings reaching a
+    /// guest would take a network message a vanilla client does not have, and
+    /// an unmodified friend could then no longer join. No RPC, no network
+    /// object, no synced field: the app reads a local preferences file and asks
+    /// FishNet one question about this machine.
     /// </summary>
     [Fact]
     public void Nothing_the_app_draws_sends_anything_anywhere()

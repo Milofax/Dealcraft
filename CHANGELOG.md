@@ -8,6 +8,25 @@ Entries say what changed for a player. Where a fix came out of a real session,
 the figure that gave it away is quoted, because a claim with a number behind it
 can be checked and one without cannot.
 
+## [1.6.1] — 2026-12-31
+
+### Fixed
+
+- **A guest reads that his own goods go.** The line under *Automated handover from
+  anywhere* named the host's goods on every page. On a guest's page it now says
+  *"in multiplayer your own goods go"*, because a guest's copy takes them from the
+  guest. Who hands over what has not changed.
+- **No dead `Complete deal` after a handover.** When Dealcraft had handed over, the
+  customer still asked for the goods and the dialogue still offered
+  *Complete deal*, which did nothing. Both are gone now, and with nothing else to
+  talk about the customer only greets.
+- **A change that was refused no longer looks made.** The control goes back to the
+  value that is in force.
+- **The chance shows its percent sign.** *Never offer below this chance* read `50`
+  and now reads `50%`. You can type it with or without the sign.
+- **The chance row lines up.** Its label starts in the same column as *Morning*
+  and the other windows instead of further right.
+
 ## [1.6.0] — 2026-12-31
 
 ### Changed

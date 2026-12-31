@@ -14,7 +14,8 @@ namespace Dealcraft;
 /// update method and a field list, which it cannot.
 /// </para>
 /// <para>
-/// Order is the order of this array and nothing else. It matters in two places.
+/// Order is the order of this array and nothing else. It matters in three
+/// places.
 /// The lifecycle feature comes first because it owns the save guard every other
 /// feature asks about, and reading first in the list is the clearest way to say
 /// so — though it builds its watch in its constructor, so nothing actually
@@ -24,20 +25,15 @@ namespace Dealcraft;
 /// is started in this order.
 /// </para>
 /// <para>
-/// <b>And it matters in a third place, which this paragraph used to deny.</b>
-/// It said nothing else in the list depended on running before or after
-/// anything else. The owner's session of 2026-09-19 disproved it: with both
-/// switches on, his deals went through at exactly the price the customer had
-/// asked for, and <c>decisions.jsonl</c> held not one negotiation — not even a
-/// refused one. Scheduling ran first, accepted the standing offer into an
-/// allowed window, and by the time the counteroffer pass looked there was no
-/// offer left on the table. <see cref="CounterofferLoop"/> needs
-/// <c>HasOfferedContract</c>, and a customer with nothing on the table is not
-/// news, so it did not even say so.
+/// <b>Third, countering comes before accepting.</b> Scheduling accepts the
+/// standing offer into an allowed window, and <see cref="CounterofferLoop"/>
+/// needs <c>HasOfferedContract</c>: with scheduling first there would be no
+/// offer left on the table when the negotiation looked, and every deal would go
+/// through at the price the customer asked for, without a word in the record.
 /// </para>
 /// <para>
-/// So countering comes before accepting, which is also the order a person would
-/// do it in: ask for a better price first, take the deal second. The two keep
+/// That is also the order a person would do it in: ask for a better price
+/// first, take the deal second. The two keep
 /// their separate claim registries — countering an offer and accepting it into
 /// a window are two acts on one contract, and one registry would let the first
 /// stand in for the second. The order here is not enough to make them take turns,

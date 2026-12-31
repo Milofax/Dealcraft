@@ -14,9 +14,8 @@ namespace Dealcraft;
 /// One watch for the whole mod, not one per feature. The questions are
 /// about the session rather than about any one pass, the answers are the same
 /// for all of them on any given frame, and the rule that reads them
-/// (<see cref="LifecycleGate"/>) is one rule. Before this existed the save guard
-/// covered one pass alone and the three loops that actually send the game's RPCs
-/// had none at all.
+/// (<see cref="LifecycleGate"/>) is one rule. The loops that send the game's
+/// RPCs need the save guard as much as any other pass.
 /// </para>
 /// <para>
 /// <b>Read once a frame.</b> Every pass asks, some of them more than once, and

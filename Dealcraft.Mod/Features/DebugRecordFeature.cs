@@ -10,19 +10,17 @@ namespace Dealcraft;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>It replaces the two tabs that were deleted.</b> The owner will not read
-/// numbers on a screen — <c>app.md</c> deletes every status word, every counter
-/// and both insight tabs — but a file he never opens can be read by whoever is
-/// debugging, and it is what stage 2 of <c>proof.md</c> reads.
+/// <b>It holds what the page does not show.</b> The page draws no status word,
+/// no counter and no reading, but a file can be read by whoever is looking for
+/// a fault.
 /// </para>
 /// <para>
 /// <b>No setting, deliberately, and this is not the ledger's exemption.</b> The
 /// handover ledger is a file-only setting, which is an exception
 /// <c>AutomationForm.FileOnly</c> names and the app's guards hold to its terms.
 /// This is not one: it has no key at all, in the file or in the app, so there is
-/// nothing for the two to disagree about. <c>app.md</c> draws four blocks and
-/// nine controls, this is not among them, and a preferences key the interface
-/// cannot account for is what <c>CLAUDE.md</c> calls a defect.
+/// nothing for the two to disagree about. A preferences key the interface
+/// cannot account for would be a defect.
 /// </para>
 /// <para>
 /// <b>What being on costs while nothing is happening: nothing.</b>

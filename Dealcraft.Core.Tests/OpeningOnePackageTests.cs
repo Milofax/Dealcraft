@@ -8,14 +8,10 @@ namespace Dealcraft.Core.Tests;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>These exist because the first version had none of them.</b> The same sums
-/// were worked out inside the code that moves the goods, where the only way to
-/// check them was to play the game and count what was left, and what it got
-/// wrong was a slot holding more than one package — which is the case nobody
-/// thinks to try by hand. A review read it and named the number: a slot of
-/// twenty jars against an order of three left one jar and destroyed nineteen,
-/// ninety-five units, and the code that did it was the rollback written to make
-/// a failed cut safe.
+/// <b>Playing the game is the only other way to check these sums</b>, and a
+/// slot holding more than one package is the case nobody thinks to try by hand.
+/// Written wrong, a slot of twenty jars against an order of three leaves one
+/// jar and destroys nineteen, ninety-five units.
 /// </para>
 /// <para>
 /// <see cref="CuttingAPortionTests"/> holds the decision — whether the cut is
@@ -35,12 +31,10 @@ public class OpeningOnePackageTests
     /// Packages one inventory slot holds.
     /// </summary>
     /// <remarks>
-    /// <b>Twenty, and not by assumption.</b> The owner's save carries fifteen
-    /// baggies of Remington Steele in one slot, so the limit is at least fifteen,
-    /// and he reads twenty off the game. The code never assumes it — it asks
-    /// <c>ItemDefinition.StackLimit</c> and <c>ItemSlot.GetCapacityForItem</c> — and
-    /// the log now prints the figure with every cut, so the next session settles it
-    /// for good. These tests model twenty because that is what the evidence says,
+    /// <b>Twenty, as the game shows it.</b> The code never assumes it — it asks
+    /// <c>ItemDefinition.StackLimit</c> and <c>ItemSlot.GetCapacityForItem</c>
+    /// — and the log prints the figure with every cut. These tests model
+    /// twenty,
     /// and <see cref="A_smaller_slot_changes_the_packaging"/> holds the rule rather
     /// than the number.
     /// </remarks>
@@ -77,8 +71,8 @@ public class OpeningOnePackageTests
     }
 
     /// <summary>
-    /// The case the review found, as its own test. Twenty jars is one slot and
-    /// one lot, and opening one of them must leave nineteen.
+    /// Twenty jars is one slot and one lot, and opening one of them must leave
+    /// nineteen.
     /// </summary>
     [Fact]
     public void Twenty_jars_against_an_order_of_three_needs_a_slot_of_its_own()
@@ -207,8 +201,7 @@ public class OpeningOnePackageTests
     /// <summary>
     /// <b>The largest packaging that divides it, because that is the fewest
     /// packages.</b> Fifteen units back is three jars and not fifteen baggies —
-    /// which is both what the owner asked for, <i>"ich komme gar nicht mehr mit
-    /// den Tüten hinterher"</i>, and what fits a slot at all.
+    /// which keeps the count of packages down and is what fits a slot at all.
     /// </summary>
     [Fact]
     public void The_portion_takes_the_largest_packaging_that_divides_it()
@@ -228,17 +221,15 @@ public class OpeningOnePackageTests
     }
 
     /// <summary>
-    /// <b>The case that used to lose product, and then used to be refused.</b>
-    /// Three units out of a brick leaves seventeen; no packaging divides
-    /// seventeen but the baggie, and seventeen baggies is more than a slot holds.
-    /// Writing them into the slot destroyed what was there. Refusing the cut
-    /// instead meant bricks were never cut at all, which the owner called what it
-    /// was.
+    /// <b>The case that is easiest to lose product on.</b> Three units out of a
+    /// brick leaves seventeen; no packaging divides seventeen but the baggie.
+    /// Writing them into a slot that holds something would destroy what is
+    /// there, and refusing the cut would mean bricks are never cut at all.
     /// </summary>
     /// <remarks>
-    /// So the remainder is mixed, which is what the game itself hands back at a
-    /// packaging station: three jars and two baggies, two stacks, two places in
-    /// the bag.
+    /// The remainder comes back in the fewest stacks. Three jars and two
+    /// baggies, which is what a packaging station would hand back, are two
+    /// stacks and two places in the bag.
     /// </remarks>
     [Fact]
     public void Seventeen_left_over_comes_back_as_one_stack_of_baggies()
@@ -248,9 +239,8 @@ public class OpeningOnePackageTests
         Assert.True(split.Possible);
         Assert.Equal(3, split.Portions * split.PortionUnits);
 
-        // Seventeen baggies, one place in the bag. Three jars and two baggies is
-        // the same seventeen units in TWO places, which is what this used to do and
-        // what the owner counted: "Ich brauche pro Produkt immer drei Plätze."
+        // Seventeen baggies, one place in the bag. Three jars and two baggies
+        // is the same seventeen units in TWO places.
         Assert.Equal(new[] { (Baggie, 17) }, Shape(split.Leftover));
         Assert.Equal(17, Units(split.Leftover));
 
@@ -260,15 +250,15 @@ public class OpeningOnePackageTests
     }
 
     /// <summary>
-    /// <b>A stack that fits beside its own kind costs no place in the bag.</b> The
-    /// owner carries bricks and baggies of the same product, and a cut's remainder
-    /// belongs on the baggies he already has rather than in a slot of its own.
+    /// <b>A stack that fits beside its own kind costs no place in the bag.</b> A
+    /// player who carries bricks and baggies of the same product gets a cut's
+    /// remainder on the baggies already there rather than in a slot of its own.
     /// </summary>
     [Fact]
     public void A_remainder_that_fits_beside_its_own_kind_is_packaged_to_do_so()
     {
-        // Fourteen back. It divides into jars as well - but he has room for
-        // fourteen baggies beside his own, and none for jars.
+        // Fourteen back. It divides into jars as well - but there is room for
+        // fourteen baggies beside the player's own, and none for jars.
         PortionSplit beside = PortionCut.Split(
             packagesInSlot: 5,
             unitsPerPackage: Brick,
@@ -491,11 +481,10 @@ public class OpeningOnePackageTests
     }
 
     /// <summary>
-    /// <b>Cutting never rescues a bag that could not cover the order.</b> That
-    /// was written as though it might — the branch tested shortage as well as
-    /// overshoot — and it was unreachable, because a package worth opening covers
-    /// the order on its own. The claim is now the condition, and this is the
-    /// proof of it across every bag those three sizes can make.
+    /// <b>Cutting never rescues a bag that could not cover the order.</b> A
+    /// package worth opening covers the order on its own, so a branch for a
+    /// shortage would be unreachable. This is the proof of it across every bag
+    /// those three sizes can make.
     /// </summary>
     [Fact]
     public void A_bag_that_cannot_cover_the_order_is_not_rescued_by_cutting()

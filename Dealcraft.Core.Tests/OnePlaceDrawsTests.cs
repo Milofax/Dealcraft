@@ -11,10 +11,8 @@ namespace Dealcraft.Core.Tests;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The owner's instruction was to encapsulate it and go on stealing the look:
-/// <i>"Ich würde das jetzt erstmal alles in unserer App kapseln, aber natürlich
-/// aus der Kontakte App etc. klauen, dass es im Style und vom Aussehen gleich
-/// aussieht."</i> Both halves are checked here, because they pull in opposite
+/// Its own app, in the game's own look. Both halves are checked here, because
+/// they pull in opposite
 /// directions and a build could satisfy either one alone: the app must still be
 /// built out of the game's own widgets, and none of Dealcraft's rows may be
 /// attached into a panel the game owns.
@@ -28,14 +26,14 @@ namespace Dealcraft.Core.Tests;
 public class OnePlaceDrawsTests
 {
     /// <summary>
-    /// The two classes that rendered Dealcraft's blocks into the game's own
-    /// panels, and the container they shared. Deleted, not disabled — a disabled
+    /// Classes that would render Dealcraft's blocks into the game's own panels,
+    /// and the container they would share. Not there at all, because a disabled
     /// renderer is one setting away from being a tenant again.
     /// </summary>
     /// <remarks>
-    /// The blocks they drew are gone too, with the two tabs that showed them.
-    /// <see cref="TheTwoTabsAreGoneTests"/> holds that deletion; this one still
-    /// holds the older rule, which is about <em>where</em> Dealcraft may draw.
+    /// <see cref="TheTwoTabsAreGoneTests"/> holds that the blocks themselves
+    /// are gone; this one holds the older rule, which is about <em>where</em>
+    /// Dealcraft may draw.
     /// </remarks>
     private static readonly string[] Gone =
     {
@@ -126,9 +124,7 @@ public class OnePlaceDrawsTests
                 number++;
                 string text = raw.Trim();
 
-                // Naming a deleted class in a doc comment is history, not a
-                // dependency on it — and the comments that explain the move
-                // necessarily say what moved.
+                // A deleted class named in a comment is no dependency on it.
                 if (inBlockComment)
                 {
                     if (text.Contains("*/", StringComparison.Ordinal))

@@ -91,7 +91,7 @@ internal sealed class PhoneApp
     /// </summary>
     private Sprite _donorIcon;
 
-    /// <summary>Dealcraft's own mark, rasterised at install.</summary>
+    /// <summary>Dealcraft's own mark, made once and reused in every later scene.</summary>
     private Sprite _ourIcon;
 
     /// <param name="automation">
@@ -134,7 +134,6 @@ internal sealed class PhoneApp
         _app = null;
         _wasOpen = false;
         _donorIcon = null;
-        _ourIcon = null;
 
         // A new scene is a new pair of apps, so what was said about the last
         // one's lists is not an answer about this one's.
@@ -351,13 +350,12 @@ internal sealed class PhoneApp
     /// <remarks>
     /// <para>
     /// <b>Why this is the whole guard and the wrap is not.</b> A guard around a
-    /// window has to know when the writing happens, and the one before this
-    /// asked only whether the vanilla app's rows had grown. They grow on their
-    /// own: the vanilla app's own <c>Start</c> subscribes <c>CreateEntry</c> to
+    /// window has to know when the writing happens, and that the vanilla app's
+    /// rows have grown proves nothing. They grow on their own: the vanilla
+    /// app's own <c>Start</c> subscribes <c>CreateEntry</c> to
     /// <c>ProductManager.onProductDiscovered</c>, and the save's loader fires
     /// that event once per product as it loads, so a copy made during a load
-    /// watched the game's list arrive and reported it as duplication. Ticket 50,
-    /// and <see cref="ProductListCheck"/> carries the addresses.
+    /// watches the game's list arrive. See <see cref="ProductListCheck"/>.
     /// </para>
     /// <para>
     /// The count is an end state rather than a window, so nothing about the
@@ -515,9 +513,9 @@ internal sealed class PhoneApp
     /// </para>
     /// <para>
     /// So <c>Awake</c> — and the icon with it — runs <em>inside</em>
-    /// <c>Instantiate</c> when the copy lands under an active parent, which is why
-    /// the first build put a second "Products" icon on the phone: the fields were
-    /// set on the line after, one instruction too late. The copy is therefore made
+    /// <c>Instantiate</c> when the copy lands under an active parent. Fields
+    /// set on the line after are one instruction too late, and the phone gets a
+    /// second "Products" icon. The copy is therefore made
     /// under a parent that is switched off, named there, and only then moved into
     /// place. Becoming active in the hierarchy is what runs <c>Awake</c>, and by
     /// then the app already says it is Dealcraft.
@@ -548,7 +546,10 @@ internal sealed class PhoneApp
                 return false;
             }
 
-            _ourIcon = AppIconArt.CreateMonogram(IconTint(_donorIcon));
+            if (_ourIcon == null)
+            {
+                _ourIcon = AppIconArt.CreateMonogram(IconTint(_donorIcon));
+            }
 
             // Written as fixed text: the game translates its own names, and this
             // one reads the same in every language.
@@ -560,10 +561,10 @@ internal sealed class PhoneApp
             _app = app;
 
             // The copy's own Start runs a frame later, when the pointer is the
-            // vanilla app's again, and in the owner's first live run something in
-            // that start-up wrote a second product list into the vanilla app
-            // through it. From here on the pointer is aimed at the copy for
-            // exactly the length of that one call; see ClonedAppStart.
+            // vanilla app's again, and whatever that start-up writes through it
+            // would land in the vanilla app. From here on the pointer is aimed
+            // at the copy for exactly the length of that one call; see
+            // ClonedAppStart.
             ClonedAppStart.Expect(app, donor);
 
             // Awake runs inside this move and leaves the app type's singleton
@@ -823,8 +824,8 @@ internal sealed class PhoneApp
 
     /// <summary>
     /// How many favourite rows an app holds. The second of the two lists the
-    /// copy's <c>Start</c> builds, and the reason the owner's session cleared
-    /// twenty rows after reporting nineteen.
+    /// copy's <c>Start</c> builds, so the rows cleared can be more than the
+    /// product rows counted.
     /// </summary>
     private static int FavouriteCount(ProductManagerApp app) => Rows(app, a => a.favouriteEntries);
 
@@ -951,8 +952,8 @@ internal sealed class PhoneApp
     /// </summary>
     /// <remarks>
     /// The two go together or neither is worth having. Rows on their own cannot
-    /// say whether they grew because Dealcraft's copy wrote into them or because
-    /// the game discovered more products, and that is the whole of ticket 50.
+    /// say whether they grew because Dealcraft's copy wrote into them or
+    /// because the game discovered more products.
     /// </remarks>
     private readonly struct AppCounts
     {

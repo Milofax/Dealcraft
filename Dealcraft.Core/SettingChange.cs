@@ -25,29 +25,3 @@ public sealed class SettingChange
     /// <summary>The value to write, spelled as the file spells it.</summary>
     public string Value { get; }
 }
-
-/// <summary>
-/// What pressing a row did: it moved the selection, or it asked for a write, or
-/// neither.
-/// </summary>
-public readonly struct AppActivation
-{
-    private AppActivation(bool selectionChanged, SettingChange? change)
-    {
-        SelectionChanged = selectionChanged;
-        Change = change;
-    }
-
-    /// <summary>Nothing happened: the row is gone, or there was nothing to do.</summary>
-    public static AppActivation Nothing { get; } = new(false, null);
-
-    /// <summary>Whether the detail panel now shows a different row.</summary>
-    public bool SelectionChanged { get; }
-
-    /// <summary>What to write, or null when the press only read a row.</summary>
-    public SettingChange? Change { get; }
-
-    public static AppActivation Selected() => new(true, null);
-
-    public static AppActivation Write(SettingChange change) => new(false, change);
-}
